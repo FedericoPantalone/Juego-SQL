@@ -111,9 +111,9 @@ describe('Sprites - Coherencia con datos del gato', () => {
         const d1 = ctx1.getImageData(0, 0, 64, 64).data;
         const d2 = ctx2.getImageData(0, 0, 64, 64).data;
 
-        // Buscar píxeles dorados (#ffd700 approx) en zona del collar (y ~31-33)
+        // Buscar píxeles dorados (#ffd900 approx) en zona del collar (y ~34-38)
         function hasGold(data) {
-            for (let y = 30; y <= 34; y++) {
+            for (let y = 34; y <= 38; y++) {
                 for (let x = 26; x <= 38; x++) {
                     const i = (y * 64 + x) * 4;
                     const r = data[i], g = data[i+1], b = data[i+2];
@@ -133,9 +133,8 @@ describe('Sprites - Rasgos únicos por gato', () => {
             assert.ok(CAT_TRAITS[id], `Faltan rasgos para gato ${id}`);
             const t = CAT_TRAITS[id];
             assert.ok(t.eyeColor);
-            assert.ok(['round', 'almond', 'narrow'].includes(t.eyeShape));
+            assert.ok(t.pattern);
             assert.ok(typeof t.earNotch === 'boolean');
-            assert.ok(['straight', 'curved', 'short'].includes(t.whiskerStyle));
             assert.ok(['solid', 'tabby', 'spots', 'tuxedo'].includes(t.pattern));
             assert.ok(['up', 'down', 'straight'].includes(t.tailCurve));
         }

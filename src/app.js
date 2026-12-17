@@ -6,9 +6,10 @@
 
 import { initEngine, runQuery, friendlyError, compareResults } from './engine.js';
 import { LEVELS, getLevel, getLevelsByDifficulty, validateLevel } from './levels.js';
-import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs, getAudioPrefs } from './progress.js';
+import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs } from './progress.js';
 import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache } from './sprites.js';
 import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock } from './audio.js';
+import { generateIcon, getIconDataURL, injectIcons } from './icons.js';
 
 // ============================================
 // ESTADO GLOBAL DE LA UI
@@ -59,6 +60,14 @@ function cacheDom() {
     $.musicToggle = document.getElementById('music-toggle');
     $.sfxToggle = document.getElementById('sfx-toggle');
     $.soundBtn = document.getElementById('sound-btn');
+    // Iconos en botones
+    $.musicIcon = document.getElementById('music-icon');
+    $.sfxIcon = document.getElementById('sfx-icon');
+    $.runIcon = document.getElementById('run-icon');
+    $.clearIcon = document.getElementById('clear-icon');
+    $.hintIcon = document.getElementById('hint-icon');
+    $.solutionIcon = document.getElementById('solution-icon');
+    $.nextIcon = document.getElementById('next-icon');
 }
 
 // ============================================
@@ -70,6 +79,18 @@ export async function initApp() {
     cacheDom();
     await initEngine();
     await initAudio();
+
+    // Inyectar iconos (pre-generar y cachear)
+    injectIcons();
+
+    // Establecer src de iconos en botones
+    $.musicIcon.src = getIconDataURL('note', 18);
+    $.sfxIcon.src = getIconDataURL('speaker-on', 18);
+    $.runIcon.src = getIconDataURL('play', 18);
+    $.clearIcon.src = getIconDataURL('trash', 18);
+    $.hintIcon.src = getIconDataURL('bulb', 18);
+    $.solutionIcon.src = getIconDataURL('eye', 18);
+    $.nextIcon.src = getIconDataURL('arrow-right', 18);
 
     // Cargar progreso y preferencias
     const progress = loadProgress();
@@ -108,15 +129,15 @@ async function fetchCats() {
 
 function renderDifficultyTabs() {
     const difficulties = [
-        { id: 'basico', label: 'Básico', icon: '🐱' },
-        { id: 'intermedio', label: 'Intermedio', icon: '🐈' },
-        { id: 'avanzado', label: 'Avanzado', icon: '🐈‍⬛' },
-        { id: 'experto', label: 'Experto', icon: '🏆' }
+        { id: 'basico', label: 'Básico', icon: 'cat' },
+        { id: 'intermedio', label: 'Intermedio', icon: 'cat-filled' },
+        { id: 'avanzado', label: 'Avanzado', icon: 'paw' },
+        { id: 'experto', label: 'Experto', icon: 'trophy' }
     ];
 
     $.difficultyTabs.innerHTML = difficulties.map(d => `
         <button class="diff-tab ${d.id === currentDifficulty ? 'active' : ''}" data-diff="${d.id}">
-            <span class="diff-icon">${d.icon}</span> ${d.label}
+            <img class="diff-icon" src="${getIconDataURL(d.icon, 20)}" alt="" aria-hidden="true"> ${d.label}
         </button>
     `).join('');
 }
@@ -136,9 +157,9 @@ function renderLevelList() {
                     data-level="${lvl.id}" ${locked ? 'disabled' : ''}>
                 <span class="level-num">Caso ${lvl.id}</span>
                 <span class="level-title">${lvl.title}</span>
-                ${solved ? '<span class="level-badge" title="Resuelto">✓</span>' : ''}
-                ${withHelp ? '<span class="level-badge help" title="Con ayuda">💡</span>' : ''}
-                ${locked ? '<span class="level-lock" title="Bloqueado">🔒</span>' : ''}
+                ${solved ? `<span class="level-badge" title="Resuelto"><img src="${getIconDataURL('check', 14)}" alt="✓" aria-hidden="true"></span>` : ''}
+                ${withHelp ? `<span class="level-badge help" title="Con ayuda"><img src="${getIconDataURL('bulb', 14)}" alt="💡" aria-hidden="true"></span>` : ''}
+                ${locked ? `<span class="level-lock" title="Bloqueado"><img src="${getIconDataURL('lock', 14)}" alt="🔒" aria-hidden="true"></span>` : ''}
             </button>
         `;
     }).join('');
@@ -152,34 +173,6 @@ function renderStats() {
     }
 }
 
-function renderCatGallery(cats) {
-    $.catGallery.innerHTML = cats.map(cat => `
-        <div class="cat-card" data-cat-id="${cat.id}">
-            <canvas class="cat-sprite" width="64" height="64"></canvas>
-            <div class="cat-info">
-                <span class="cat-name">${cat.nombre}</span>
-                <span class="cat-color" style="background:${getColorSwatch(cat.color)}"></span>
-            </div>
-            ${cat.adoptado ? '<span class="cat-adopted" title="Adoptado">🏠</span>' : ''}
-        </div>
-    `).join('');
-
-    // Dibujar sprites en los canvas
-    $.catGallery.querySelectorAll('.cat-card').forEach(card => {
-        const catId = parseInt(card.dataset.catId);
-        const cat = cats.find(c => c.id === catId);
-        const canvas = card.querySelector('.cat-sprite');
-        const ctx = canvas.getContext('2d');
-        ctx.imageSmoothingEnabled = false;
-        drawCatSprite(ctx, cat, 0, 0, 64);
-    });
-}
-
-function getColorSwatch(color) {
-    const map = { negro: '#2d2d2d', naranja: '#f07a1a', blanco: '#f0f0f0', gris: '#7a7a7a', atigrado: '#5d4037' };
-    return map[color] || '#888';
-}
-
 /** Selecciona y muestra un nivel. */
 function selectLevel(levelId) {
     const level = getLevel(levelId);
@@ -191,6 +184,9 @@ function selectLevel(levelId) {
 
     // Actualizar lista
     renderLevelList();
+
+    // Mostrar personaje
+    $.caseCharacter.textContent = level.character;
 
     // Mostrar consigna
     $.promptText.innerHTML = formatPrompt(level);
@@ -209,6 +205,11 @@ function formatPrompt(level) {
         .replace(/\b(SELECT|FROM|WHERE|ORDER BY|LIMIT|LIKE|IN|BETWEEN|AND|OR|GROUP BY|HAVING|JOIN|ON|AS|COUNT|AVG|CASE|WHEN|THEN|ELSE|END|WITH|UNION|ROW_NUMBER|OVER|PARTITION BY)\b/gi,
             '<span class="sql-kw">$1</span>')
         .replace(/\n/g, '<br>');
+}
+
+function getColorSwatch(color) {
+    const map = { negro: '#2d2d2d', naranja: '#f07a1a', blanco: '#f0f0f0', gris: '#7a7a7a', atigrado: '#5d4037' };
+    return map[color] || '#888';
 }
 
 function showResult(html, isSuccess) {
@@ -248,7 +249,7 @@ async function runUserQuery() {
 
     const sql = $.editor.value.trim();
     if (!sql) {
-        showResult('⚠️ Escribe una consulta SQL primero.', false);
+        showResult('<strong>Escribe una consulta SQL primero.</strong>', false);
         playError();
         return;
     }
@@ -259,7 +260,7 @@ async function runUserQuery() {
 
     if (validation.userResult.error) {
         const msg = friendlyError(validation.userResult.error);
-        showResult(`❌ <strong>Error:</strong> ${escapeHtml(msg)}`, false);
+        showResult(`<strong>Error:</strong> ${escapeHtml(msg)}`, false);
         renderResultTable([], []);
         playError();
         return;
@@ -269,10 +270,10 @@ async function runUserQuery() {
 
     if (validation.ok) {
         // ¡ÉXITO!
-        showResult(`✅ <strong>¡Caso resuelto!</strong> ${escapeHtml(validation.diff)}`, true);
+        showResult(`<strong>¡Caso resuelto!</strong> ${escapeHtml(validation.diff)}`, true);
         $.explanationBox.classList.remove('hidden');
         $.explanationBox.innerHTML = `
-            <h4>💡 Qué has aprendido: ${escapeHtml(currentLevel.concept)}</h4>
+            <h4>Qué has aprendido: ${escapeHtml(currentLevel.concept)}</h4>
             <p>${escapeHtml(currentLevel.explanation)}</p>
         `;
         $.nextLevelBtn.classList.remove('hidden');
@@ -282,7 +283,7 @@ async function runUserQuery() {
         playSuccess();
     } else {
         // FALLO
-        showResult(`❌ <strong>No coincide.</strong> ${escapeHtml(validation.diff)}`, false);
+        showResult(`<strong>No coincide.</strong> ${escapeHtml(validation.diff)}`, false);
         $.explanationBox.classList.add('hidden');
         $.nextLevelBtn.classList.add('hidden');
         playError();
@@ -304,7 +305,7 @@ function showNextHint() {
     usedHelp = true;
     const hint = currentLevel.hints[hintIndex];
     hintIndex++;
-    showResult(`💡 <strong>Pista ${hintIndex}:</strong> ${escapeHtml(hint)}`, false);
+    showResult(`<strong>Pista ${hintIndex}:</strong> ${escapeHtml(hint)}`, false);
     playHint();
 }
 
@@ -313,7 +314,7 @@ function showSolution() {
     if (!currentLevel) return;
     usedHelp = true;
     $.editor.value = currentLevel.solution;
-    showResult(`👀 <strong>Solución:</strong><br><code>${escapeHtml(currentLevel.solution)}</code>`, false);
+    showResult(`<strong>Solución:</strong><br><code>${escapeHtml(currentLevel.solution)}</code>`, false);
     playHint();
 }
 
@@ -331,11 +332,11 @@ function clearEditor() {
 
 function renderSchema() {
     const schemaHtml = `
-        <h4>📚 Los libros del refugio</h4>
+        <h4>Los libros del refugio</h4>
         <div class="schema-tabs">
-            <button class="schema-tab active" data-table="gatos">🐱 Gatos</button>
-            <button class="schema-tab" data-table="duenos">👤 Dueños</button>
-            <button class="schema-tab" data-table="adopciones">📋 Adopciones</button>
+            <button class="schema-tab active" data-table="gatos"><img src="${getIconDataURL('cat', 16)}" alt="" aria-hidden="true"> Gatos</button>
+            <button class="schema-tab" data-table="duenos"><img src="${getIconDataURL('home', 16)}" alt="" aria-hidden="true"> Dueños</button>
+            <button class="schema-tab" data-table="adopciones"><img src="${getIconDataURL('database', 16)}" alt="" aria-hidden="true"> Adopciones</button>
         </div>
         <div id="schema-table-content"></div>
     `;
@@ -366,7 +367,7 @@ async function renderSchemaTable(table) {
     html += '</tbody></table>';
 
     // Botón ver datos
-    html += `<button class="view-data-btn" data-table="${table}">👁 Ver datos (LIMIT 5)</button>`;
+    html += `<button class="view-data-btn" data-table="${table}"><img src="${getIconDataURL('eye', 14)}" alt="" aria-hidden="true"> Ver datos (LIMIT 5)</button>`;
     container.innerHTML = html;
 
     container.querySelector('.view-data-btn').addEventListener('click', async () => {
@@ -382,7 +383,7 @@ function renderDataPreview(table, columns, values) {
     container.innerHTML = `
         <h5>Datos de <code>${escapeHtml(table)}</code> (primeras 5 filas)</h5>
         <table class="data-preview">${thead}${tbody}</table>
-        <button class="back-schema-btn">← Volver al esquema</button>
+        <button class="back-schema-btn"><img src="${getIconDataURL('arrow-right', 14)}" alt="" aria-hidden="true" style="transform: rotate(180deg);"> Volver al esquema</button>
     `;
     container.querySelector('.back-schema-btn').addEventListener('click', renderSchema);
 }
@@ -399,7 +400,7 @@ function renderCatGallery(cats) {
                 <span class="cat-name">${cat.nombre}</span>
                 <span class="cat-color" style="background:${getColorSwatch(cat.color)}" title="${cat.color}"></span>
             </div>
-            ${cat.adoptado ? '<span class="cat-adopted" title="Adoptado">🏠</span>' : ''}
+            ${cat.adoptado ? `<span class="cat-adopted" title="Adoptado"><img src="${getIconDataURL('home', 14)}" alt="Adoptado" aria-hidden="true"></span>` : ''}
         </div>
     `).join('');
 
@@ -447,7 +448,7 @@ async function openCatModal(cat) {
     $.catModalContent.innerHTML = `
         <div class="cat-modal-header">
             <h3>${nombre}</h3>
-            <button class="modal-close" aria-label="Cerrar">×</button>
+            <button class="modal-close" aria-label="Cerrar"><img src="${getIconDataURL('close', 18)}" alt="Cerrar" aria-hidden="true"></button>
         </div>
         <div class="cat-modal-body">
             <div class="cat-modal-sprite">${bigCanvas.outerHTML}</div>
@@ -456,7 +457,7 @@ async function openCatModal(cat) {
                 <dt>Edad</dt><dd>${edad} años</dd>
                 <dt>Peso</dt><dd>${peso} kg</dd>
                 <dt>Llegada</dt><dd>${fecha_llegada}</dd>
-                <dt>Estado</dt><dd>${adoptado ? '🏠 Adoptado' : '🏠 En refugio'}</dd>
+                <dt>Estado</dt><dd>${adoptado ? 'Adoptado' : 'En refugio'}</dd>
                 <dt>Adoptante</dt><dd>${adoptanteHtml}</dd>
             </dl>
         </div>
@@ -527,10 +528,12 @@ function bindEvents() {
     // Audio toggles
     $.musicToggle.addEventListener('change', () => {
         setMusicEnabled($.musicToggle.checked);
+        $.musicIcon.src = getIconDataURL($.musicToggle.checked ? 'note' : 'note', 18);
         playClick();
     });
     $.sfxToggle.addEventListener('change', () => {
         setSfxEnabled($.sfxToggle.checked);
+        $.sfxIcon.src = getIconDataURL($.sfxToggle.checked ? 'speaker-on' : 'speaker-off', 18);
         playClick();
     });
 

@@ -1,0 +1,380 @@
+/**
+ * Generador de iconos pixel art para la interfaz.
+ * Misma estética que los gatos: canvas sin suavizado, paleta de 4 tonos.
+ * Sin emojis, sin assets externos.
+ * @module icons
+ */
+
+// ============================================
+// PALETA UI (4 tonos)
+// ============================================
+
+/** @type {[string, string, string, string]} */
+const UI_PALETTE = ['#2d2a26', '#5a554e', '#8a857d', '#c8c3bb'];
+
+/** @type {Map<string, HTMLCanvasElement>} */
+const iconCache = new Map();
+
+/**
+ * Dibuja un rectángulo escalado.
+ */
+function px(ctx, x, y, w, h, color, scale) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * scale, y * scale, w * scale, h * scale);
+}
+
+/**
+ * Genera un icono por nombre.
+ * @param {string} name - Nombre del icono
+ * @param {number} [size=24] - Tamaño en píxeles
+ * @returns {HTMLCanvasElement}
+ */
+export function generateIcon(name, size = 24) {
+    const cacheKey = `${name}-${size}`;
+    if (iconCache.has(cacheKey)) return iconCache.get(cacheKey);
+
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const scale = size / 24;
+    const [dark, mid, light, highlight] = UI_PALETTE;
+
+    switch (name) {
+        case 'cat': {
+            // Gato genérico para pestañas
+            // Orejas
+            px(ctx, 5, 2, 4, 4, dark, scale);
+            px(ctx, 15, 2, 4, 4, dark, scale);
+            px(ctx, 6, 3, 2, 2, mid, scale);
+            px(ctx, 16, 3, 2, 2, mid, scale);
+            // Cabeza
+            for (let y = 6; y <= 14; y++) {
+                const w = y < 10 ? 14 : 16;
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1) ? dark : mid;
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            // Ojos
+            px(ctx, 8, 8, 2, 2, highlight, scale);
+            px(ctx, 14, 8, 2, 2, highlight, scale);
+            px(ctx, 8, 8, 1, 1, dark, scale);
+            px(ctx, 14, 8, 1, 1, dark, scale);
+            // Bigotes
+            px(ctx, 4, 10, 3, 1, dark, scale);
+            px(ctx, 17, 10, 3, 1, dark, scale);
+            px(ctx, 4, 11, 3, 1, dark, scale);
+            px(ctx, 17, 11, 3, 1, dark, scale);
+            break;
+        }
+        case 'cat-filled': {
+            // Gato relleno para dificultad seleccionada
+            px(ctx, 5, 2, 4, 4, dark, scale);
+            px(ctx, 15, 2, 4, 4, dark, scale);
+            for (let y = 6; y <= 14; y++) {
+                const w = y < 10 ? 14 : 16;
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1) ? dark : mid;
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            px(ctx, 8, 8, 2, 2, highlight, scale);
+            px(ctx, 14, 8, 2, 2, highlight, scale);
+            px(ctx, 8, 8, 1, 1, dark, scale);
+            px(ctx, 14, 8, 1, 1, dark, scale);
+            px(ctx, 4, 10, 3, 1, dark, scale);
+            px(ctx, 17, 10, 3, 1, dark, scale);
+            px(ctx, 4, 11, 3, 1, dark, scale);
+            px(ctx, 17, 11, 3, 1, dark, scale);
+            break;
+        }
+        case 'book': {
+            // Libro/BD
+            px(ctx, 4, 3, 16, 18, dark, scale);
+            px(ctx, 5, 4, 14, 16, mid, scale);
+            px(ctx, 6, 5, 12, 14, light, scale);
+            // líneas de texto
+            for (let y of [7, 9, 11, 13]) {
+                px(ctx, 7, y, 10, 1, dark, scale);
+            }
+            break;
+        }
+        case 'lock': {
+            // Candado
+            // arco
+            for (let x = 7; x <= 16; x++) px(ctx, x, 4, 1, 1, dark, scale);
+            for (let x = 7; x <= 16; x++) px(ctx, x, 5, 1, 1, mid, scale);
+            // cuerpo
+            for (let y = 6; y <= 16; y++) {
+                for (let x = 6; x <= 17; x++) {
+                    const col = (x === 6 || x === 17 || y === 16) ? dark : mid;
+                    px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            // cerradura
+            px(ctx, 10, 9, 4, 3, light, scale);
+            px(ctx, 11, 9, 2, 1, dark, scale);
+            px(ctx, 11, 11, 2, 1, dark, scale);
+            break;
+        }
+        case 'bulb': {
+            // Bombilla (pista)
+            // filamento
+            px(ctx, 11, 8, 2, 1, highlight, scale);
+            px(ctx, 10, 9, 4, 1, highlight, scale);
+            px(ctx, 11, 10, 2, 1, highlight, scale);
+            // bombilla
+            for (let y = 5; y <= 11; y++) {
+                const w = y < 8 ? 6 : 4;
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1) ? dark : (y < 8 ? mid : light);
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            // base
+            px(ctx, 10, 12, 4, 1, dark, scale);
+            px(ctx, 11, 13, 2, 1, mid, scale);
+            break;
+        }
+        case 'eye': {
+            // Ojo (ver solución)
+            // ojo
+            for (let y = 5; y <= 13; y++) {
+                const w = y < 9 ? 14 : (y < 11 ? 12 : 10);
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1) ? dark : (y < 11 ? mid : light);
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            // iris
+            px(ctx, 8, 7, 4, 4, mid, scale);
+            px(ctx, 9, 8, 2, 2, dark, scale);
+            px(ctx, 9, 8, 1, 1, highlight, scale);
+            break;
+        }
+        case 'check': {
+            // Check (resuelto)
+            px(ctx, 8, 13, 2, 2, mid, scale);
+            px(ctx, 10, 11, 2, 2, mid, scale);
+            px(ctx, 12, 9, 2, 2, mid, scale);
+            px(ctx, 14, 7, 2, 2, mid, scale);
+            px(ctx, 16, 9, 2, 2, mid, scale);
+            px(ctx, 18, 11, 2, 2, mid, scale);
+            break;
+        }
+        case 'cross': {
+            // Cruz (error)
+            for (let i = 0; i < 4; i++) {
+                px(ctx, 6 + i * 3, 6 + i * 3, 3, 3, dark, scale);
+                px(ctx, 18 - i * 3, 6 + i * 3, 3, 3, dark, scale);
+            }
+            break;
+        }
+        case 'speaker-on': {
+            // Altavoz encendido
+            // cono
+            px(ctx, 4, 8, 2, 8, dark, scale);
+            px(ctx, 5, 9, 1, 6, mid, scale);
+            px(ctx, 6, 7, 1, 10, dark, scale);
+            px(ctx, 7, 6, 1, 12, mid, scale);
+            px(ctx, 8, 5, 1, 14, dark, scale);
+            // ondas
+            for (let r = 1; r <= 3; r++) {
+                for (let y = 12 - r; y <= 12 + r; y++) {
+                    px(ctx, 10 + r, y, 1, 1, mid, scale);
+                }
+            }
+            break;
+        }
+        case 'speaker-off': {
+            // Altavoz apagado
+            px(ctx, 4, 8, 2, 8, dark, scale);
+            px(ctx, 5, 9, 1, 6, mid, scale);
+            px(ctx, 6, 7, 1, 10, dark, scale);
+            px(ctx, 7, 6, 1, 12, mid, scale);
+            px(ctx, 8, 5, 1, 14, dark, scale);
+            // tachado
+            for (let i = 0; i < 8; i++) {
+                px(ctx, 9 + i, 16 - i, 1, 1, dark, scale);
+            }
+            break;
+        }
+        case 'note': {
+            // Nota musical
+            px(ctx, 14, 4, 2, 12, dark, scale);
+            px(ctx, 13, 15, 4, 1, dark, scale);
+            px(ctx, 11, 14, 2, 1, dark, scale);
+            px(ctx, 10, 13, 1, 1, dark, scale);
+            px(ctx, 9, 12, 1, 1, dark, scale);
+            px(ctx, 8, 11, 1, 1, dark, scale);
+            px(ctx, 14, 4, 4, 6, mid, scale);
+            px(ctx, 15, 10, 3, 1, dark, scale);
+            break;
+        }
+        case 'play': {
+            // Triángulo play
+            for (let y = 5; y <= 19; y++) {
+                const h = y < 12 ? y - 4 : 20 - y;
+                const w = Math.ceil(h / 2);
+                const sx = 9;
+                for (let x = 0; x < w; x++) px(ctx, sx + x, y, 1, 1, dark, scale);
+            }
+            break;
+        }
+        case 'trash': {
+            // Papelera
+            px(ctx, 6, 3, 12, 2, dark, scale);
+            px(ctx, 7, 5, 10, 1, mid, scale);
+            for (let y = 6; y <= 18; y++) {
+                for (let x = 6; x <= 17; x++) {
+                    const col = (x === 6 || x === 17 || y === 18) ? dark : mid;
+                    px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            // tapa
+            px(ctx, 8, 3, 8, 1, highlight, scale);
+            break;
+        }
+        case 'home': {
+            // Casa (adoptado)
+            // techo
+            for (let y = 2; y <= 8; y++) {
+                const w = 16 - (y - 2) * 2;
+                const sx = 4 + (y - 2);
+                for (let x = 0; x < w; x++) px(ctx, sx + x, y, 1, 1, dark, scale);
+            }
+            // paredes
+            for (let y = 9; y <= 18; y++) {
+                for (let x = 4; x <= 19; x++) {
+                    const col = (x === 4 || x === 19 || y === 18) ? dark : mid;
+                    px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            // puerta
+            px(ctx, 10, 13, 4, 6, '#8b4513', scale);
+            // ventana
+            for (let y = 10; y <= 12; y++) px(ctx, 6, y, 2, 1, '#87ceeb', scale);
+            break;
+        }
+        case 'trophy': {
+            // Trofeo (experto)
+            // copa
+            for (let y = 3; y <= 10; y++) {
+                const w = 12 + (y - 3);
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1) ? dark : mid;
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            // asa
+            px(ctx, 3, 4, 1, 3, dark, scale);
+            px(ctx, 20, 4, 1, 3, dark, scale);
+            // base
+            for (let y = 11; y <= 14; y++) {
+                const w = y === 11 ? 10 : (y === 12 ? 14 : 18);
+                const sx = 12 - w / 2;
+                for (let x = 0; x < w; x++) {
+                    const col = (x === 0 || x === w - 1 || y === 14) ? dark : mid;
+                    px(ctx, sx + x, y, 1, 1, col, scale);
+                }
+            }
+            break;
+        }
+        case 'close': {
+            // Cerrar modal (X)
+            for (let i = 0; i < 4; i++) {
+                px(ctx, 6 + i * 3, 6 + i * 3, 3, 3, dark, scale);
+                px(ctx, 18 - i * 3, 6 + i * 3, 3, 3, dark, scale);
+            }
+            break;
+        }
+        case 'arrow-right': {
+            // Flecha derecha (siguiente caso)
+            for (let y = 7; y <= 17; y++) {
+                px(ctx, 8, y, 8, 1, dark, scale);
+            }
+            // punta
+            px(ctx, 14, 5, 2, 1, dark, scale);
+            px(ctx, 14, 19, 2, 1, dark, scale);
+            px(ctx, 15, 6, 1, 1, dark, scale);
+            px(ctx, 15, 18, 1, 1, dark, scale);
+            break;
+        }
+        case 'database': {
+            // Cilindro BD (esquema)
+            // elipses
+            for (let r = 0; r < 3; r++) {
+                const y = 3 + r * 7;
+                for (let x = 4; x <= 19; x++) {
+                    const dx = x - 11.5;
+                    if (dx * dx <= 50) px(ctx, x, y, 1, 1, dark, scale);
+                }
+            }
+            // lados
+            for (let y = 3; y <= 17; y++) {
+                px(ctx, 4, y, 1, 1, dark, scale);
+                px(ctx, 19, y, 1, 1, dark, scale);
+            }
+            // base
+            for (let x = 4; x <= 19; x++) px(ctx, x, 20, 1, 1, dark, scale);
+            break;
+        }
+        case 'paw': {
+            // Huella de pata (gatos)
+            px(ctx, 10, 8, 4, 4, mid, scale); // almohadilla central
+            px(ctx, 6, 4, 3, 3, mid, scale);   // dedo 1
+            px(ctx, 15, 4, 3, 3, mid, scale);  // dedo 2
+            px(ctx, 4, 10, 3, 3, mid, scale);  // dedo 3
+            px(ctx, 17, 10, 3, 3, mid, scale); // dedo 4
+            break;
+        }
+        default: {
+            // Fallback: cuadro con interrogante
+            for (let x = 2; x <= 21; x++) px(ctx, x, 2, 1, 1, dark, scale);
+            for (let x = 2; x <= 21; x++) px(ctx, x, 21, 1, 1, dark, scale);
+            for (let y = 2; y <= 21; y++) px(ctx, 2, y, 1, 1, dark, scale);
+            for (let y = 2; y <= 21; y++) px(ctx, 21, y, 1, 1, dark, scale);
+            px(ctx, 11, 8, 2, 1, dark, scale);
+            px(ctx, 11, 11, 2, 1, dark, scale);
+            px(ctx, 11, 13, 2, 1, dark, scale);
+        }
+    }
+
+    iconCache.set(cacheKey, canvas);
+    return canvas;
+}
+
+/**
+ * Devuelve el icono como data URL para usar en <img>.
+ * @param {string} name
+ * @param {number} [size=24]
+ * @returns {string}
+ */
+export function getIconDataURL(name, size = 24) {
+    const canvas = generateIcon(name, size);
+    return canvas.toDataURL('image/png');
+}
+
+/**
+ * Inyecta todos los iconos necesarios en el DOM como <img data-icon="...">.
+ * Llama a esto al arrancar la app.
+ */
+export function injectIcons() {
+    const iconNames = [
+        'cat', 'cat-filled', 'book', 'lock', 'bulb', 'eye',
+        'check', 'cross', 'speaker-on', 'speaker-off', 'note',
+        'play', 'trash', 'home', 'trophy', 'close', 'arrow-right',
+        'database', 'paw'
+    ];
+    for (const name of iconNames) {
+        // Pre-generar a 24px para cache
+        generateIcon(name, 24);
+    }
+}

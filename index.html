@@ -5,27 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SQL Quest: El Refugio</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' fill='%23e85d0c' rx='10'/><circle cx='30' cy='35' r='10' fill='%23fff'/><circle cx='70' cy='35' r='10' fill='%23fff'/><circle cx='30' cy='35' r='4' fill='%232d2a26'/><circle cx='70' cy='35' r='4' fill='%232d2a26'/><ellipse cx='50' cy='55' rx='12' ry='6' fill='%23ffcc99'/><ellipse cx='50' cy='58' rx='6' ry='2' fill='%23e85d0c'/></svg>">
 </head>
 <body>
     <div class="app">
         <!-- CABECERA -->
         <header class="header">
-            <h1 class="title">SQL Quest: El Refugio 🐱</h1>
+            <h1 class="title">SQL Quest: El Refugio</h1>
             <div class="header-controls">
                 <div class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></div>
                 <div class="audio-controls">
                     <label class="toggle" title="Música">
                         <input type="checkbox" id="music-toggle" checked>
                         <span class="toggle-slider"></span>
-                        <span class="toggle-icon" aria-hidden="true">🎵</span>
+                        <span class="toggle-icon" aria-hidden="true"><img id="music-icon" src="" alt="Música"></span>
                     </label>
                     <label class="toggle" title="Efectos">
                         <input type="checkbox" id="sfx-toggle" checked>
                         <span class="toggle-slider"></span>
-                        <span class="toggle-icon" aria-hidden="true">🔊</span>
+                        <span class="toggle-icon" aria-hidden="true"><img id="sfx-icon" src="" alt="Efectos"></span>
                     </label>
-                    <button class="sound-btn" id="sound-btn" title="Activar sonido">🔇 Activar audio</button>
+                    <button class="sound-btn" id="sound-btn" title="Activar sonido">Activar audio</button>
                 </div>
             </div>
         </header>
@@ -50,13 +50,13 @@
 
                 <!-- Esquema de la BD -->
                 <section class="schema-panel" id="schema-panel" aria-labelledby="schema-title">
-                    <h2 id="schema-title">📚 Los libros del refugio</h2>
+                    <h2 id="schema-title">Los libros del refugio</h2>
                     <div class="schema-content" id="schema-content"></div>
                 </section>
 
                 <!-- Galería de gatos -->
                 <section class="cats-panel" aria-labelledby="cats-title">
-                    <h2 id="cats-title">🐱 Gatos del refugio</h2>
+                    <h2 id="cats-title">Gatos del refugio</h2>
                     <div class="cat-gallery" id="cat-gallery" role="list"></div>
                 </section>
             </aside>
@@ -73,10 +73,10 @@
                 </div>
 
                 <div class="editor-toolbar">
-                    <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)">▶ Ejecutar</button>
-                    <button id="clear-btn" class="btn" title="Limpiar">🗑 Limpiar</button>
-                    <button id="hint-btn" class="btn" title="Pista">💡 Pista</button>
-                    <button id="solution-btn" class="btn" title="Ver solución">👀 Solución</button>
+                    <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
+                    <button id="clear-btn" class="btn" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
+                    <button id="hint-btn" class="btn" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
+                    <button id="solution-btn" class="btn" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
                 </div>
 
                 <label class="editor-label" for="sql-editor">Tu consulta SQL:</label>
@@ -89,7 +89,7 @@
 
                 <div class="explanation-box hidden" id="explanation-box"></div>
 
-                <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;">Siguiente caso →</button>
+                <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
             </section>
         </main>
     </div>
