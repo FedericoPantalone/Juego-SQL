@@ -167,20 +167,20 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, color, font = '7px mono
 
     const words = text.split(' ');
     let line = '';
-    let y = y;
+    let currentY = y;
 
     for (const word of words) {
         const testLine = line + word + ' ';
         const metrics = ctx.measureText(testLine);
         if (metrics.width > maxWidth && line !== '') {
-            ctx.fillText(line, x, y);
+            ctx.fillText(line, x, currentY);
             line = word + ' ';
-            y += lineHeight;
+            currentY += lineHeight;
         } else {
             line = testLine;
         }
     }
-    ctx.fillText(line, x, y);
+    ctx.fillText(line, x, currentY);
 }
 
 // ============================================
