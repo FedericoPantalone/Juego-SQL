@@ -50,6 +50,7 @@ function cacheDom() {
     $.resultMessage = document.getElementById('result-message');
     $.explanationBox = document.getElementById('explanation-box');
     $.nextLevelBtn = document.getElementById('next-level-btn');
+    $.caseCharacter = document.getElementById('case-character');
     $.catGallery = document.getElementById('cat-gallery');
     $.catModal = document.getElementById('cat-modal');
     $.catModalContent = document.getElementById('cat-modal-content');
