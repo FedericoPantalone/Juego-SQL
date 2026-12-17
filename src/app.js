@@ -7,7 +7,7 @@
 import { initEngine, runQuery, friendlyError, compareResults } from './engine.js';
 import { LEVELS, getLevel, getLevelsByDifficulty, validateLevel } from './levels.js';
 import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs } from './progress.js';
-import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache, drawCatSprite } from './sprites.js';
+import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache } from './sprites.js';
 import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock } from './audio.js';
 import { generateIcon, getIconDataURL, injectIcons } from './icons.js';
 
@@ -410,7 +410,8 @@ function renderCatGallery(cats) {
         const canvas = card.querySelector('.cat-sprite');
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        drawCatSprite(ctx, cat, 0, 0, 64);
+        const spriteCanvas = generateCatSprite(cat, 64);
+        ctx.drawImage(spriteCanvas, 0, 0, 64, 64);
 
         card.addEventListener('click', () => openCatModal(cat));
     });
@@ -443,7 +444,8 @@ async function openCatModal(cat) {
     bigCanvas.height = 256;
     const ctx = bigCanvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    drawCatSprite(ctx, cat, 0, 0, 256);
+    const bigSpriteCanvas = generateCatSprite(cat, 256);
+    ctx.drawImage(bigSpriteCanvas, 0, 0, 256, 256);
 
     $.catModalContent.innerHTML = `
         <div class="cat-modal-header">
@@ -468,7 +470,8 @@ async function openCatModal(cat) {
     if (modalCanvas) {
         const mctx = modalCanvas.getContext('2d');
         mctx.imageSmoothingEnabled = false;
-        drawCatSprite(mctx, cat, 0, 0, 256);
+        const modalSpriteCanvas = generateCatSprite(cat, 256);
+        mctx.drawImage(modalSpriteCanvas, 0, 0, 256, 256);
     }
 
     $.catModal.classList.remove('hidden');
