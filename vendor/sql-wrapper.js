@@ -30,7 +30,7 @@ async function loadSqlJs() {
                 }
 
                 const script = document.createElement('script');
-                script.src = 'vendor/sql-wasm.js';
+                script.src = 'vendor/sql-wasm-browser.js';
                 script.onload = () => {
                     if (window.initSqlJs) {
                         resolve(window.initSqlJs);
