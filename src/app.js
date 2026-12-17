@@ -61,6 +61,9 @@ let usedHelp = false;
 /** @type {'lesson'|'practice'} */
 let learningStep = 'lesson';
 
+/** @type {'editor'|'db'|'hint'|'folder'} */
+let monitorView = 'editor';
+
 /** @type {'lesson'|'hint'|'note'} */
 let currentFolderTab = 'lesson';
 
@@ -122,6 +125,7 @@ function cacheDom() {
     $.folderEmptyTitle = document.getElementById('folder-empty-title');
     $.folderEmptyText = document.getElementById('folder-empty-text');
 
+    $.monitorUi = document.getElementById('monitor-ui');
     $.lessonBox = document.getElementById('lesson-box');
     $.practiceBox = document.getElementById('practice-box');
     $.lessonContent = document.getElementById('lesson-content');
@@ -264,11 +268,33 @@ function selectLevel(levelId) {
 
     $.editor.value = '';
     hideResult();
-    hideHintCard();
-    closeFolder(false);
-    closeDbViewer(false);
 
     showLearningStep('lesson');
+}
+
+/**
+ * Muestra una vista dentro de la pantalla del monitor.
+ * En el paso de lección solo se abre el monitor si hay una vista interna
+ * (BD, pista o carpeta); al volver al editor se oculta.
+ * @param {'editor'|'db'|'hint'|'folder'} view
+ */
+function showMonitorView(view) {
+    const views = {
+        editor: $.practiceBox,
+        db: $.dbViewer,
+        hint: $.hintCard,
+        folder: $.folderOverlay
+    };
+    const next = Object.prototype.hasOwnProperty.call(views, view) ? view : 'editor';
+    monitorView = next;
+
+    const showMonitor = next !== 'editor' || learningStep === 'practice';
+    for (const [name, element] of Object.entries(views)) {
+        if (!element) continue;
+        element.classList.toggle('hidden', !(showMonitor && name === next));
+    }
+    $.monitorUi?.classList.toggle('hidden', !showMonitor);
+    $.lessonBox?.classList.toggle('hidden', learningStep !== 'lesson' || showMonitor);
 }
 
 /**
@@ -278,23 +304,17 @@ function selectLevel(levelId) {
 function showLearningStep(step) {
     learningStep = step;
 
-    $.lessonBox?.classList.add('hidden');
-    $.practiceBox?.classList.add('hidden');
-    hideHintCard();
-    closeFolder(false);
-    closeDbViewer(false);
-
     $.stage?.classList.toggle('practice', step === 'practice');
     $.stage?.classList.toggle('lesson-mode', step === 'lesson');
 
+    $.lessonBox?.classList.toggle('hidden', step !== 'lesson');
     if (step === 'lesson') {
-        $.lessonBox?.classList.remove('hidden');
         setSceneMode('story');
     } else {
-        $.practiceBox?.classList.remove('hidden');
         setSceneMode('practice');
     }
 
+    showMonitorView('editor');
     renderCurrentStep();
 
     if (step === 'practice' && window.matchMedia('(min-width: 721px)').matches) {
@@ -629,13 +649,12 @@ function showHintCard(card, hintNumber) {
     $.hintSavedBadge.textContent = isCardSaved(card.id)
         ? 'Guardada en la carpeta'
         : 'Sin guardar';
-    $.hintCard.classList.remove('hidden');
-    $.hintCard.scrollTop = 0;
+    showMonitorView('hint');
     $.hintCloseBtn.focus({ preventScroll: true });
 }
 
 function hideHintCard() {
-    $.hintCard?.classList.add('hidden');
+    if (monitorView === 'hint') showMonitorView('editor');
 }
 
 /** Muestra la solución completa en el editor. */
@@ -683,18 +702,16 @@ function updateFolderCounts() {
  */
 function openFolder(tab = 'lesson') {
     currentFolderTab = tab === 'hint' || tab === 'note' ? tab : 'lesson';
-    hideHintCard();
-    closeDbViewer(false);
     renderFolder();
-    $.folderOverlay.classList.remove('hidden');
+    showMonitorView('folder');
     $.folderCloseBtn.focus({ preventScroll: true });
     playClick();
 }
 
-/** Cierra la carpeta. */
+/** Cierra la carpeta y vuelve al editor. */
 function closeFolder(playSound = true) {
-    if (!$.folderOverlay) return;
-    $.folderOverlay.classList.add('hidden');
+    if (monitorView !== 'folder') return;
+    showMonitorView('editor');
     if (playSound) playClick();
 }
 
@@ -817,18 +834,16 @@ function deleteCard(cardId) {
 async function openDbViewer(table = currentDbTable) {
     const safeTable = DB_TABLES.includes(table) ? table : 'gatos';
     currentDbTable = safeTable;
-    hideHintCard();
-    closeFolder(false);
-    $.dbViewer.classList.remove('hidden');
     updateDbTabs();
+    showMonitorView('db');
     playClick();
     await renderDbViewerTable(safeTable);
 }
 
-/** Cierra el visor de la base de datos. */
+/** Cierra el visor de la base de datos y vuelve al editor. */
 function closeDbViewer(playSound = true) {
-    if (!$.dbViewer) return;
-    $.dbViewer.classList.add('hidden');
+    if (monitorView !== 'db') return;
+    showMonitorView('editor');
     if (playSound) playClick();
 }
 
@@ -1151,19 +1166,19 @@ function bindEvents() {
 
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        if (!$.hintCard.classList.contains('hidden')) {
-            hideHintCard();
-            return;
-        }
-        if (!$.folderOverlay.classList.contains('hidden')) {
+        if (monitorView === 'folder') {
             closeFolder(false);
             return;
         }
-        if (!$.dbViewer.classList.contains('hidden')) {
+        if (monitorView === 'hint') {
+            hideHintCard();
+            return;
+        }
+        if (monitorView === 'db') {
             closeDbViewer(false);
             return;
         }
-        closeCatModal();
+        if (!$.catModal.classList.contains('hidden')) closeCatModal();
     });
 
     renderSchema();

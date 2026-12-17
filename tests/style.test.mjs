@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { JSDOM } from 'jsdom';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -63,6 +64,60 @@ describe('Estilo pixel art pastel', () => {
         assert.ok(stageHtml.includes('id="db-viewer"'), 'Falta el visor de la base de datos');
         assert.ok(stageHtml.includes('id="view-db-btn"'), 'Falta el botón Ver BD en el monitor');
         assert.equal(stageHtml.includes('id="story-box"'), false, 'La tarjeta de historia ya no debe existir');
+    });
+
+    it('el monitor contiene el editor, la pista, la carpeta y la base de datos', async () => {
+        const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
+        const { document } = new JSDOM(html).window;
+        const monitorUi = document.getElementById('monitor-ui');
+        assert.ok(monitorUi, 'Falta el contenedor del monitor');
+
+        for (const id of ['practice-box', 'hint-card', 'folder-overlay', 'db-viewer']) {
+            const view = document.getElementById(id);
+            assert.ok(view, `Falta la vista ${id}`);
+            assert.equal(monitorUi.contains(view), true, `${id} debe estar dentro de #monitor-ui`);
+            assert.ok(view.classList.contains('monitor-view'), `${id} debe ser una vista del monitor`);
+        }
+    });
+
+    it('las tarjetas no usan scroll interno ni recortan su contenido', async () => {
+        const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
+        const selectors = ['.card-scroll', '.folder-cards', '.help-card p', '.hint-card-text'];
+
+        for (const selector of selectors) {
+            const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const rule = new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'g');
+            const blocks = [...css.matchAll(rule)].map(match => match[1]);
+            assert.ok(blocks.length > 0, `No se encontró la regla ${selector}`);
+            for (const block of blocks) {
+                assert.equal(/overflow(?:-y)?\s*:\s*(?:auto|scroll)/i.test(block), false, `${selector} no debe tener scroll`);
+            }
+        }
+
+        const learning = css.match(/\.learning-card\s*\{([^}]*)\}/);
+        assert.ok(learning, 'Falta la regla .learning-card');
+        const width = Number.parseFloat(learning[1].match(/width:\s*([\d.]+)%/)?.[1] || '0');
+        const height = Number.parseFloat(learning[1].match(/height:\s*([\d.]+)%/)?.[1] || '0');
+        assert.ok(width >= 50, 'La tarjeta de lección debe ser más ancha');
+        assert.ok(height >= 90, 'La tarjeta de lección debe ser más alta');
+    });
+
+    it('la pista, la carpeta y la base de datos son vistas internas y no ventanas fijas', async () => {
+        const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
+
+        for (const selector of ['.hint-card', '.folder-overlay', '.db-viewer']) {
+            const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const blocks = [...css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'g'))].map(match => match[1]);
+            assert.ok(blocks.length > 0, `No se encontró la regla ${selector}`);
+            assert.equal(/position\s*:\s*fixed/i.test(blocks.join('\n')), false, `${selector} no debe ser una ventana fija`);
+        }
+
+        const monitor = css.match(/\.monitor-ui\s*\{([^}]*)\}/);
+        assert.ok(monitor, 'Falta la regla .monitor-ui');
+        assert.ok(monitor[1].includes('left: 24.4%'));
+        assert.ok(monitor[1].includes('top: 6.7%'));
+        assert.ok(monitor[1].includes('width: 68.8%'));
+        assert.ok(monitor[1].includes('height: 62.2%'));
     });
 
     it('la hoja de estilos usa la paleta pastel y animaciones por pasos', async () => {

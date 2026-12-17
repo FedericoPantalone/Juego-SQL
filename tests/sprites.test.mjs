@@ -111,9 +111,9 @@ describe('Sprites - Coherencia con datos del gato', () => {
         const d1 = ctx1.getImageData(0, 0, 64, 64).data;
         const d2 = ctx2.getImageData(0, 0, 64, 64).data;
 
-        // Buscar píxeles dorados (#ffd900 approx) en zona del collar (y ~34-38)
+        // Buscar píxeles dorados (#ffd900 approx) en zona del collar (y ~31-33)
         function hasGold(data) {
-            for (let y = 34; y <= 38; y++) {
+            for (let y = 31; y <= 33; y++) {
                 for (let x = 26; x <= 38; x++) {
                     const i = (y * 64 + x) * 4;
                     const r = data[i], g = data[i+1], b = data[i+2];

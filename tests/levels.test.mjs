@@ -116,6 +116,16 @@ describe('Niveles - Estructura de datos', () => {
         const ids = LEVELS.map(l => l.id).sort((a,b)=>a-b);
         assert.deepEqual(ids, [...Array(20).keys()].map(i => i+1));
     });
+
+    it('las historias y tareas hablan en primera persona y caben en la burbuja', () => {
+        for (const level of LEVELS) {
+            assert.match(level.story, /^Soy /, `Nivel ${level.id}: la historia debe empezar en primera persona`);
+            assert.ok(level.story.includes('compu'), `Nivel ${level.id}: falta la transición a la compu`);
+            assert.equal(level.story.includes('\n'), false, `Nivel ${level.id}: la historia debe ser compacta`);
+            const cleanTask = level.task.replace(/\*\*/g, '').replace(/`/g, '');
+            assert.ok(cleanTask.length <= 125, `Nivel ${level.id}: la tarea es demasiado larga (${cleanTask.length})`);
+        }
+    });
 });
 
 describe('Base de datos - Mayúsculas y minúsculas', () => {

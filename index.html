@@ -103,101 +103,104 @@
                         </div>
                     </div>
 
-                    <!-- EDITOR DENTRO DEL MONITOR -->
-                    <div class="monitor-ui hidden" id="practice-box" aria-labelledby="practice-title">
-                        <h2 id="practice-title" class="sr-only">A practicar</h2>
-                        <div class="monitor-bar">
-                            <span class="monitor-led" aria-hidden="true"></span>
-                            <span class="monitor-name">SQL://REFUGIO</span>
-                            <span class="monitor-case" id="monitor-case">CASO 1</span>
-                        </div>
-
-                        <div class="prompt-box" aria-label="Consigna">
-                            <p id="prompt-text"></p>
-                        </div>
-
-                        <div class="editor-toolbar">
-                            <button id="run-btn" class="btn mini primary" type="button" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
-                            <button id="clear-btn" class="btn mini" type="button" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
-                            <button id="hint-btn" class="btn mini lilac" type="button" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
-                            <button id="solution-btn" class="btn mini" type="button" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
-                            <button id="view-db-btn" class="btn mini" type="button" title="Ver toda la base de datos"><img id="view-db-icon" src="" alt="" aria-hidden="true"> Ver BD</button>
-                        </div>
-
-                        <label class="sr-only" for="sql-editor">Tu consulta SQL</label>
-                        <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="SELECT * FROM gatos;"></textarea>
-
-                        <div class="result-panel hidden" id="result-panel" aria-live="polite">
-                            <div class="result-message" id="result-message"></div>
-                            <div class="result-table" id="result-table"></div>
-                        </div>
-
-                        <div class="explanation-box hidden" id="explanation-box"></div>
-
-                        <button id="next-level-btn" class="btn mini primary next-level-btn hidden" type="button"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
-                    </div>
-
-                    <!-- TARJETA DE PISTA (aparece dentro de la pantalla del juego) -->
-                    <div class="hint-card hidden" id="hint-card" role="dialog" aria-modal="false" aria-labelledby="hint-card-title">
-                        <div class="card-ribbon ribbon-lilac">Pista guardada en tu carpeta</div>
-                        <div class="card-heading">
-                            <h2 id="hint-card-title">Pista</h2>
-                            <button class="btn mini close-btn" id="hint-close-btn" type="button" aria-label="Cerrar pista">×</button>
-                        </div>
-                        <p class="hint-card-text" id="hint-card-text"></p>
-                        <div class="card-example">
-                            <span class="example-label">Ejemplo</span>
-                            <code id="hint-card-example"></code>
-                        </div>
-                        <div class="hint-card-footer">
-                            <span class="saved-badge" id="hint-saved-badge">Guardada en la carpeta</span>
-                            <span class="hint-counter" id="hint-card-index"></span>
-                        </div>
-                    </div>
-
-                    <!-- CARPETA DE TARJETAS -->
-                    <div class="folder-overlay hidden" id="folder-overlay" role="dialog" aria-modal="true" aria-labelledby="folder-title">
-                        <div class="folder-window">
-                            <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
-                                <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
-                                <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
-                                <button class="folder-tab" id="folder-tab-note" data-folder-tab="note" type="button" role="tab" aria-selected="false">Mis apuntes <span id="folder-note-count">0</span></button>
-                                <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar carpeta">×</button>
+                    <!-- PANTALLA DEL MONITOR: VISTAS INTERNAS -->
+                    <div class="monitor-ui hidden" id="monitor-ui">
+                        <!-- EDITOR DENTRO DEL MONITOR -->
+                        <div class="monitor-view practice-view hidden" id="practice-box" aria-labelledby="practice-title">
+                            <h2 id="practice-title" class="sr-only">A practicar</h2>
+                            <div class="monitor-bar">
+                                <span class="monitor-led" aria-hidden="true"></span>
+                                <span class="monitor-name">SQL://REFUGIO</span>
+                                <span class="monitor-case" id="monitor-case">CASO 1</span>
                             </div>
-                            <div class="folder-window-body">
-                                <div class="folder-spine" aria-hidden="true">
-                                    <span class="spine-label">ARCHIVO</span>
+
+                            <div class="prompt-box" aria-label="Consigna">
+                                <p id="prompt-text"></p>
+                            </div>
+
+                            <div class="editor-toolbar">
+                                <button id="run-btn" class="btn mini primary" type="button" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
+                                <button id="clear-btn" class="btn mini" type="button" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
+                                <button id="hint-btn" class="btn mini lilac" type="button" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
+                                <button id="solution-btn" class="btn mini" type="button" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
+                                <button id="view-db-btn" class="btn mini" type="button" title="Ver toda la base de datos"><img id="view-db-icon" src="" alt="" aria-hidden="true"> Ver BD</button>
+                            </div>
+
+                            <label class="sr-only" for="sql-editor">Tu consulta SQL</label>
+                            <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="SELECT * FROM gatos;"></textarea>
+
+                            <div class="result-panel hidden" id="result-panel" aria-live="polite">
+                                <div class="result-message" id="result-message"></div>
+                                <div class="result-table" id="result-table"></div>
+                            </div>
+
+                            <div class="explanation-box hidden" id="explanation-box"></div>
+
+                            <button id="next-level-btn" class="btn mini primary next-level-btn hidden" type="button"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
+                        </div>
+
+                        <!-- TARJETA DE PISTA (vista dentro de la pantalla) -->
+                        <div class="monitor-view hint-card hidden" id="hint-card" role="dialog" aria-modal="false" aria-labelledby="hint-card-title">
+                            <div class="card-ribbon ribbon-lilac">Pista guardada en tu carpeta</div>
+                            <div class="card-heading">
+                                <h2 id="hint-card-title">Pista</h2>
+                                <button class="btn mini close-btn" id="hint-close-btn" type="button" aria-label="Cerrar pista">×</button>
+                            </div>
+                            <p class="hint-card-text" id="hint-card-text"></p>
+                            <div class="card-example">
+                                <span class="example-label">Ejemplo</span>
+                                <code id="hint-card-example"></code>
+                            </div>
+                            <div class="hint-card-footer">
+                                <span class="saved-badge" id="hint-saved-badge">Guardada en la carpeta</span>
+                                <span class="hint-counter" id="hint-card-index"></span>
+                            </div>
+                        </div>
+
+                        <!-- CARPETA DE TARJETAS (vista dentro de la pantalla) -->
+                        <div class="monitor-view folder-overlay hidden" id="folder-overlay" role="dialog" aria-modal="false" aria-labelledby="folder-title">
+                            <div class="folder-window">
+                                <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
+                                    <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
+                                    <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
+                                    <button class="folder-tab" id="folder-tab-note" data-folder-tab="note" type="button" role="tab" aria-selected="false">Mis apuntes <span id="folder-note-count">0</span></button>
+                                    <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar carpeta">×</button>
                                 </div>
-                                <div class="folder-content">
-                                    <div class="folder-heading">
-                                        <h2 id="folder-title">Carpeta de ayuda</h2>
-                                        <span id="folder-total">0 tarjetas</span>
+                                <div class="folder-window-body">
+                                    <div class="folder-spine" aria-hidden="true">
+                                        <span class="spine-label">ARCHIVO</span>
                                     </div>
-                                    <div class="folder-cards" id="folder-cards"></div>
-                                    <div class="folder-empty hidden" id="folder-empty">
-                                        <div class="empty-folder-art" aria-hidden="true"></div>
-                                        <p id="folder-empty-title">Todavía no hay tarjetas aquí.</p>
-                                        <span id="folder-empty-text">Abre una lección o pide una pista para guardarlas.</span>
+                                    <div class="folder-content">
+                                        <div class="folder-heading">
+                                            <h2 id="folder-title">Carpeta de ayuda</h2>
+                                            <span id="folder-total">0 tarjetas</span>
+                                        </div>
+                                        <div class="folder-cards" id="folder-cards"></div>
+                                        <div class="folder-empty hidden" id="folder-empty">
+                                            <div class="empty-folder-art" aria-hidden="true"></div>
+                                            <p id="folder-empty-title">Todavía no hay tarjetas aquí.</p>
+                                            <span id="folder-empty-text">Abre una lección o pide una pista para guardarlas.</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- VISOR DE TODA LA BASE DE DATOS -->
-                    <div class="db-viewer hidden" id="db-viewer" role="dialog" aria-modal="true" aria-labelledby="db-viewer-title">
-                        <div class="db-window">
-                            <div class="db-window-bar">
-                                <span class="db-window-title" id="db-viewer-title">Base de datos · refugio</span>
-                                <button class="btn mini close-btn db-close" id="db-close-btn" type="button" aria-label="Cerrar base de datos">×</button>
+                        <!-- VISOR DE TODA LA BASE DE DATOS (vista dentro de la pantalla) -->
+                        <div class="monitor-view db-viewer hidden" id="db-viewer" role="dialog" aria-modal="false" aria-labelledby="db-viewer-title">
+                            <div class="db-window">
+                                <div class="db-window-bar">
+                                    <span class="db-window-title" id="db-viewer-title">Base de datos · refugio</span>
+                                    <button class="btn mini close-btn db-close" id="db-close-btn" type="button" aria-label="Cerrar base de datos">×</button>
+                                </div>
+                                <div class="db-tabs" id="db-tabs" role="tablist" aria-label="Tablas de la base de datos">
+                                    <button class="db-tab active" data-db-table="gatos" type="button" role="tab" aria-selected="true">gatos</button>
+                                    <button class="db-tab" data-db-table="duenos" type="button" role="tab" aria-selected="false">duenos</button>
+                                    <button class="db-tab" data-db-table="adopciones" type="button" role="tab" aria-selected="false">adopciones</button>
+                                </div>
+                                <div class="db-meta" id="db-meta"></div>
+                                <div class="db-table-wrap" id="db-table-wrap"></div>
                             </div>
-                            <div class="db-tabs" id="db-tabs" role="tablist" aria-label="Tablas de la base de datos">
-                                <button class="db-tab active" data-db-table="gatos" type="button" role="tab" aria-selected="true">gatos</button>
-                                <button class="db-tab" data-db-table="duenos" type="button" role="tab" aria-selected="false">duenos</button>
-                                <button class="db-tab" data-db-table="adopciones" type="button" role="tab" aria-selected="false">adopciones</button>
-                            </div>
-                            <div class="db-meta" id="db-meta"></div>
-                            <div class="db-table-wrap" id="db-table-wrap"></div>
                         </div>
                     </div>
 

@@ -442,55 +442,154 @@ function drawCounter(ctx) {
         px(ctx, x + 35, 151, 2, 2, C.counterDark);
     }
 
-    // Cartelito de la carpeta
-    px(ctx, 282, 147, 32, 12, C.paper);
-    px(ctx, 282, 147, 32, 1, C.ink);
-    px(ctx, 282, 158, 32, 1, C.ink);
-    px(ctx, 282, 147, 1, 12, C.ink);
-    px(ctx, 313, 147, 1, 12, C.ink);
-    text(ctx, 'AYUDA', 298, 155, C.ink, 'bold 5px monospace', 'center');
+    // Cartelito de la carpeta, abajo a la izquierda
+    px(ctx, 10, 157, 32, 12, C.paper);
+    px(ctx, 10, 157, 32, 1, C.ink);
+    px(ctx, 10, 168, 32, 1, C.ink);
+    px(ctx, 10, 157, 1, 12, C.ink);
+    px(ctx, 41, 157, 1, 12, C.ink);
+    text(ctx, 'AYUDA', 26, 165, C.ink, 'bold 5px monospace', 'center');
 
-    // Teclado grande
-    px(ctx, 108, 133, 134, 19, C.monitorDark);
-    px(ctx, 111, 135, 128, 15, C.monitor);
-    for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 21; col++) {
-            const keyColor = (row + col) % 3 === 0 ? C.lilac : C.paperDim;
-            px(ctx, 114 + col * 6, 136 + row * 4, 4, 3, keyColor);
+    // Taza de café (a la izquierda del teclado)
+    px(ctx, 80, 136, 13, 11, C.paper);
+    px(ctx, 81, 137, 11, 9, C.white);
+    px(ctx, 93, 139, 3, 6, C.paper);
+    px(ctx, 83, 139, 7, 2, C.counterDark);
+    // Vapor
+    px(ctx, 84, 131, 1, 3, C.paperDim);
+    px(ctx, 88, 129, 1, 5, C.paperDim);
+
+    // Gato dormido sobre el mostrador, entre el cliente y el monitor
+    px(ctx, 45, 127, 24, 2, C.shadowSoft);
+    px(ctx, 45, 118, 20, 9, C.inkSoft);
+    px(ctx, 47, 116, 6, 4, C.inkSoft);
+    px(ctx, 57, 116, 6, 4, C.inkSoft);
+    px(ctx, 46, 119, 18, 6, C.ink);
+    px(ctx, 50, 121, 2, 1, C.gold);
+    px(ctx, 58, 121, 2, 1, C.gold);
+    px(ctx, 53, 124, 4, 1, C.paper);
+    px(ctx, 63, 122, 6, 2, C.ink);
+    px(ctx, 67, 120, 2, 2, C.ink);
+}
+
+/**
+ * Teclado grande con carcasa trapezoidal, filas de teclas, barra
+ * espaciadora y bloque numérico.
+ * @param {CanvasRenderingContext2D} ctx
+ */
+function drawKeyboard(ctx) {
+    const topY = 132;
+    const bottomY = 155;
+    const topX = 114;
+    const topW = 132;
+    const bottomX = 106;
+    const bottomW = 148;
+
+    // Carcasa trapezoidal (filas de píxeles)
+    for (let y = topY; y <= bottomY; y++) {
+        const t = (y - topY) / (bottomY - topY);
+        const x = Math.round(topX + (bottomX - topX) * t);
+        const w = Math.round(topW + (bottomW - topW) * t);
+        px(ctx, x, y, w, 1, C.monitorEdge);
+    }
+
+    // Interior de la carcasa
+    for (let y = topY + 2; y <= bottomY - 2; y++) {
+        const t = (y - topY) / (bottomY - topY);
+        const x = Math.round(topX + (bottomX - topX) * t) + 2;
+        const w = Math.round(topW + (bottomW - topW) * t) - 4;
+        px(ctx, x, y, w, 1, y === topY + 2 ? C.monitorLight : C.monitor);
+    }
+
+    /**
+     * Pinta una tecla con brillo superior y sombra inferior.
+     * @param {number} x
+     * @param {number} y
+     * @param {number} w
+     * @param {number} h
+     * @param {string} color
+     */
+    const key = (x, y, w, h, color) => {
+        px(ctx, x, y, w, h, color);
+        px(ctx, x, y, w, 1, C.white);
+        px(ctx, x, y + h - 1, w, 1, C.monitorDark);
+    };
+
+    // Fila de función
+    for (let col = 0; col < 15; col++) {
+        const color = col === 0 ? C.rose : (col % 4 === 0 ? C.gold : C.paperDim);
+        key(124 + col * 6, 136, 5, 3, color);
+    }
+
+    // Filas principales
+    for (let col = 0; col < 12; col++) {
+        key(118 + col * 8, 140, 7, 3, col % 4 === 0 ? C.lilac : C.paper);
+        key(118 + col * 8, 144, 7, 3, col % 5 === 0 ? C.blue : C.paperDim);
+    }
+
+    // Fila inferior con modificadores y barra espaciadora
+    key(114, 148, 13, 4, C.lilac);
+    key(129, 148, 10, 4, C.paperDim);
+    key(141, 148, 46, 4, C.blue);
+    key(189, 148, 10, 4, C.paperDim);
+    key(201, 148, 11, 4, C.lilac);
+
+    // Bloque numérico a la derecha
+    for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+            const y = 136 + row * 4;
+            const h = row === 3 ? 4 : 3;
+            const color = col === 3 ? C.gold : (row === 0 && col < 3 ? C.blue : C.paper);
+            key(224 + col * 6, y, 5, h, color);
+        }
+    }
+}
+
+/**
+ * Ratón ovalado dibujado por filas de píxeles, con rueda y botones.
+ * @param {CanvasRenderingContext2D} ctx
+ */
+function drawMouse(ctx) {
+    const x = 256;
+    const y = 134;
+    const widths = [8, 12, 14, 18, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 18, 16, 14, 10, 6];
+
+    // Contorno ovalado
+    for (let i = 0; i < widths.length; i++) {
+        const w = widths[i];
+        const rowX = x + Math.floor((20 - w) / 2);
+        px(ctx, rowX, y + i, w, 1, C.monitorEdge);
+    }
+
+    // Relleno y volumen
+    for (let i = 1; i < widths.length - 1; i++) {
+        const w = widths[i] - 2;
+        const rowX = x + Math.floor((20 - widths[i]) / 2) + 1;
+        px(ctx, rowX, y + i, w, 1, C.lilac);
+        if (i >= 4 && i <= 15) {
+            px(ctx, rowX + 1, y + i, 1, 1, '#E2D8F0');
+            px(ctx, rowX + w - 2, y + i, 1, 1, C.lilacDark);
         }
     }
 
-    // Ratón grande
-    px(ctx, 250, 133, 18, 22, C.monitorDark);
-    px(ctx, 253, 135, 12, 18, C.monitor);
-    px(ctx, 253, 135, 12, 2, C.monitorLight);
-    px(ctx, 258, 138, 2, 5, C.mint);
-    px(ctx, 259, 138, 1, 2, C.white);
-    px(ctx, 253, 141, 5, 1, C.monitorDark);
-    px(ctx, 260, 141, 5, 1, C.monitorDark);
+    // Separación de botones y zona de la palma
+    px(ctx, 265, 138, 2, 10, C.monitorEdge);
+    px(ctx, 258, 147, 16, 1, C.monitorEdge);
 
-    // Taza de café (a la izquierda del teclado)
-    px(ctx, 94, 133, 13, 11, C.paper);
-    px(ctx, 95, 134, 11, 9, C.white);
-    px(ctx, 107, 136, 3, 6, C.paper);
-    px(ctx, 97, 136, 7, 2, C.counterDark);
-    // Vapor
-    px(ctx, 98, 128, 1, 3, C.paperDim);
-    px(ctx, 102, 126, 1, 5, C.paperDim);
+    // Rueda central
+    px(ctx, 263, 138, 6, 5, C.monitorEdge);
+    px(ctx, 264, 139, 4, 3, C.mint);
+    px(ctx, 265, 139, 2, 1, C.white);
+}
 
-    // Gato dormido sobre el mostrador
-    px(ctx, 64, 117, 20, 9, C.inkSoft);
-    px(ctx, 66, 115, 6, 4, C.inkSoft);
-    px(ctx, 76, 115, 6, 4, C.inkSoft);
-    px(ctx, 65, 118, 18, 6, C.ink);
-    px(ctx, 69, 120, 2, 1, C.gold);
-    px(ctx, 77, 120, 2, 1, C.gold);
-    px(ctx, 72, 123, 4, 1, C.paper);
-    px(ctx, 82, 121, 6, 2, C.ink);
-    px(ctx, 86, 119, 2, 2, C.ink);
-
-    // Sombra bajo el monitor
-    px(ctx, 92, 124, 182, 3, C.shadow);
+/**
+ * Periféricos del escritorio: cable, teclado y ratón.
+ * @param {CanvasRenderingContext2D} ctx
+ */
+function drawPeripherals(ctx) {
+    px(ctx, 265, 131, 2, 4, C.monitorEdge);
+    drawKeyboard(ctx);
+    drawMouse(ctx);
 }
 
 // ============================================
@@ -499,35 +598,35 @@ function drawCounter(ctx) {
 
 function drawComputer(ctx) {
     // Sombra
-    px(ctx, 94, 9, 190, 118, C.shadow);
+    px(ctx, 75, 6, 238, 130, C.shadow);
 
     // Cuerpo del monitor
-    box(ctx, 88, 6, 190, 118, C.monitor, C.monitorEdge, 2);
-    px(ctx, 90, 8, 186, 3, C.monitorLight);
-    px(ctx, 90, 121, 186, 2, C.monitorDark);
+    box(ctx, 70, 3, 236, 130, C.monitor, C.monitorEdge, 2);
+    px(ctx, 72, 5, 232, 3, C.monitorLight);
+    px(ctx, 72, 129, 232, 2, C.monitorDark);
 
-    // Marco de la pantalla
-    box(ctx, 95, 15, 176, 98, C.screenDeep, C.monitorEdge, 2);
-    px(ctx, 97, 17, 172, 94, C.screen);
+    // Marco de la pantalla (coincide con .monitor-ui: 78,12 220x112)
+    box(ctx, 76, 10, 224, 116, C.screenDeep, C.monitorEdge, 2);
+    px(ctx, 78, 12, 220, 112, C.screen);
 
     // Tornillos y luz de encendido
-    px(ctx, 92, 10, 2, 2, C.monitorLight);
-    px(ctx, 272, 10, 2, 2, C.monitorLight);
-    px(ctx, 92, 119, 2, 2, C.monitorDark);
-    px(ctx, 272, 119, 2, 2, C.monitorDark);
-    px(ctx, 263, 118, 4, 2, C.mint);
-    px(ctx, 264, 118, 2, 1, C.white);
+    px(ctx, 74, 7, 2, 2, C.monitorLight);
+    px(ctx, 300, 7, 2, 2, C.monitorLight);
+    px(ctx, 74, 127, 2, 2, C.monitorDark);
+    px(ctx, 300, 127, 2, 2, C.monitorDark);
+    px(ctx, 286, 128, 4, 2, C.mint);
+    px(ctx, 287, 128, 2, 1, C.white);
 
     // Rejillas del lateral
     for (let i = 0; i < 4; i++) {
-        px(ctx, 271, 28 + i * 4, 3, 1, C.monitorDark);
-        px(ctx, 271, 28 + i * 4, 2, 1, C.monitorLight);
+        px(ctx, 301, 24 + i * 5, 3, 1, C.monitorDark);
+        px(ctx, 301, 24 + i * 5, 2, 1, C.monitorLight);
     }
 
-    // Pie y base
-    px(ctx, 158, 124, 50, 5, C.monitorDark);
-    px(ctx, 148, 129, 70, 4, C.monitor);
-    px(ctx, 150, 131, 66, 2, C.monitorLight);
+    // Base sobre el mostrador
+    px(ctx, 154, 131, 68, 2, C.monitorDark);
+    px(ctx, 150, 132, 76, 2, C.monitor);
+    px(ctx, 152, 132, 72, 1, C.monitorLight);
 
     drawScreenContent(ctx);
 
@@ -536,74 +635,75 @@ function drawComputer(ctx) {
 }
 
 function drawScreenContent(ctx) {
-    const x = 97;
-    const y = 17;
+    const x = 78;
+    const y = 12;
 
     // Fondo y barra superior
-    px(ctx, x, y, 172, 94, C.screen);
-    px(ctx, x, y, 172, 7, '#302B40');
-    px(ctx, x + 3, y + 2, 2, 2, C.rose);
-    px(ctx, x + 6, y + 2, 2, 2, C.gold);
-    px(ctx, x + 9, y + 2, 2, 2, C.mint);
+    px(ctx, x, y, 220, 112, C.screen);
+    px(ctx, x, y, 220, 9, '#302B40');
+    px(ctx, x + 4, y + 3, 2, 2, C.rose);
+    px(ctx, x + 8, y + 3, 2, 2, C.gold);
+    px(ctx, x + 12, y + 3, 2, 2, C.mint);
 
     // Ventana de terminal
-    box(ctx, x + 6, y + 12, 160, 74, C.screenDeep, C.screenLine, 1);
-    px(ctx, x + 7, y + 13, 158, 6, C.lilac);
-    text(ctx, 'sql_quest.exe', x + 11, y + 18, C.ink, 'bold 5px monospace');
+    box(ctx, x + 8, y + 14, 196, 90, C.screenDeep, C.screenLine, 1);
+    px(ctx, x + 9, y + 15, 194, 8, C.lilac);
+    text(ctx, 'sql_quest.exe', x + 13, y + 22, C.ink, 'bold 5px monospace');
 
     // Renglones de código
     const lines = [
-        { color: C.rose, width: 22, y: 26 },
-        { color: C.blue, width: 42, y: 32 },
-        { color: C.mint, width: 34, y: 38 },
-        { color: C.gold, width: 50, y: 44 },
-        { color: C.lilac, width: 28, y: 50 }
+        { color: C.rose, width: 26, y: 31 },
+        { color: C.blue, width: 50, y: 39 },
+        { color: C.mint, width: 40, y: 47 },
+        { color: C.gold, width: 58, y: 55 },
+        { color: C.lilac, width: 33, y: 63 }
     ];
     for (const line of lines) {
-        px(ctx, x + 11, y + line.y, 10, 3, line.color);
-        px(ctx, x + 24, y + line.y, line.width, 2, C.screenLine);
+        px(ctx, x + 14, y + line.y, 12, 3, line.color);
+        px(ctx, x + 30, y + line.y, line.width, 2, C.screenLine);
     }
 
     // Gatito de fondo de pantalla
-    px(ctx, x + 118, y + 42, 26, 20, C.inkSoft);
-    px(ctx, x + 121, y + 38, 7, 6, C.inkSoft);
-    px(ctx, x + 134, y + 38, 7, 6, C.inkSoft);
-    px(ctx, x + 120, y + 43, 22, 16, C.ink);
-    px(ctx, x + 124, y + 48, 3, 3, C.gold);
-    px(ctx, x + 134, y + 48, 3, 3, C.gold);
-    px(ctx, x + 129, y + 53, 4, 1, C.paper);
-    px(ctx, x + 128, y + 46, 2, 2, C.rose);
-    px(ctx, x + 135, y + 46, 2, 2, C.rose);
+    px(ctx, x + 160, y + 44, 30, 22, C.inkSoft);
+    px(ctx, x + 163, y + 40, 7, 6, C.inkSoft);
+    px(ctx, x + 177, y + 40, 7, 6, C.inkSoft);
+    px(ctx, x + 162, y + 46, 26, 18, C.ink);
+    px(ctx, x + 166, y + 51, 3, 3, C.gold);
+    px(ctx, x + 178, y + 51, 3, 3, C.gold);
+    px(ctx, x + 172, y + 57, 5, 1, C.paper);
+    px(ctx, x + 169, y + 49, 2, 2, C.rose);
+    px(ctx, x + 180, y + 49, 2, 2, C.rose);
     // Cola
-    px(ctx, x + 143, y + 54, 6, 2, C.ink);
-    px(ctx, x + 148, y + 51, 2, 4, C.ink);
+    px(ctx, x + 188, y + 59, 7, 2, C.ink);
+    px(ctx, x + 194, y + 55, 2, 5, C.ink);
 
     // Cursor parpadeante
     if (cursorVisible) {
-        px(ctx, x + 11, y + 58, 5, 2, C.mint);
+        px(ctx, x + 14, y + 70, 6, 2, C.mint);
     }
 
     // Brillo de pantalla
-    px(ctx, x + 8, y + 14, 1, 70, 'rgba(255,255,255,0.08)');
-    px(ctx, x + 8, y + 14, 156, 1, 'rgba(255,255,255,0.08)');
+    px(ctx, x + 11, y + 16, 1, 84, 'rgba(255,255,255,0.08)');
+    px(ctx, x + 11, y + 16, 176, 1, 'rgba(255,255,255,0.08)');
 }
 
 function drawMonitorCat(ctx) {
     // Gato pan de molde sobre el monitor
-    px(ctx, 113, 0, 30, 8, C.inkSoft);
-    px(ctx, 115, -2, 6, 4, C.inkSoft);
-    px(ctx, 133, -2, 6, 4, C.inkSoft);
-    px(ctx, 114, 1, 28, 6, C.ink);
-    px(ctx, 118, 2, 2, 1, C.gold);
-    px(ctx, 127, 2, 2, 1, C.gold);
-    px(ctx, 122, 4, 4, 1, C.paper);
+    const cx = 160;
+    px(ctx, cx, -3, 30, 8, C.inkSoft);
+    px(ctx, cx + 2, -5, 6, 4, C.inkSoft);
+    px(ctx, cx + 20, -5, 6, 4, C.inkSoft);
+    px(ctx, cx + 1, -2, 28, 6, C.ink);
+    px(ctx, cx + 5, -1, 2, 1, C.gold);
+    px(ctx, cx + 14, -1, 2, 1, C.gold);
+    px(ctx, cx + 9, 1, 4, 1, C.paper);
     // Cola colgando
-    px(ctx, 141, 3, 3, 2, C.ink);
-    px(ctx, 143, 5, 2, 5, C.ink);
-    px(ctx, 142, 9, 2, 2, C.inkSoft);
+    px(ctx, cx + 28, 0, 3, 2, C.ink);
+    px(ctx, cx + 30, 2, 2, 5, C.ink);
+    px(ctx, cx + 29, 6, 2, 2, C.inkSoft);
     // Patitas
-    px(ctx, 118, 6, 3, 2, C.inkSoft);
-    px(ctx, 130, 6, 3, 2, C.inkSoft);
+    px(ctx, cx + 5, 3, 3, 2, C.inkSoft);
+    px(ctx, cx + 17, 3, 3, 2, C.inkSoft);
 }
 
 // ============================================
@@ -611,8 +711,8 @@ function drawMonitorCat(ctx) {
 // ============================================
 
 function drawFolder(ctx) {
-    const x = 284;
-    const y = 100;
+    const x = 278;
+    const y = 133;
 
     // Sombra
     px(ctx, x + 2, y + 4, 30, 23, C.shadow);
@@ -785,7 +885,7 @@ function drawClientBubble(ctx) {
     if (clientAnimState !== 'idle' && clientAnimState !== 'reacting') return;
     if (bubbleMode === 'none' || bubbleMode === 'closed') return;
 
-    const maxBubbleW = sceneMode === 'practice' ? 86 : 158;
+    const maxBubbleW = sceneMode === 'practice' ? 62 : 134;
     const x = 4;
     const y = 12;
 
@@ -896,18 +996,18 @@ function drawPracticeGlow(ctx) {
     const alpha = 0.35 + pulse * 0.3;
     ctx.strokeStyle = `rgba(168, 216, 234, ${alpha})`;
     ctx.lineWidth = 2;
-    ctx.strokeRect(93, 13, 180, 102);
+    ctx.strokeRect(74, 8, 228, 120);
 
     ctx.strokeStyle = `rgba(201, 182, 228, ${alpha * 0.7})`;
     ctx.lineWidth = 1;
-    ctx.strokeRect(90, 10, 186, 108);
+    ctx.strokeRect(70, 4, 236, 128);
 
     // Chispitas en las esquinas de la pantalla
     if (pulse > 0.7) {
-        px(ctx, 92, 12, 3, 3, C.white);
-        px(ctx, 271, 12, 3, 3, C.white);
-        px(ctx, 92, 112, 3, 3, C.white);
-        px(ctx, 271, 112, 3, 3, C.white);
+        px(ctx, 72, 6, 3, 3, C.white);
+        px(ctx, 299, 6, 3, 3, C.white);
+        px(ctx, 72, 122, 3, 3, C.white);
+        px(ctx, 299, 122, 3, 3, C.white);
     }
 }
 
@@ -980,6 +1080,7 @@ function animate(timestamp) {
 
     drawCounter(ctx);
     drawComputer(ctx);
+    drawPeripherals(ctx);
     drawFolder(ctx);
     drawPracticeGlow(ctx);
     drawClientBubble(ctx);

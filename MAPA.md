@@ -48,10 +48,11 @@
 | Auto-guardado de lección al verla | `src/app.js` | `ensureLessonCardSaved()` + `pulseFolder()` + toast |
 | Auto-guardado de pista al pedirla | `src/app.js` | `showNextHint()` → `saveCard()` + `showHintCard()` |
 | Apunte al resolver el caso | `src/app.js` | `runUserQuery()` → `buildNoteCard()` + `saveCard()` + toast "Función anotada en Mis apuntes" |
-| Tarjeta de lección sobre la escena | `index.html`, `styles.css`, `src/app.js` | `#lesson-box`, `renderLessonCard()` |
-| Tarjeta de pista dentro de la pantalla | `index.html`, `styles.css`, `src/app.js` | `#hint-card`, `showHintCard()`, `hideHintCard()` |
-| Carpeta overlay con pestañas Lecciones/Pistas/Mis apuntes | `index.html`, `styles.css`, `src/app.js` | `openFolder(tab)`, `closeFolder()`, `renderFolder()`, `deleteCard()`, `#folder-tab-note`, `.notes-list` / `.note-item` |
-| Visor de base de datos en el monitor | `index.html`, `styles.css`, `src/app.js` | `#db-viewer`, `#view-db-btn`, `openDbViewer()`, `closeDbViewer()`, `renderDbViewerTable()` (pestañas `gatos`/`duenos`/`adopciones`, cierre con X o `Esc`) |
+| Tarjeta de lección sobre la escena | `index.html`, `styles.css`, `src/app.js` | `#lesson-box`, `renderLessonCard()`, ancha y alta, sin scroll interno |
+| Vistas internas del monitor | `index.html`, `styles.css`, `src/app.js` | `#monitor-ui` contiene `#practice-box`, `#hint-card`, `#folder-overlay` y `#db-viewer` (`.monitor-view`); `showMonitorView(view)` y `monitorView` controlan qué vista se ve y el estado `Escape` |
+| Tarjeta de pista dentro de la pantalla | `index.html`, `styles.css`, `src/app.js` | `#hint-card`, `showHintCard()`, `hideHintCard()` (vista `monitorView = 'hint'`) |
+| Carpeta con pestañas Lecciones/Pistas/Mis apuntes | `index.html`, `styles.css`, `src/app.js` | `openFolder(tab)`, `closeFolder()`, `renderFolder()`, `deleteCard()`, `#folder-tab-note`, `.notes-list` / `.note-item` (vista `monitorView = 'folder'`) |
+| Visor de base de datos en el monitor | `index.html`, `styles.css`, `src/app.js` | `#db-viewer`, `#view-db-btn`, `openDbViewer()`, `closeDbViewer()`, `renderDbViewerTable()` (pestañas `gatos`/`duenos`/`adopciones`, cierre con X o `Esc`, vista `monitorView = 'db'`) |
 | Indicador de tarjetas guardadas | `src/app.js` + `src/help-cards.js` | `updateFolderCounts()` |
 | Aviso breve (toast) | `src/app.js` | `showToast()` |
 | Aviso de audio en el primer clic | `src/app.js` + `src/audio.js` | `onUserInteraction()`, `#sound-btn` |
@@ -63,11 +64,12 @@
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
 | Escena del refugio en canvas | `src/scene.js` | `initScene(canvas)`, escena lógica 320×180 (canvas 960×540), bucle `animate()` |
-| Habitación y mostrador | `src/scene.js` | `drawRoom()`, `drawCounter()`: pared, ventana, estantes, cartel, luces, taza, gato dormido (sin marcos de fotos en la pared derecha) |
-| Computadora / monitor | `src/scene.js` | `drawComputer()` con pantalla apagada de fondo; el editor real es el overlay DOM del monitor |
-| Carpeta dibujada y hotspot | `src/scene.js` + `src/app.js` + `styles.css` | `drawFolder()`, `pulseFolder()`, `#folder-hotspot` |
+| Habitación y mostrador | `src/scene.js` | `drawRoom()`, `drawCounter()`: pared, ventana, estantes, cartel «AYUDA», luces, taza, gato dormido (sin marcos de fotos en la pared derecha) |
+| Computadora / monitor ampliado | `src/scene.js` | `drawComputer()`: cuerpo `(70,3,236,130)` y pantalla `(78,12,220,112)`; el editor real es el overlay DOM `#monitor-ui` sobre esa pantalla |
+| Periféricos | `src/scene.js` | `drawKeyboard()` (carcasa trapezoidal, filas de teclas, barra espaciadora y bloque numérico), `drawMouse()` (ovalado por filas, rueda y botones), `drawPeripherals()` entre monitor y carpeta |
+| Carpeta dibujada y hotspot | `src/scene.js` + `src/app.js` + `styles.css` | `drawFolder()` en el escritorio (`x≈278,y≈133`), `pulseFolder()`, `#folder-hotspot` (`left:86.9%; top:73.9%`) |
 | Clientes que llegan al mostrador | `src/scene.js` | `startClientEntrance(character, { story, task })`, `startClientExit()`, `CLIENT_DATA` |
-| Burbuja interactiva del cliente | `src/scene.js` | `bubbleMode` (`alert` `!` → `story` → `task` → `closed`/`reaction`), `advanceClientBubble()`, `closeClientBubble()`, X dibujada y `getScenePoint()` para hit-testing; en práctica se limita a la zona izquierda (`maxBubbleW ≈ 86`) |
+| Burbuja interactiva del cliente | `src/scene.js` | `bubbleMode` (`alert` `!` → `story` → `task` → `closed`/`reaction`), `advanceClientBubble()`, `closeClientBubble()`, X dibujada y `getScenePoint()` para hit-testing; en práctica se limita a la zona izquierda (`maxBubbleW ≈ 62`), en historia/éxito `≈ 134` |
 | Interacción con ratón en la escena | `src/scene.js` | `handleSceneClick()`, `handleSceneMove()` (cursor pointer sobre cliente/X), listeners en `initScene()` |
 | Reacción de éxito | `src/scene.js` | `startClientReaction()` (corazoncitos + burbuja "¡Gracias!") |
 | Burbuja de diálogo | `src/scene.js` | `drawSpeechBubble()`, `drawClientBubble()`, `cleanDialogue()`, `wrapLines()` (se dibuja por delante del monitor) |
@@ -120,13 +122,14 @@
 |---------|---------|---------|
 | Layout general | `index.html` + `styles.css` | Cabecera con marca, pestañas, carpeta y audio; sidebar (estadísticas, casos, libros, gatos); columna de juego con escenario y franja del caso |
 | Paleta y estilo | `styles.css` | Fondo `#2E2B3A`, panel `#3B374D`, papel `#FFF6E9`, rosa `#F7B7C9`, azul `#A8D8EA`, lila `#C9B6E4`, menta `#B8E6D2`, oro `#FFD9A0`; sin `border-radius`; animaciones `steps()`; `image-rendering: pixelated` |
-| Escenario 16:9 | `index.html` + `styles.css` | `#stage` con `#scene-canvas`, tarjetas, monitor-editor, pista, carpeta, visor BD y toast |
-| Editor dentro del monitor | `index.html` + `styles.css` + `src/app.js` | `#practice-box` superpuesto a la pantalla del monitor; `#sql-editor`, `Ctrl+Enter` ejecuta; botón `#view-db-btn` ("Ver BD") |
+| Escenario 16:9 | `index.html` + `styles.css` | `#stage` con `#scene-canvas`, tarjetas, `#monitor-ui` (vistas internas), hotspot de carpeta y toast |
+| Pantalla del monitor | `index.html` + `styles.css` + `src/app.js` | `#monitor-ui` (`left:24.4%; top:6.7%; width:68.8%; height:62.2%`) contiene las `.monitor-view` (`#practice-box`, `#hint-card`, `#folder-overlay`, `#db-viewer`); en lección solo se muestra si hay una vista abierta |
+| Editor dentro del monitor | `index.html` + `styles.css` + `src/app.js` | `#practice-box` (`.monitor-view.practice-view`) con `#sql-editor`, `Ctrl+Enter` ejecuta; botón `#view-db-btn` ("Ver BD") |
 | Tabla de resultados | `src/app.js` + `styles.css` | `buildTableHtml()` reutilizado por `renderResultTable()` y por el visor de BD |
-| Tarjeta de lección | `index.html` + `styles.css` + `src/app.js` | `#lesson-box` (cabecera azul), botón "A practicar →" |
+| Tarjeta de lección | `index.html` + `styles.css` + `src/app.js` | `#lesson-box` (cabecera azul), botón "A practicar →", más grande y sin scroll |
 | Panel de esquema | `src/app.js` | `renderSchema()`, `renderSchemaTable()`, `renderDataPreview()` |
 | Modal ficha de gato | `src/app.js` + `styles.css` | `#cat-modal`, sprite 256px |
-| Responsive | `styles.css` | ≤980px apila sidebar; ≤720px editor a ancho completo, canvas 16:9 (oculto en práctica), pista/carpeta/visor BD como overlays fijos |
+| Responsive | `styles.css` | ≤980px apila sidebar; ≤720px editor a ancho completo, canvas 16:9 (oculto en práctica) y pista/carpeta/visor BD dentro de `#monitor-ui` (sin `position: fixed`) |
 | Accesibilidad | `index.html` + `styles.css` | `aria-label`, `aria-selected`, `role`, `:focus-visible`, `sr-only` |
 
 ---
@@ -136,12 +139,12 @@
 | Feature | Archivo | Qué verifica |
 |---------|---------|--------------|
 | Motor SQL | `tests/engine.test.mjs` | `runQuery`, `compareResults` real (textos sin distinguir mayúsculas), `friendlyError` |
-| 20 soluciones válidas | `tests/levels.test.mjs` | Cada `level.solution` pasa `validateLevel`; `COLLATE NOCASE` en color/fechas/teléfonos y nombres propios sensibles a mayúsculas |
+| 20 soluciones válidas | `tests/levels.test.mjs` | Cada `level.solution` pasa `validateLevel`; `COLLATE NOCASE` y nombres propios sensibles a mayúsculas; story/task en primera persona y tareas compactas |
 | Sprites | `tests/sprites.test.mjs` | Canvas 64×64, coherencia color, rasgos únicos, paletas |
 | Audio | `tests/audio.test.mjs` | `initAudio`, `playTone`, SFX con mock `AudioContext` |
 | Audio y progreso | `tests/audio-progress.test.mjs` | Cambiar música/efectos no borra casos resueltos |
 | Tarjetas y apuntes | `tests/help-cards.test.mjs` | Separar explicación/ejemplo, construir tarjetas y notas (`deriveNote`, `buildNoteCard`), guardar, listar, eliminar (notas no), tolerar datos corruptos |
-| Estilo pixel art pastel | `tests/style.test.mjs` | Sin `border-radius`, sin emojis, sin recursos externos, paleta, `steps()` y estructura del escenario (sin `#story-box`, con `#db-viewer`, `#folder-tab-note`, `#view-db-btn`) |
+| Estilo pixel art pastel | `tests/style.test.mjs` | Sin `border-radius`, sin emojis, sin recursos externos, paleta, `steps()`, tarjetas sin scroll, vistas dentro de `#monitor-ui` y estructura del escenario (sin `#story-box`, con `#db-viewer`, `#folder-tab-note`, `#view-db-btn`) |
 
 ---
 

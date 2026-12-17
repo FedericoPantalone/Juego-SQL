@@ -2,7 +2,7 @@
 
 > Juego interactivo para aprender SQL desde cero, ambientado en un refugio de gatos.
 > **Sin dependencias de terceros en runtime** — solo `sql.js` (MIT) servido localmente.
-> Interfaz pixel art pastel dibujada por código: escena en canvas, editor dentro del monitor y carpeta de tarjetas de ayuda guardada en el navegador.
+> Interfaz pixel art pastel dibujada por código: escena en canvas, monitor ampliado con el editor y las vistas internas (BD, pista y carpeta), tarjetas sin scroll y ayuda guardada en el navegador.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-passing-green.svg)]()
@@ -17,10 +17,10 @@
 
 1. **Elige dificultad** en las pestañas superiores (Básico → Intermedio → Avanzado → Experto).
 2. **Sigue el flujo de cada caso**: lee la **tarjeta de lección** (explicación + ejemplo) y pulsa **A practicar →**.
-3. **Habla con el cliente**: al llegar al mostrador muestra un `!`. Haz clic en el cliente para leer su **historia**; otro clic muestra la **tarea** del caso. La burbuja tiene una **X** para cerrarla; si la cierras, al volver a hacer clic en el cliente reaparece la tarea. La burbuja sigue visible durante la práctica.
+3. **Habla con el cliente**: cada cliente cuenta su caso en primera persona: al llegar muestra un `!`, haces clic en el cliente para leer su **historia** y otro clic muestra la **tarea** concreta. La burbuja tiene una **X** para cerrarla; si la cierras, al volver a hacer clic en el cliente reaparece la tarea. Durante la práctica la burbuja queda a la izquierda del monitor ampliado.
 4. **Programa en la computadora del refugio**: el editor SQL vive dentro de la pantalla del monitor, con el cliente esperando en el mostrador.
-5. **Consulta la base de datos**: el botón **Ver BD** del monitor abre un visor dentro de la pantalla con pestañas `gatos`, `duenos` y `adopciones`, todas las filas y scroll (se cierra con la X o con `Esc`).
-6. **Pide pistas** si te atascas: aparecen como otra tarjeta dentro de la escena y puedes pedir hasta 3 por caso, o ver la solución.
+5. **Consulta la base de datos**: el botón **Ver BD** del monitor abre un visor dentro de la pantalla con pestañas `gatos`, `duenos` y `adopciones`, todas las filas y scroll de tabla (se cierra con la X o con `Esc`).
+6. **Pide pistas** si te atascas: aparecen como tarjeta dentro de la pantalla del monitor (no como ventana aparte) y puedes pedir hasta 3 por caso, o ver la solución. Las tarjetas de lección, pista y carpeta son más grandes, usan fuente ajustada y no tienen scroll interno.
 7. **Ejecuta tu consulta** con **Ejecutar** (o `Ctrl+Enter`).
 8. **Si aciertas**: el cliente reacciona, ves la tabla de resultados, la explicación del concepto y pasas al siguiente caso. Además se anota la función en **Mis apuntes**.
 9. **Si fallas**: recibes un mensaje amable (por ejemplo, "devuelve 7 filas, esperábamos 3") y puedes corregir. Las respuestas de texto valen en mayúsculas o minúsculas (`color`, `fecha_llegada`, `telefono`, `adopciones.fecha` usan `COLLATE NOCASE`); los nombres propios (`gatos.nombre`, `duenos.nombre`, `duenos.ciudad`) sí distinguen mayúsculas.
@@ -86,12 +86,12 @@ npm test
 
 Ejecuta:
 - `engine.test.mjs` — motor SQL, comparación de resultados (insensible a mayúsculas en textos), errores amables
-- `levels.test.mjs` — las 20 soluciones oficiales pasan validación; pruebas de `COLLATE NOCASE` y nombres propios sensibles a mayúsculas
+- `levels.test.mjs` — las 20 soluciones oficiales pasan validación; `COLLATE NOCASE`, nombres propios sensibles a mayúsculas y textos de historia/tarea en primera persona y compactos
 - `sprites.test.mjs` — sprites 64×64, coherencia color/pelaje, rasgos únicos
 - `audio.test.mjs` — síntesis de tonos con OfflineAudioContext mock
 - `audio-progress.test.mjs` — cambiar música/efectos no borra el progreso
 - `help-cards.test.mjs` — tarjetas de lección/pista, apuntes de solo lectura, carpeta y persistencia
-- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, paleta pastel y estructura del escenario
+- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, paleta pastel, tarjetas sin scroll, vistas dentro de `#monitor-ui` y estructura del escenario
 
 ## Curriculum (20 casos)
 
@@ -105,9 +105,9 @@ Ejecuta:
 ## Arte y audio — 100% propio
 
 - **Estética pixel art pastel**: paleta lila grisáceo, crema, rosa, azul, menta, oro y madera; bordes duros con bisel, sin `border-radius`; animaciones con `steps()`; iconos dibujados por código en `icons.js`.
-- **Escena del refugio**: canvas 320×180 lógicos (960×540 internos) en `scene.js`; pared, ventana, estantes, mostrador, monitor, teclado y ratón grandes, taza, gato dormido, carpeta y clientes que entran a pedir ayuda. La burbuja del cliente avanza con clics (`!` → historia → tarea) y se puede cerrar con su X; en práctica queda a la izquierda para no tapar el monitor.
-- **Escritorio del juego**: el editor SQL, la consola de resultados, la tarjeta de pista, el visor de la base de datos y la carpeta se muestran dentro de la pantalla del monitor; en móvil el editor pasa a ocupar todo el ancho y los overlays (pista, carpeta, BD) se vuelven fijos sobre la ventana.
-- **Gatos**: 10 sprites únicos 64×64 generados por `sprites.js` (paleta por color, rasgos únicos, collar si adoptado). Sin archivos de imagen.
+- **Escena del refugio**: canvas 320×180 lógicos (960×540 internos) en `scene.js`; pared, ventana, estantes, mostrador, monitor ampliado, teclado trapezoidal con teclas y bloque numérico, ratón ovalado, taza, gato dormido, carpeta de ayuda sobre el escritorio, cartel «AYUDA» y clientes que entran a pedir ayuda. La burbuja del cliente avanza con clics (`!` → historia → tarea) y se puede cerrar con su X; en práctica queda a la izquierda para no tapar el monitor.
+- **Escritorio del juego**: el editor SQL, la consola de resultados, la tarjeta de pista, el visor de la base de datos y la carpeta se muestran dentro de la pantalla del monitor ampliado; en móvil el editor pasa a ocupar todo el ancho y la pista, carpeta y BD siguen dentro del monitor (ya no son overlays fijos). Las tarjetas de lección, pista y guardadas no tienen scroll interno; solo la lista de la carpeta hace scroll si acumula muchísimas tarjetas.
+- **Gatos**: 10 sprites únicos 64×64 generados por `sprites.js` (ojos con forma, bigotes, hocico, orejas triangulares, paletas claras y collar dorado si adoptado). Sin archivos de imagen.
 - **Música**: ambient 8-bit (~70 BPM, pentatónica, acordes lentos) sintetizada con Web Audio API en `audio.js`.
 - **Efectos**: clic, éxito, error, pista, desbloqueo, entrada/salida de clientes — todos sintéticos.
 - **Fuentes**: pila monospace del sistema, sin Google Fonts ni descargas.
