@@ -336,6 +336,23 @@ function drawClient(ctx, clientData, progress, state) {
     }
 }
 
+function roundRectPath(ctx, x, y, w, h, r) {
+    if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+    }
+    // Fallback para navegadores sin roundRect
+    const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+}
+
 function drawSpeechBubble(ctx, x, y, text) {
     const maxWidth = 160;
     const padding = 8;
@@ -370,7 +387,7 @@ function drawSpeechBubble(ctx, x, y, text) {
     ctx.lineWidth = 1.5;
 
     ctx.beginPath();
-    ctx.roundRect(bx, by, bubbleWidth, bubbleHeight, 6);
+    roundRectPath(ctx, bx, by, bubbleWidth, bubbleHeight, 6);
     ctx.fill();
     ctx.stroke();
 
@@ -440,9 +457,6 @@ export function clearClient() {
 // ============================================
 // CÁMARA Y MODO DE ESCENA
 // ============================================
-
-/** @type {'idle'|'story'|'practice'|'success'} */
-let sceneMode = 'idle';
 
 /**
  * Cambia el modo de la escena y ajusta la cámara.
