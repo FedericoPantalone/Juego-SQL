@@ -34,9 +34,6 @@ let learningStep = 'lesson';
 /** @type {number} */
 let lessonScrollPosition = 0;
 
-/** @type {boolean} */
-let usedHelp = false;
-
 // ============================================
 // ELEMENTOS DOM (cacheados)
 // ============================================
