@@ -10,7 +10,7 @@
  * @module scene
  */
 
-import { playClientEnter, playClientExit } from './audio.js';
+import { playClick, playClientEnter, playClientExit } from './audio.js';
 
 // ============================================
 // PALETA PASTEL DE LA ESCENA
@@ -102,14 +102,34 @@ let clientAnimProgress = 0;
 /** @type {'entering'|'idle'|'exiting'|'reacting'} */
 let clientAnimState = 'idle';
 
+/**
+ * Estado de la burbuja del cliente:
+ * - alert: signo "!" al llegar.
+ * - story: historia del caso (primer clic en el cliente).
+ * - task: tarea a cumplir (segundo clic), con cruz para cerrar.
+ * - closed: el jugador cerró la burbuja con la cruz.
+ * - reaction: "¡Gracias!" al resolver el caso.
+ * @type {'none'|'alert'|'story'|'task'|'closed'|'reaction'}
+ */
+let bubbleMode = 'none';
+
+/** @type {'story'|'task'} */
+let lastBubbleMode = 'story';
+
 /** @type {string} */
-let currentDialogue = '';
+let clientStory = '';
 
-/** @type {number} */
-let dialogueCharIndex = 0;
+/** @type {string} */
+let clientTask = '';
 
-/** @type {number} */
-let dialogueTimer = 0;
+/** @type {{x: number, y: number, w: number, h: number}|null} */
+let bubbleCloseRect = null;
+
+/** @type {{x: number, y: number, w: number, h: number}|null} */
+let clientHitRect = null;
+
+/** @type {boolean} */
+let sceneListenersBound = false;
 
 /** @type {number} */
 let clientBlinkTimer = 0;
@@ -238,28 +258,36 @@ function text(ctx, value, x, y, color, font = '6px monospace', align = 'left') {
  */
 function wrapLines(ctx, value, maxWidth, font = '6px monospace', maxLines = 4) {
     ctx.font = font;
-    const words = value.split(/\s+/).filter(Boolean);
     const lines = [];
-    let line = '';
+    const paragraphs = String(value).split(/\r?\n/);
 
-    for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > maxWidth && line) {
-            lines.push(line);
-            line = word;
-            if (lines.length === maxLines) break;
-        } else {
-            line = test;
+    for (const paragraph of paragraphs) {
+        const words = paragraph.trim().split(/\s+/).filter(Boolean);
+        let line = '';
+
+        for (const word of words) {
+            const test = line ? `${line} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && line) {
+                lines.push(line);
+                line = word;
+            } else {
+                line = test;
+            }
         }
+
+        if (line) lines.push(line);
     }
 
-    if (lines.length < maxLines && line) lines.push(line);
+    if (!lines.length) lines.push('');
 
-    if (lines.length === maxLines) {
-        const last = lines[maxLines - 1];
-        if (ctx.measureText(last).width > maxWidth - 8) {
-            lines[maxLines - 1] = last.slice(0, Math.max(0, last.length - 2)) + '..';
+    if (lines.length > maxLines) {
+        const kept = lines.slice(0, maxLines);
+        let last = kept[maxLines - 1];
+        while (last && ctx.measureText(last + '..').width > maxWidth) {
+            last = last.slice(0, -1);
         }
+        kept[maxLines - 1] = last.replace(/\s+$/, '') + '..';
+        return kept;
     }
 
     return lines;
@@ -295,7 +323,6 @@ function drawRoom(ctx) {
     drawWindow(ctx, 8, 22);
     drawShelves(ctx, 8, 76);
     drawSign(ctx, 10, 6);
-    drawWallPhotos(ctx);
     drawStringLights(ctx);
 
     // Sombra de contacto del mostrador
@@ -380,26 +407,6 @@ function drawSign(ctx, x, y) {
     px(ctx, x + 6, y + 7, 1, 1, C.roseDark);
 }
 
-function drawWallPhotos(ctx) {
-    const photos = [
-        { x: 288, y: 26, color: C.rose },
-        { x: 288, y: 54, color: C.blue },
-        { x: 288, y: 82, color: C.mint }
-    ];
-
-    for (const photo of photos) {
-        box(ctx, photo.x, photo.y, 22, 20, C.paper, C.ink, 1);
-        px(ctx, photo.x + 3, photo.y + 3, 16, 11, photo.color);
-        // Gatito
-        px(ctx, photo.x + 7, photo.y + 6, 3, 3, C.ink);
-        px(ctx, photo.x + 12, photo.y + 6, 3, 3, C.ink);
-        px(ctx, photo.x + 8, photo.y + 5, 1, 1, C.ink);
-        px(ctx, photo.x + 13, photo.y + 5, 1, 1, C.ink);
-        px(ctx, photo.x + 9, photo.y + 10, 4, 1, C.inkSoft);
-        px(ctx, photo.x + 5, photo.y + 15, 12, 2, C.paperDim);
-    }
-}
-
 function drawStringLights(ctx) {
     px(ctx, 0, 1, SCENE_W, 1, C.inkSoft);
     const colors = [C.gold, C.rose, C.blue, C.mint, C.lilac];
@@ -443,29 +450,33 @@ function drawCounter(ctx) {
     px(ctx, 313, 147, 1, 12, C.ink);
     text(ctx, 'AYUDA', 298, 155, C.ink, 'bold 5px monospace', 'center');
 
-    // Teclado
-    px(ctx, 126, 132, 92, 13, C.monitorDark);
-    px(ctx, 128, 134, 88, 9, C.monitor);
+    // Teclado grande
+    px(ctx, 108, 133, 134, 19, C.monitorDark);
+    px(ctx, 111, 135, 128, 15, C.monitor);
     for (let row = 0; row < 3; row++) {
-        for (let col = 0; col < 14; col++) {
+        for (let col = 0; col < 21; col++) {
             const keyColor = (row + col) % 3 === 0 ? C.lilac : C.paperDim;
-            px(ctx, 130 + col * 6, 135 + row * 3, 4, 2, keyColor);
+            px(ctx, 114 + col * 6, 136 + row * 4, 4, 3, keyColor);
         }
     }
 
-    // Ratón
-    px(ctx, 226, 133, 10, 11, C.monitorDark);
-    px(ctx, 228, 135, 6, 7, C.monitor);
-    px(ctx, 230, 136, 2, 3, C.mint);
+    // Ratón grande
+    px(ctx, 250, 133, 18, 22, C.monitorDark);
+    px(ctx, 253, 135, 12, 18, C.monitor);
+    px(ctx, 253, 135, 12, 2, C.monitorLight);
+    px(ctx, 258, 138, 2, 5, C.mint);
+    px(ctx, 259, 138, 1, 2, C.white);
+    px(ctx, 253, 141, 5, 1, C.monitorDark);
+    px(ctx, 260, 141, 5, 1, C.monitorDark);
 
-    // Taza de café
-    px(ctx, 248, 133, 12, 10, C.paper);
-    px(ctx, 249, 134, 10, 8, C.white);
-    px(ctx, 260, 136, 3, 5, C.paper);
-    px(ctx, 251, 137, 6, 2, C.counterDark);
+    // Taza de café (a la izquierda del teclado)
+    px(ctx, 94, 133, 13, 11, C.paper);
+    px(ctx, 95, 134, 11, 9, C.white);
+    px(ctx, 107, 136, 3, 6, C.paper);
+    px(ctx, 97, 136, 7, 2, C.counterDark);
     // Vapor
-    px(ctx, 252, 128, 1, 3, C.paperDim);
-    px(ctx, 256, 126, 1, 5, C.paperDim);
+    px(ctx, 98, 128, 1, 3, C.paperDim);
+    px(ctx, 102, 126, 1, 5, C.paperDim);
 
     // Gato dormido sobre el mostrador
     px(ctx, 64, 117, 20, 9, C.inkSoft);
@@ -651,6 +662,13 @@ function drawClient(ctx, client, progress, state) {
         : 0;
     const baseY = 96 + bob + reactionBounce;
 
+    // Zona clickeable del cliente (coordenadas lógicas de la escena)
+    if (state === 'idle' || state === 'reacting') {
+        clientHitRect = { x: clientX + 2, y: baseY - 16, w: 32, h: 44 };
+    } else {
+        clientHitRect = null;
+    }
+
     const shirt = C.shirts[client.shirt % C.shirts.length];
     const hair = C.hair[client.hair % C.hair.length];
     const skin = C.skin[client.skin % C.skin.length];
@@ -744,15 +762,41 @@ function drawClient(ctx, client, progress, state) {
 }
 
 /**
+ * Limpia el markdown mínimo de una historia o tarea para mostrarla en la burbuja.
+ * @param {string} value
+ * @returns {string}
+ */
+function cleanDialogue(value) {
+    return String(value || '')
+        .replace(/\*\*/g, '')
+        .replace(/`/g, '')
+        .trim();
+}
+
+/**
  * Dibuja la burbuja de diálogo por delante del mostrador y del monitor.
  * Se llama después de dibujar la computadora para que nunca quede tapada.
+ * En modo práctica se limita al área libre a la izquierda del monitor.
  * @param {CanvasRenderingContext2D} ctx
  */
 function drawClientBubble(ctx) {
+    bubbleCloseRect = null;
     if (!currentClient) return;
     if (clientAnimState !== 'idle' && clientAnimState !== 'reacting') return;
-    if (!currentDialogue || sceneMode === 'practice') return;
-    drawSpeechBubble(ctx, 5, 30, currentDialogue, currentClient.name);
+    if (bubbleMode === 'none' || bubbleMode === 'closed') return;
+
+    const maxBubbleW = sceneMode === 'practice' ? 86 : 158;
+    const x = 4;
+    const y = 12;
+
+    if (bubbleMode === 'alert') {
+        drawSpeechBubble(ctx, x, y, '!', currentClient.name, { maxBubbleW, closable: false });
+    } else if (bubbleMode === 'reaction') {
+        drawSpeechBubble(ctx, x, y, '¡Gracias!', currentClient.name, { maxBubbleW, closable: false });
+    } else {
+        const value = bubbleMode === 'story' ? clientStory : clientTask;
+        drawSpeechBubble(ctx, x, y, value, currentClient.name, { maxBubbleW, closable: true });
+    }
 }
 
 function drawHeart(ctx, x, y, color) {
@@ -765,14 +809,26 @@ function drawHeart(ctx, x, y, color) {
     px(ctx, x + 4, y + 8, 1, 1, color);
 }
 
-function drawSpeechBubble(ctx, x, y, value, name) {
+/**
+ * Dibuja una burbuja de diálogo con etiqueta de nombre.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x
+ * @param {number} y
+ * @param {string} value
+ * @param {string} name
+ * @param {{maxBubbleW?: number, closable?: boolean}} [options]
+ */
+function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
     const font = '6px monospace';
-    const maxTextWidth = 122;
-    const lines = wrapLines(ctx, value, maxTextWidth, font, 4);
+    const lineH = 8;
+    const maxBubbleW = options.maxBubbleW || 158;
+    const closable = Boolean(options.closable);
+    const maxTextWidth = maxBubbleW - (closable ? 22 : 14);
+    const lines = wrapLines(ctx, value, maxTextWidth, font, 16);
     ctx.font = font;
-    const textWidth = Math.max(...lines.map(line => ctx.measureText(line).width), 40);
-    const bubbleW = Math.min(Math.ceil(textWidth) + 12, SCENE_W - x - 4);
-    const bubbleH = lines.length * 9 + 10;
+    const textWidth = Math.max(...lines.map(line => ctx.measureText(line).width), 12);
+    const bubbleW = Math.min(Math.max(Math.ceil(textWidth) + (closable ? 22 : 14), 34), maxBubbleW);
+    const bubbleH = lines.length * lineH + 8;
 
     // Etiqueta con el nombre
     const nameWidth = Math.max(28, name.length * 5 + 8);
@@ -799,7 +855,33 @@ function drawSpeechBubble(ctx, x, y, value, name) {
 
     // Texto
     for (let i = 0; i < lines.length; i++) {
-        text(ctx, lines[i], x + 6, y + 11 + i * 9, C.ink, font);
+        text(ctx, lines[i], x + 6, y + 10 + i * lineH, C.ink, font);
+    }
+
+    // Crucecita para cerrar la burbuja
+    if (closable) {
+        const bx = Math.floor(x + bubbleW - 11);
+        const by = Math.floor(y + 2);
+        px(ctx, bx, by, 9, 9, C.ink);
+        px(ctx, bx + 1, by + 1, 7, 7, C.rose);
+
+        const xPattern = [
+            1, 0, 0, 0, 1,
+            0, 1, 0, 1, 0,
+            0, 0, 1, 0, 0,
+            0, 1, 0, 1, 0,
+            1, 0, 0, 0, 1
+        ];
+        for (let row = 0; row < 5; row++) {
+            for (let col = 0; col < 5; col++) {
+                if (xPattern[row * 5 + col]) {
+                    px(ctx, bx + 2 + col, by + 2 + row, 1, 1, C.ink);
+                }
+            }
+        }
+
+        // Área de clic ligeramente más grande que el icono para acertar con facilidad.
+        bubbleCloseRect = { x: bx - 1, y: by - 1, w: 11, h: 11 };
     }
 }
 
@@ -849,8 +931,6 @@ function updateTimers(dt) {
         if (clientAnimProgress >= 1) {
             clientAnimState = 'idle';
             clientAnimProgress = 1;
-            dialogueTimer = 0;
-            dialogueCharIndex = 0;
         }
     } else if (clientAnimState === 'exiting') {
         clientAnimProgress = Math.max(clientAnimProgress - dt * 0.0019, 0);
@@ -862,14 +942,6 @@ function updateTimers(dt) {
         reactionTimer = Math.max(0, reactionTimer - dt);
         if (reactionTimer === 0) {
             clientAnimState = 'idle';
-        }
-    }
-
-    if (dialogueCharIndex < currentDialogue.length) {
-        dialogueTimer += dt;
-        if (dialogueTimer > 26) {
-            dialogueTimer = 0;
-            dialogueCharIndex++;
         }
     }
 
@@ -917,22 +989,142 @@ function animate(timestamp) {
 }
 
 // ============================================
+// INTERACCIÓN CON EL CLIENTE
+// ============================================
+
+/**
+ * Indica si el cliente puede recibir clics.
+ * @returns {boolean}
+ */
+function canInteractWithClient() {
+    return Boolean(currentClient) && (clientAnimState === 'idle' || clientAnimState === 'reacting');
+}
+
+/**
+ * Comprueba si un punto lógico cae dentro de un rectángulo.
+ * @param {{x: number, y: number}} point
+ * @param {{x: number, y: number, w: number, h: number}|null} rect
+ * @returns {boolean}
+ */
+function pointInRect(point, rect) {
+    if (!rect) return false;
+    return point.x >= rect.x && point.x <= rect.x + rect.w &&
+        point.y >= rect.y && point.y <= rect.y + rect.h;
+}
+
+/**
+ * Convierte un evento de puntero a coordenadas lógicas de la escena,
+ * teniendo en cuenta cómo se muestra el canvas (object-fit / escalado).
+ * @param {HTMLCanvasElement} canvas
+ * @param {MouseEvent} event
+ * @returns {{x: number, y: number}|null}
+ */
+function getScenePoint(canvas, event) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    const scale = Math.max(rect.width / SCENE_W, rect.height / SCENE_H);
+    const displayW = SCENE_W * scale;
+    const displayH = SCENE_H * scale;
+    const offsetX = (rect.width - displayW) / 2;
+    const offsetY = (rect.height - displayH) / 2;
+
+    return {
+        x: (event.clientX - rect.left - offsetX) / scale,
+        y: (event.clientY - rect.top - offsetY) / scale
+    };
+}
+
+/**
+ * Avanza el mensaje del cliente: "!" -> historia -> tarea -> tarea.
+ */
+function advanceClientBubble() {
+    if (!canInteractWithClient() || clientAnimState === 'reacting') return;
+
+    if (bubbleMode === 'alert') {
+        bubbleMode = 'story';
+        lastBubbleMode = 'story';
+    } else if (bubbleMode === 'story') {
+        bubbleMode = 'task';
+        lastBubbleMode = 'task';
+    } else if (bubbleMode === 'closed') {
+        bubbleMode = lastBubbleMode;
+    } else if (bubbleMode === 'none') {
+        bubbleMode = 'story';
+        lastBubbleMode = 'story';
+    }
+    // Si ya se muestra la tarea, se mantiene visible.
+    playClick();
+}
+
+/**
+ * Oculta la burbuja actual con la crucecita.
+ */
+function closeClientBubble() {
+    if (bubbleMode !== 'story' && bubbleMode !== 'task') return;
+    lastBubbleMode = bubbleMode;
+    bubbleMode = 'closed';
+    bubbleCloseRect = null;
+    playClick();
+}
+
+/**
+ * Gestiona el clic sobre la escena: crucecita de la burbuja o cliente.
+ * @param {MouseEvent} event
+ */
+function handleSceneClick(event) {
+    if (!sceneCanvas) return;
+    const point = getScenePoint(sceneCanvas, event);
+    if (!point) return;
+
+    if (pointInRect(point, bubbleCloseRect)) {
+        closeClientBubble();
+        return;
+    }
+    if (canInteractWithClient() && pointInRect(point, clientHitRect)) {
+        advanceClientBubble();
+    }
+}
+
+/**
+ * Cambia el cursor a puntero cuando se puede interactuar.
+ * @param {MouseEvent} event
+ */
+function handleSceneMove(event) {
+    if (!sceneCanvas) return;
+    const point = getScenePoint(sceneCanvas, event);
+    let interactive = false;
+
+    if (point) {
+        if (pointInRect(point, bubbleCloseRect)) {
+            interactive = true;
+        } else if (canInteractWithClient() && pointInRect(point, clientHitRect)) {
+            interactive = true;
+        }
+    }
+    sceneCanvas.style.cursor = interactive ? 'pointer' : '';
+}
+
+// ============================================
 // API PÚBLICA
 // ============================================
 
 /**
  * Inicia la entrada de un cliente.
  * @param {string} character
- * @param {string} dialogue
+ * @param {{story?: string, task?: string}} [messages]
  */
-export function startClientEntrance(character, dialogue) {
+export function startClientEntrance(character, messages = {}) {
     const data = CLIENT_DATA[character] || CLIENT_DATA['Marta (cuidadora)'];
     currentClient = { ...data, character };
-    currentDialogue = dialogue || '';
+    clientStory = cleanDialogue(messages.story);
+    clientTask = cleanDialogue(messages.task);
+    bubbleMode = 'alert';
+    lastBubbleMode = 'story';
+    bubbleCloseRect = null;
+    clientHitRect = null;
     clientAnimProgress = 0;
     clientAnimState = 'entering';
-    dialogueCharIndex = 0;
-    dialogueTimer = 0;
     reactionTimer = 0;
     playClientEnter();
 }
@@ -943,6 +1135,8 @@ export function startClientEntrance(character, dialogue) {
 export function startClientExit() {
     if (!currentClient) return;
     clientAnimState = 'exiting';
+    clientHitRect = null;
+    bubbleCloseRect = null;
     playClientExit();
 }
 
@@ -952,9 +1146,8 @@ export function startClientExit() {
 export function startClientReaction() {
     if (!currentClient) return;
     clientAnimState = 'reacting';
-    currentDialogue = '¡Gracias!';
-    dialogueCharIndex = 0;
-    dialogueTimer = 0;
+    bubbleMode = 'reaction';
+    bubbleCloseRect = null;
     reactionTimer = 1200;
 }
 
@@ -965,8 +1158,12 @@ export function clearClient() {
     currentClient = null;
     clientAnimState = 'idle';
     clientAnimProgress = 0;
-    currentDialogue = '';
-    dialogueCharIndex = 0;
+    bubbleMode = 'none';
+    lastBubbleMode = 'story';
+    clientStory = '';
+    clientTask = '';
+    bubbleCloseRect = null;
+    clientHitRect = null;
     reactionTimer = 0;
 }
 
@@ -1007,6 +1204,15 @@ export function initScene(canvas) {
     sceneCtx.imageSmoothingEnabled = false;
     sceneCtx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
 
+    if (!sceneListenersBound) {
+        canvas.addEventListener('click', handleSceneClick);
+        canvas.addEventListener('mousemove', handleSceneMove);
+        canvas.addEventListener('mouseleave', () => {
+            if (sceneCanvas) sceneCanvas.style.cursor = '';
+        });
+        sceneListenersBound = true;
+    }
+
     lastFrameTime = performance.now();
     cancelAnimationFrame(animationFrameId);
     animationFrameId = requestAnimationFrame(animate);
@@ -1038,6 +1244,8 @@ export function resetScene() {
     sceneMode = 'idle';
     clearClient();
     folderPulse = 0;
+    bubbleCloseRect = null;
+    clientHitRect = null;
     if (sceneCtx) {
         sceneCtx.clearRect(0, 0, SCENE_W, SCENE_H);
     }

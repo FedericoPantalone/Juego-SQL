@@ -8,28 +8,32 @@
 -- ESQUEMA
 -- ============================================
 
+-- Nota: los nombres propios (gatos.nombre, duenos.nombre, duenos.ciudad) son
+-- sensibles a mayúsculas/minúsculas. El resto de columnas de texto usan
+-- COLLATE NOCASE para que la respuesta valga en minúsculas o mayúsculas.
+
 CREATE TABLE gatos (
     id INTEGER PRIMARY KEY,
-    nombre TEXT NOT NULL,
-    color TEXT NOT NULL,        -- 'negro', 'naranja', 'blanco', 'gris', 'atigrado'
-    edad INTEGER NOT NULL,      -- años
-    peso REAL NOT NULL,         -- kg
-    fecha_llegada TEXT NOT NULL,-- ISO date 'YYYY-MM-DD'
-    adoptado INTEGER NOT NULL   -- 0 = no, 1 = sí
+    nombre TEXT NOT NULL,                 -- nombre propio: distingue mayúsculas
+    color TEXT NOT NULL COLLATE NOCASE,   -- 'negro', 'naranja', 'blanco', 'gris', 'atigrado'
+    edad INTEGER NOT NULL,                -- años
+    peso REAL NOT NULL,                   -- kg
+    fecha_llegada TEXT NOT NULL COLLATE NOCASE, -- ISO date 'YYYY-MM-DD'
+    adoptado INTEGER NOT NULL             -- 0 = no, 1 = sí
 );
 
 CREATE TABLE duenos (
     id INTEGER PRIMARY KEY,
-    nombre TEXT NOT NULL,
-    ciudad TEXT NOT NULL,
-    telefono TEXT NOT NULL
+    nombre TEXT NOT NULL,                 -- nombre propio: distingue mayúsculas
+    ciudad TEXT NOT NULL,                 -- nombre propio: distingue mayúsculas
+    telefono TEXT NOT NULL COLLATE NOCASE
 );
 
 CREATE TABLE adopciones (
     id INTEGER PRIMARY KEY,
     gato_id INTEGER NOT NULL,
     dueno_id INTEGER NOT NULL,
-    fecha TEXT NOT NULL,        -- ISO date 'YYYY-MM-DD'
+    fecha TEXT NOT NULL COLLATE NOCASE,   -- ISO date 'YYYY-MM-DD'
     FOREIGN KEY (gato_id) REFERENCES gatos(id),
     FOREIGN KEY (dueno_id) REFERENCES duenos(id)
 );

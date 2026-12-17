@@ -17,6 +17,8 @@ import {
     getCardCounts,
     buildLessonCard,
     buildHintCard,
+    buildNoteCard,
+    deriveNote,
     clearCards
 } from '../src/help-cards.js';
 
@@ -139,7 +141,7 @@ describe('Tarjetas de ayuda - Persistencia', () => {
 
         assert.equal(getCardsByType('lesson').length, 1);
         assert.equal(getCardsByType('hint').length, 2);
-        assert.deepEqual(getCardCounts(), { lesson: 1, hint: 2, total: 3 });
+        assert.deepEqual(getCardCounts(), { lesson: 1, hint: 2, note: 0, total: 3 });
     });
 
     it('elimina una tarjeta por id', () => {
@@ -172,5 +174,68 @@ describe('Tarjetas de ayuda - Persistencia', () => {
         saveCard(buildLessonCard(LEVELS[0]));
         clearCards();
         assert.equal(getCardCounts().total, 0);
+    });
+});
+
+describe('Mis apuntes - Resumen de funciones', () => {
+    it('deriva término y resumen breve de un concepto', () => {
+        assert.deepEqual(
+            deriveNote('WHERE — Filtrar filas con una condición'),
+            { term: 'WHERE', summary: 'Filtrar filas con una condición' }
+        );
+    });
+
+    it('quita las aclaraciones entre paréntesis del resumen', () => {
+        assert.deepEqual(
+            deriveNote('UNION — Unir resultados de dos consultas (sin duplicados)'),
+            { term: 'UNION', summary: 'Unir resultados de dos consultas' }
+        );
+    });
+
+    it('los 20 casos producen un apunte corto con término y resumen', () => {
+        for (const level of LEVELS) {
+            const { term, summary } = deriveNote(level.concept);
+            assert.ok(term.length > 0, `Caso ${level.id} sin término`);
+            assert.ok(summary.length > 0, `Caso ${level.id} sin resumen`);
+            assert.ok(summary.length <= 46, `Caso ${level.id} resumen demasiado largo`);
+        }
+    });
+
+    it('construye el apunte de un caso con id note-{id}', () => {
+        const level = LEVELS[3];
+        const note = buildNoteCard(level);
+        assert.equal(note.id, `note-${level.id}`);
+        assert.equal(note.type, 'note');
+        assert.equal(note.title, 'WHERE');
+        assert.equal(note.explanation, 'Filtrar filas con una condición');
+    });
+
+    it('guarda apuntes y los devuelve ordenados por caso', () => {
+        saveCard(buildNoteCard(LEVELS[4]));
+        saveCard(buildNoteCard(LEVELS[0]));
+        saveCard(buildNoteCard(LEVELS[2]));
+
+        const notes = getCardsByType('note');
+        assert.deepEqual(notes.map(note => note.levelId), [1, 3, 5]);
+        assert.deepEqual(getCardCounts(), { lesson: 0, hint: 0, note: 3, total: 3 });
+    });
+
+    it('los apuntes son de solo lectura: removeCard no los elimina', () => {
+        saveCard(buildNoteCard(LEVELS[0]));
+        saveCard(buildLessonCard(LEVELS[0]));
+
+        removeCard('note-1');
+        assert.equal(isCardSaved('note-1'), true);
+
+        removeCard('lesson-1');
+        assert.equal(isCardSaved('lesson-1'), false);
+    });
+
+    it('persiste los apuntes en localStorage', () => {
+        saveCard(buildNoteCard(LEVELS[0]));
+        const raw = JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY));
+        assert.equal(raw.length, 1);
+        assert.equal(raw[0].type, 'note');
+        assert.equal(raw[0].id, 'note-1');
     });
 });

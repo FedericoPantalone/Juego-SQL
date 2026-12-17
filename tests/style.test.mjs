@@ -59,6 +59,10 @@ describe('Estilo pixel art pastel', () => {
         assert.ok(stageHtml.includes('id="hint-card"'), 'Falta la tarjeta de pista en el escenario');
         assert.ok(stageHtml.includes('id="folder-overlay"'), 'Falta la carpeta de tarjetas en el escenario');
         assert.ok(stageHtml.includes('id="folder-hotspot"'), 'Falta el acceso a la carpeta desde la escena');
+        assert.ok(stageHtml.includes('id="folder-tab-note"'), 'Falta la pestaña Mis apuntes');
+        assert.ok(stageHtml.includes('id="db-viewer"'), 'Falta el visor de la base de datos');
+        assert.ok(stageHtml.includes('id="view-db-btn"'), 'Falta el botón Ver BD en el monitor');
+        assert.equal(stageHtml.includes('id="story-box"'), false, 'La tarjeta de historia ya no debe existir');
     });
 
     it('la hoja de estilos usa la paleta pastel y animaciones por pasos', async () => {

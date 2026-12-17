@@ -141,6 +141,10 @@ function rowsEqual(a, b) {
         const av = a[i], bv = b[i];
         if (typeof av === 'number' && typeof bv === 'number') {
             if (Math.abs(av - bv) > 0.001) return false;
+        } else if (typeof av === 'string' && typeof bv === 'string') {
+            // Los valores de texto se comparan sin distinguir mayúsculas/minúsculas.
+            // Los nombres propios se filtran en la consulta (columnas sin COLLATE NOCASE).
+            if (av.toLowerCase() !== bv.toLowerCase()) return false;
         } else if (av !== bv) {
             return false;
         }

@@ -38,7 +38,8 @@ import {
     getCardsByType,
     getCardCounts,
     buildLessonCard,
-    buildHintCard
+    buildHintCard,
+    buildNoteCard
 } from './help-cards.js';
 
 // ============================================
@@ -57,11 +58,17 @@ let hintIndex = 0;
 /** @type {boolean} */
 let usedHelp = false;
 
-/** @type {'lesson'|'story'|'practice'} */
+/** @type {'lesson'|'practice'} */
 let learningStep = 'lesson';
 
-/** @type {'lesson'|'hint'} */
+/** @type {'lesson'|'hint'|'note'} */
 let currentFolderTab = 'lesson';
+
+/** @type {'gatos'|'duenos'|'adopciones'} */
+let currentDbTable = 'gatos';
+
+/** @type {readonly string[]} */
+const DB_TABLES = ['gatos', 'duenos', 'adopciones'];
 
 /** @type {number} */
 let toastTimer = 0;
@@ -107,18 +114,18 @@ function cacheDom() {
     $.folderTotal = document.getElementById('folder-total');
     $.folderLessonCount = document.getElementById('folder-lesson-count');
     $.folderHintCount = document.getElementById('folder-hint-count');
+    $.folderNoteCount = document.getElementById('folder-note-count');
     $.folderTabLesson = document.getElementById('folder-tab-lesson');
     $.folderTabHint = document.getElementById('folder-tab-hint');
+    $.folderTabNote = document.getElementById('folder-tab-note');
     $.folderCloseBtn = document.getElementById('folder-close-btn');
+    $.folderEmptyTitle = document.getElementById('folder-empty-title');
+    $.folderEmptyText = document.getElementById('folder-empty-text');
 
     $.lessonBox = document.getElementById('lesson-box');
-    $.storyBox = document.getElementById('story-box');
     $.practiceBox = document.getElementById('practice-box');
     $.lessonContent = document.getElementById('lesson-content');
-    $.storyContent = document.getElementById('story-content');
     $.lessonNextBtn = document.getElementById('lesson-next-btn');
-    $.storyNextBtn = document.getElementById('story-next-btn');
-    $.storyBackBtn = document.getElementById('story-back-btn');
     $.lessonFolderBtn = document.getElementById('lesson-folder-btn');
 
     $.promptText = document.getElementById('prompt-text');
@@ -128,16 +135,24 @@ function cacheDom() {
     $.clearBtn = document.getElementById('clear-btn');
     $.hintBtn = document.getElementById('hint-btn');
     $.solutionBtn = document.getElementById('solution-btn');
+    $.viewDbBtn = document.getElementById('view-db-btn');
     $.resultPanel = document.getElementById('result-panel');
     $.resultTable = document.getElementById('result-table');
     $.resultMessage = document.getElementById('result-message');
     $.explanationBox = document.getElementById('explanation-box');
     $.nextLevelBtn = document.getElementById('next-level-btn');
 
+    $.dbViewer = document.getElementById('db-viewer');
+    $.dbTabs = document.getElementById('db-tabs');
+    $.dbMeta = document.getElementById('db-meta');
+    $.dbTableWrap = document.getElementById('db-table-wrap');
+    $.dbCloseBtn = document.getElementById('db-close-btn');
+
     $.runIcon = document.getElementById('run-icon');
     $.clearIcon = document.getElementById('clear-icon');
     $.hintIcon = document.getElementById('hint-icon');
     $.solutionIcon = document.getElementById('solution-icon');
+    $.viewDbIcon = document.getElementById('view-db-icon');
     $.nextIcon = document.getElementById('next-icon');
 
     $.hintCard = document.getElementById('hint-card');
@@ -210,6 +225,7 @@ function setButtonIcons() {
     $.clearIcon.src = getIconDataURL('trash', 16);
     $.hintIcon.src = getIconDataURL('bulb', 16);
     $.solutionIcon.src = getIconDataURL('eye', 16);
+    $.viewDbIcon.src = getIconDataURL('database', 16);
     $.nextIcon.src = getIconDataURL('arrow-right', 16);
 }
 
@@ -241,53 +257,40 @@ function selectLevel(levelId) {
     updateFolderCounts();
 
     setSceneMode('story');
-    startClientEntrance(level.character, quoteFromStory(level.story));
+    startClientEntrance(level.character, {
+        story: level.story,
+        task: level.task
+    });
 
     $.editor.value = '';
     hideResult();
     hideHintCard();
     closeFolder(false);
+    closeDbViewer(false);
 
     showLearningStep('lesson');
 }
 
 /**
- * Extrae una frase corta de la historia para la burbuja del cliente.
- * @param {string} story
- * @returns {string}
- */
-function quoteFromStory(story) {
-    const lines = String(story).split('\n').map(line => line.trim()).filter(Boolean);
-    const quote = lines.find(line => /^[—\-]/.test(line)) || lines[0] || '';
-    return quote
-        .replace(/^[—\-]\s*/, '')
-        .replace(/\*\*|`/g, '');
-}
-
-/**
  * Muestra el paso de aprendizaje actual.
- * @param {'lesson'|'story'|'practice'} step
+ * @param {'lesson'|'practice'} step
  */
 function showLearningStep(step) {
     learningStep = step;
 
     $.lessonBox?.classList.add('hidden');
-    $.storyBox?.classList.add('hidden');
     $.practiceBox?.classList.add('hidden');
     hideHintCard();
     closeFolder(false);
+    closeDbViewer(false);
 
     $.stage?.classList.toggle('practice', step === 'practice');
     $.stage?.classList.toggle('lesson-mode', step === 'lesson');
-    $.stage?.classList.toggle('story-mode', step === 'story');
 
     if (step === 'lesson') {
         $.lessonBox?.classList.remove('hidden');
         setSceneMode('story');
-    } else if (step === 'story') {
-        $.storyBox?.classList.remove('hidden');
-        setSceneMode('story');
-    } else if (step === 'practice') {
+    } else {
         $.practiceBox?.classList.remove('hidden');
         setSceneMode('practice');
     }
@@ -306,8 +309,6 @@ function renderCurrentStep() {
     if (learningStep === 'lesson') {
         const card = ensureLessonCardSaved();
         renderLessonCard(card);
-    } else if (learningStep === 'story') {
-        $.storyContent.innerHTML = formatRich(currentLevel.story);
     } else if (learningStep === 'practice') {
         $.promptText.innerHTML = formatRich(currentLevel.task);
         $.monitorCase.textContent = `CASO ${currentLevel.id}`;
@@ -349,21 +350,12 @@ function renderLessonCard(card) {
     `;
 }
 
-/** Avanza al siguiente paso del flujo. */
+/** Avanza al siguiente paso del flujo: Lección -> Práctica. */
 function nextLearningStep() {
     if (learningStep === 'lesson') {
-        showLearningStep('story');
-        playClick();
-    } else if (learningStep === 'story') {
         showLearningStep('practice');
         playClick();
     }
-}
-
-/** Vuelve a la lección desde la historia. */
-function backToLesson() {
-    showLearningStep('lesson');
-    playClick();
 }
 
 // ============================================
@@ -503,15 +495,25 @@ function hideResult() {
     $.resultTable.innerHTML = '';
 }
 
+/**
+ * Construye el HTML de una tabla de resultados.
+ * @param {string[]} columns
+ * @param {any[][]} values
+ * @returns {string}
+ */
+function buildTableHtml(columns, values) {
+    const thead = `<thead><tr>${columns.map(col => `<th>${escapeHtml(col)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${values.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value === null ? 'NULL' : value)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    return `<table>${thead}${tbody}</table>`;
+}
+
 function renderResultTable(columns, values) {
     if (!columns.length || !values.length) {
         $.resultTable.innerHTML = '<p class="empty-result">(sin resultados)</p>';
         return;
     }
 
-    const thead = `<thead><tr>${columns.map(col => `<th>${escapeHtml(col)}</th>`).join('')}</tr></thead>`;
-    const tbody = `<tbody>${values.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value === null ? 'NULL' : value)}</td>`).join('')}</tr>`).join('')}</tbody>`;
-    $.resultTable.innerHTML = `<table>${thead}${tbody}</table>`;
+    $.resultTable.innerHTML = buildTableHtml(columns, values);
 }
 
 // ============================================
@@ -555,9 +557,20 @@ async function runUserQuery() {
         setSceneMode('success');
 
         markSolved(currentLevel.id, usedHelp);
+
+        // "Mis apuntes": una nota breve por cada función de caso resuelto.
+        const note = buildNoteCard(currentLevel);
+        const noteExisted = isCardSaved(note.id);
+        saveCard(note);
+        if (!noteExisted) {
+            pulseFolder();
+            showToast('Función anotada en Mis apuntes', 'gold');
+        }
+
         renderLevelList();
         renderStats();
         renderCaseHeader();
+        updateFolderCounts();
         playSuccess();
     } else {
         showResult(`<strong>No coincide.</strong> ${escapeHtml(validation.diff || 'Revisa la consulta e inténtalo de nuevo.')}`, false);
@@ -651,19 +664,27 @@ function clearEditor() {
 
 function updateFolderCounts() {
     const counts = getCardCounts();
+    const cards = counts.lesson + counts.hint;
+    const parts = [];
+
     $.folderCount.textContent = String(counts.total);
     $.folderLessonCount.textContent = String(counts.lesson);
     $.folderHintCount.textContent = String(counts.hint);
-    $.folderTotal.textContent = `${counts.total} ${counts.total === 1 ? 'tarjeta' : 'tarjetas'}`;
+    $.folderNoteCount.textContent = String(counts.note);
+
+    if (cards > 0) parts.push(`${cards} ${cards === 1 ? 'tarjeta' : 'tarjetas'}`);
+    if (counts.note > 0) parts.push(`${counts.note} ${counts.note === 1 ? 'apunte' : 'apuntes'}`);
+    $.folderTotal.textContent = parts.length ? parts.join(' · ') : '0 tarjetas';
 }
 
 /**
  * Abre la carpeta en la pestaña indicada.
- * @param {'lesson'|'hint'} tab
+ * @param {'lesson'|'hint'|'note'} tab
  */
 function openFolder(tab = 'lesson') {
-    currentFolderTab = tab === 'hint' ? 'hint' : 'lesson';
+    currentFolderTab = tab === 'hint' || tab === 'note' ? tab : 'lesson';
     hideHintCard();
+    closeDbViewer(false);
     renderFolder();
     $.folderOverlay.classList.remove('hidden');
     $.folderCloseBtn.focus({ preventScroll: true });
@@ -677,27 +698,70 @@ function closeFolder(playSound = true) {
     if (playSound) playClick();
 }
 
+/** Textos del estado vacío según la pestaña de la carpeta. */
+const FOLDER_EMPTY_COPY = {
+    lesson: {
+        title: 'Todavía no hay tarjetas aquí.',
+        text: 'Abre una lección o pide una pista para guardarlas.'
+    },
+    hint: {
+        title: 'Todavía no hay pistas guardadas.',
+        text: 'Pide una pista durante un caso y se guardará aquí.'
+    },
+    note: {
+        title: 'Todavía no hay apuntes.',
+        text: 'Resuelve un caso para anotar aquí su función.'
+    }
+};
+
 /** Pinta las tarjetas de la pestaña activa. */
 function renderFolder() {
     updateFolderCounts();
 
-    const isLesson = currentFolderTab === 'lesson';
-    $.folderTabLesson.classList.toggle('active', isLesson);
-    $.folderTabHint.classList.toggle('active', !isLesson);
-    $.folderTabLesson.setAttribute('aria-selected', String(isLesson));
-    $.folderTabHint.setAttribute('aria-selected', String(!isLesson));
+    const tabs = [
+        { id: 'lesson', button: $.folderTabLesson },
+        { id: 'hint', button: $.folderTabHint },
+        { id: 'note', button: $.folderTabNote }
+    ];
+    for (const tab of tabs) {
+        const active = currentFolderTab === tab.id;
+        tab.button.classList.toggle('active', active);
+        tab.button.setAttribute('aria-selected', String(active));
+    }
 
     const cards = getCardsByType(currentFolderTab);
     $.folderCards.innerHTML = '';
+    $.folderCards.classList.toggle('notes-mode', currentFolderTab === 'note');
 
     if (!cards.length) {
+        const copy = FOLDER_EMPTY_COPY[currentFolderTab];
         $.folderCards.classList.add('hidden');
         $.folderEmpty.classList.remove('hidden');
+        $.folderEmptyTitle.textContent = copy.title;
+        $.folderEmptyText.textContent = copy.text;
         return;
     }
 
     $.folderCards.classList.remove('hidden');
     $.folderEmpty.classList.add('hidden');
+
+    if (currentFolderTab === 'note') {
+        $.folderCards.innerHTML = `
+            <ul class="notes-list">
+                ${cards.map(card => `
+                    <li class="note-item" data-note-id="${escapeHtml(card.id)}">
+                        <span class="note-check" aria-hidden="true"><img src="${getIconDataURL('check', 12)}" alt=""></span>
+                        <div class="note-body">
+                            <strong class="note-term">${escapeHtml(card.title)}</strong>
+                            <span class="note-summary">${escapeHtml(card.explanation)}</span>
+                        </div>
+                        <span class="note-case">Caso ${card.levelId}</span>
+                    </li>
+                `).join('')}
+            </ul>
+        `;
+        return;
+    }
 
     $.folderCards.innerHTML = cards.map(card => `
         <article class="help-card ${card.type}" data-card-id="${escapeHtml(card.id)}">
@@ -740,6 +804,61 @@ function deleteCard(cardId) {
     updateFolderCounts();
     showToast('Tarjeta eliminada de la carpeta.', 'rose');
     playClick();
+}
+
+// ============================================
+// VISOR DE BASE DE DATOS
+// ============================================
+
+/**
+ * Abre el visor con todas las filas de una tabla.
+ * @param {'gatos'|'duenos'|'adopciones'} [table]
+ */
+async function openDbViewer(table = currentDbTable) {
+    const safeTable = DB_TABLES.includes(table) ? table : 'gatos';
+    currentDbTable = safeTable;
+    hideHintCard();
+    closeFolder(false);
+    $.dbViewer.classList.remove('hidden');
+    updateDbTabs();
+    playClick();
+    await renderDbViewerTable(safeTable);
+}
+
+/** Cierra el visor de la base de datos. */
+function closeDbViewer(playSound = true) {
+    if (!$.dbViewer) return;
+    $.dbViewer.classList.add('hidden');
+    if (playSound) playClick();
+}
+
+/** Marca la pestaña activa del visor. */
+function updateDbTabs() {
+    $.dbTabs.querySelectorAll('.db-tab').forEach(tab => {
+        const active = tab.dataset.dbTable === currentDbTable;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+    });
+}
+
+/**
+ * Carga y pinta todas las filas de una tabla en el visor.
+ * @param {string} table
+ */
+async function renderDbViewerTable(table) {
+    const res = await runQuery(`SELECT * FROM ${table}`);
+    if (res.error) {
+        $.dbMeta.textContent = 'Error';
+        $.dbTableWrap.innerHTML = `<p class="empty-result">${escapeHtml(friendlyError(res.error))}</p>`;
+        return;
+    }
+
+    const rows = res.values.length;
+    $.dbMeta.textContent = `${table} · ${rows} ${rows === 1 ? 'fila' : 'filas'} · ${res.columns.length} columnas`;
+    $.dbTableWrap.innerHTML = rows
+        ? buildTableHtml(res.columns, res.values)
+        : '<p class="empty-result">(sin resultados)</p>';
+    $.dbTableWrap.scrollTop = 0;
 }
 
 // ============================================
@@ -952,11 +1071,10 @@ function bindEvents() {
     $.clearBtn.addEventListener('click', clearEditor);
     $.hintBtn.addEventListener('click', showNextHint);
     $.solutionBtn.addEventListener('click', showSolution);
+    $.viewDbBtn.addEventListener('click', () => openDbViewer());
     $.nextLevelBtn.addEventListener('click', goToNextLevel);
 
     $.lessonNextBtn.addEventListener('click', nextLearningStep);
-    $.storyNextBtn.addEventListener('click', nextLearningStep);
-    $.storyBackBtn.addEventListener('click', backToLesson);
     $.lessonFolderBtn.addEventListener('click', () => openFolder('lesson'));
 
     $.folderBtn.addEventListener('click', () => openFolder('lesson'));
@@ -971,7 +1089,27 @@ function bindEvents() {
         renderFolder();
         playClick();
     });
+    $.folderTabNote.addEventListener('click', () => {
+        currentFolderTab = 'note';
+        renderFolder();
+        playClick();
+    });
     $.folderCloseBtn.addEventListener('click', () => closeFolder());
+
+    $.dbCloseBtn.addEventListener('click', () => closeDbViewer());
+    $.dbViewer.addEventListener('click', event => {
+        if (event.target === $.dbViewer) closeDbViewer();
+    });
+    $.dbTabs.addEventListener('click', event => {
+        const tab = event.target.closest('.db-tab');
+        if (!tab) return;
+        const table = tab.dataset.dbTable;
+        if (!DB_TABLES.includes(table) || table === currentDbTable) return;
+        currentDbTable = table;
+        updateDbTabs();
+        renderDbViewerTable(table);
+        playClick();
+    });
     $.folderOverlay.addEventListener('click', event => {
         if (event.target === $.folderOverlay) closeFolder();
     });
@@ -1019,6 +1157,10 @@ function bindEvents() {
         }
         if (!$.folderOverlay.classList.contains('hidden')) {
             closeFolder(false);
+            return;
+        }
+        if (!$.dbViewer.classList.contains('hidden')) {
+            closeDbViewer(false);
             return;
         }
         closeCatModal();

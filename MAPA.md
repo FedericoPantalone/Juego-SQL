@@ -11,7 +11,7 @@
 | Arranque app, binding de eventos, estado global | `src/app.js` | `initApp()`, `bindEvents()` |
 | Selección de dificultad (pestañas) | `src/app.js` | `renderDifficultyTabs()`, click en `.diff-tab` |
 | Lista de casos por dificultad | `src/app.js` + `src/levels.js` | `renderLevelList()`, `getLevelsByDifficulty()` |
-| Flujo Lección → Historia → Práctica | `src/app.js` | `selectLevel()`, `showLearningStep()`, `nextLearningStep()`, `backToLesson()` |
+| Flujo Lección → Práctica | `src/app.js` | `selectLevel()`, `showLearningStep()`, `nextLearningStep()` (botón "A practicar →") |
 | Progreso guardado (localStorage) | `src/progress.js` | `loadProgress()`, `saveProgress()`, `markSolved()` |
 | Desbloqueo secuencial | `src/progress.js` | `getNextUnsolved()` |
 | Estadísticas por dificultad | `src/app.js` + `src/progress.js` | `renderStats()`, `getDifficultyStats()` |
@@ -25,7 +25,7 @@
 |---------|---------|---------|
 | Definición de 20 casos | `src/levels.js` | `LEVELS`: id, difficulty, title, character, concept, lesson, story, task, explanation, hints[3], solution, orderMatters, expectedColumns, etc. |
 | Validación de respuesta | `src/levels.js` | `validateLevel()` → ejecuta SQL del usuario + solución, `compareResults()` |
-| Comparación de resultados | `src/engine.js` + `src/levels.js` | `compareResults()` (sin orden salvo `orderMatters`) |
+| Comparación de resultados | `src/engine.js` (reexportada en `src/levels.js`) | `compareResults()` (sin orden salvo `orderMatters`); textos sin distinguir mayúsculas/minúsculas |
 | Errores SQL amables | `src/engine.js` | `friendlyError()` traduce errores SQLite |
 | Pistas escalonadas | `src/app.js` | `showNextHint()` usa `level.hints[hintIndex]` |
 | Ver solución | `src/app.js` | `showSolution()` vuelca `level.solution` en el editor |
@@ -41,13 +41,17 @@
 | Elegir ejemplo SQL de una pista | `src/help-cards.js` | `pickHintExample(hint, fallback)` |
 | Construir tarjeta de lección | `src/help-cards.js` | `buildLessonCard(level)` — id `lesson-{id}`, cabecera azul |
 | Construir tarjeta de pista | `src/help-cards.js` | `buildHintCard(level, hintIndex, hint)` — id `hint-{id}-{n}`, cabecera lila |
-| Persistencia de la carpeta | `src/help-cards.js` | `loadCards()`, `saveCard()`, `removeCard()`, `isCardSaved()`, `clearCards()` en `localStorage['sql-quest-help-cards']` |
-| Consultas por tipo y contadores | `src/help-cards.js` | `getCardsByType()`, `getCardCounts()` |
+| Derivar apunte breve del concepto | `src/help-cards.js` | `deriveNote(concept)` → `{ term, summary }` (p. ej. `WHERE` / "Filtrar filas") |
+| Construir apunte de caso resuelto | `src/help-cards.js` | `buildNoteCard(level)` — id `note-{id}`, `type: 'note'`, estilo cuaderno dorado, solo lectura |
+| Persistencia de la carpeta | `src/help-cards.js` | `loadCards()`, `saveCard()`, `removeCard()` (ignora notas), `isCardSaved()`, `clearCards()` en `localStorage['sql-quest-help-cards']` |
+| Consultas por tipo y contadores | `src/help-cards.js` | `getCardsByType()` (notas ordenadas por caso), `getCardCounts()` → `{ lesson, hint, note, total }` |
 | Auto-guardado de lección al verla | `src/app.js` | `ensureLessonCardSaved()` + `pulseFolder()` + toast |
 | Auto-guardado de pista al pedirla | `src/app.js` | `showNextHint()` → `saveCard()` + `showHintCard()` |
-| Tarjeta de lección/historia sobre la escena | `index.html`, `styles.css`, `src/app.js` | `#lesson-box`, `#story-box`, `renderLessonCard()` |
+| Apunte al resolver el caso | `src/app.js` | `runUserQuery()` → `buildNoteCard()` + `saveCard()` + toast "Función anotada en Mis apuntes" |
+| Tarjeta de lección sobre la escena | `index.html`, `styles.css`, `src/app.js` | `#lesson-box`, `renderLessonCard()` |
 | Tarjeta de pista dentro de la pantalla | `index.html`, `styles.css`, `src/app.js` | `#hint-card`, `showHintCard()`, `hideHintCard()` |
-| Carpeta overlay con pestañas Lecciones/Pistas | `index.html`, `styles.css`, `src/app.js` | `openFolder()`, `closeFolder()`, `renderFolder()`, `deleteCard()` |
+| Carpeta overlay con pestañas Lecciones/Pistas/Mis apuntes | `index.html`, `styles.css`, `src/app.js` | `openFolder(tab)`, `closeFolder()`, `renderFolder()`, `deleteCard()`, `#folder-tab-note`, `.notes-list` / `.note-item` |
+| Visor de base de datos en el monitor | `index.html`, `styles.css`, `src/app.js` | `#db-viewer`, `#view-db-btn`, `openDbViewer()`, `closeDbViewer()`, `renderDbViewerTable()` (pestañas `gatos`/`duenos`/`adopciones`, cierre con X o `Esc`) |
 | Indicador de tarjetas guardadas | `src/app.js` + `src/help-cards.js` | `updateFolderCounts()` |
 | Aviso breve (toast) | `src/app.js` | `showToast()` |
 | Aviso de audio en el primer clic | `src/app.js` + `src/audio.js` | `onUserInteraction()`, `#sound-btn` |
@@ -59,12 +63,14 @@
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
 | Escena del refugio en canvas | `src/scene.js` | `initScene(canvas)`, escena lógica 320×180 (canvas 960×540), bucle `animate()` |
-| Habitación y mostrador | `src/scene.js` | `drawRoom()`, `drawCounter()`: pared, ventana, estantes, cartel, luces, taza, gato dormido |
+| Habitación y mostrador | `src/scene.js` | `drawRoom()`, `drawCounter()`: pared, ventana, estantes, cartel, luces, taza, gato dormido (sin marcos de fotos en la pared derecha) |
 | Computadora / monitor | `src/scene.js` | `drawComputer()` con pantalla apagada de fondo; el editor real es el overlay DOM del monitor |
 | Carpeta dibujada y hotspot | `src/scene.js` + `src/app.js` + `styles.css` | `drawFolder()`, `pulseFolder()`, `#folder-hotspot` |
-| Clientes que llegan al mostrador | `src/scene.js` | `startClientEntrance(character, dialogue)`, `startClientExit()`, `CLIENT_DATA` |
-| Reacción de éxito | `src/scene.js` | `startClientReaction()` (corazoncitos + "¡Gracias!") |
-| Burbuja de diálogo | `src/scene.js` | `drawSpeechBubble()`, `drawClientBubble()` (se dibuja por delante del monitor) |
+| Clientes que llegan al mostrador | `src/scene.js` | `startClientEntrance(character, { story, task })`, `startClientExit()`, `CLIENT_DATA` |
+| Burbuja interactiva del cliente | `src/scene.js` | `bubbleMode` (`alert` `!` → `story` → `task` → `closed`/`reaction`), `advanceClientBubble()`, `closeClientBubble()`, X dibujada y `getScenePoint()` para hit-testing; en práctica se limita a la zona izquierda (`maxBubbleW ≈ 86`) |
+| Interacción con ratón en la escena | `src/scene.js` | `handleSceneClick()`, `handleSceneMove()` (cursor pointer sobre cliente/X), listeners en `initScene()` |
+| Reacción de éxito | `src/scene.js` | `startClientReaction()` (corazoncitos + burbuja "¡Gracias!") |
+| Burbuja de diálogo | `src/scene.js` | `drawSpeechBubble()`, `drawClientBubble()`, `cleanDialogue()`, `wrapLines()` (se dibuja por delante del monitor) |
 | Modos de escena | `src/scene.js` | `setSceneMode('idle'\|'story'\|'practice'\|'success')`, `getSceneMode()` |
 | Ciclo de vida | `src/scene.js` | `clearClient()`, `stopScene()`, `getSceneCanvas()`, `resetScene()` |
 
@@ -75,8 +81,10 @@
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
 | Esquema + datos semilla | `src/database.sql` | 3 tablas: `gatos(7 cols)`, `duenos(4)`, `adopciones(4)` — 10 gatos, 6 dueños, 8 adopciones |
+| Mayúsculas/minúsculas en la BD | `src/database.sql` | `COLLATE NOCASE` en `gatos.color`, `gatos.fecha_llegada`, `duenos.telefono`, `adopciones.fecha`; sensibles: `gatos.nombre`, `duenos.nombre`, `duenos.ciudad` |
 | Motor SQL (sql.js WASM) | `src/engine.js` | `initEngine()` carga WASM local (variante navegador o Node), `runQuery()` clona la BD fresca por ejecución |
 | Aislamiento de consultas | `src/engine.js` | Cada `runQuery` usa `new SQL.Database(baseDbBytes)` |
+| Comparación de resultados | `src/engine.js` | `compareResults()`, `rowsEqual()` (tolera 0.001 en números y compara textos sin distinguir mayúsculas) |
 
 ---
 
@@ -112,13 +120,13 @@
 |---------|---------|---------|
 | Layout general | `index.html` + `styles.css` | Cabecera con marca, pestañas, carpeta y audio; sidebar (estadísticas, casos, libros, gatos); columna de juego con escenario y franja del caso |
 | Paleta y estilo | `styles.css` | Fondo `#2E2B3A`, panel `#3B374D`, papel `#FFF6E9`, rosa `#F7B7C9`, azul `#A8D8EA`, lila `#C9B6E4`, menta `#B8E6D2`, oro `#FFD9A0`; sin `border-radius`; animaciones `steps()`; `image-rendering: pixelated` |
-| Escenario 16:9 | `index.html` + `styles.css` | `#stage` con `#scene-canvas`, tarjetas, monitor-editor, pista, carpeta y toast |
-| Editor dentro del monitor | `index.html` + `styles.css` + `src/app.js` | `#practice-box` superpuesto a la pantalla del monitor; `#sql-editor`, `Ctrl+Enter` ejecuta |
-| Tabla de resultados | `src/app.js` + `styles.css` | `renderResultTable()` dentro de `#result-panel` |
-| Tarjetas de lección e historia | `index.html` + `styles.css` + `src/app.js` | `#lesson-box` (cabecera azul), `#story-box` (cabecera rosa) |
+| Escenario 16:9 | `index.html` + `styles.css` | `#stage` con `#scene-canvas`, tarjetas, monitor-editor, pista, carpeta, visor BD y toast |
+| Editor dentro del monitor | `index.html` + `styles.css` + `src/app.js` | `#practice-box` superpuesto a la pantalla del monitor; `#sql-editor`, `Ctrl+Enter` ejecuta; botón `#view-db-btn` ("Ver BD") |
+| Tabla de resultados | `src/app.js` + `styles.css` | `buildTableHtml()` reutilizado por `renderResultTable()` y por el visor de BD |
+| Tarjeta de lección | `index.html` + `styles.css` + `src/app.js` | `#lesson-box` (cabecera azul), botón "A practicar →" |
 | Panel de esquema | `src/app.js` | `renderSchema()`, `renderSchemaTable()`, `renderDataPreview()` |
 | Modal ficha de gato | `src/app.js` + `styles.css` | `#cat-modal`, sprite 256px |
-| Responsive | `styles.css` | ≤980px apila sidebar; ≤720px editor a ancho completo, pista y carpeta como overlays fijos |
+| Responsive | `styles.css` | ≤980px apila sidebar; ≤720px editor a ancho completo, canvas 16:9 (oculto en práctica), pista/carpeta/visor BD como overlays fijos |
 | Accesibilidad | `index.html` + `styles.css` | `aria-label`, `aria-selected`, `role`, `:focus-visible`, `sr-only` |
 
 ---
@@ -127,13 +135,13 @@
 
 | Feature | Archivo | Qué verifica |
 |---------|---------|--------------|
-| Motor SQL | `tests/engine.test.mjs` | `runQuery`, `compareResults`, `friendlyError` |
-| 20 soluciones válidas | `tests/levels.test.mjs` | Cada `level.solution` pasa `validateLevel` |
+| Motor SQL | `tests/engine.test.mjs` | `runQuery`, `compareResults` real (textos sin distinguir mayúsculas), `friendlyError` |
+| 20 soluciones válidas | `tests/levels.test.mjs` | Cada `level.solution` pasa `validateLevel`; `COLLATE NOCASE` en color/fechas/teléfonos y nombres propios sensibles a mayúsculas |
 | Sprites | `tests/sprites.test.mjs` | Canvas 64×64, coherencia color, rasgos únicos, paletas |
 | Audio | `tests/audio.test.mjs` | `initAudio`, `playTone`, SFX con mock `AudioContext` |
 | Audio y progreso | `tests/audio-progress.test.mjs` | Cambiar música/efectos no borra casos resueltos |
-| Tarjetas de ayuda | `tests/help-cards.test.mjs` | Separar explicación/ejemplo, construir tarjetas, guardar, listar, eliminar y tolerar datos corruptos |
-| Estilo pixel art pastel | `tests/style.test.mjs` | Sin `border-radius`, sin emojis, sin recursos externos, paleta y `steps()` |
+| Tarjetas y apuntes | `tests/help-cards.test.mjs` | Separar explicación/ejemplo, construir tarjetas y notas (`deriveNote`, `buildNoteCard`), guardar, listar, eliminar (notas no), tolerar datos corruptos |
+| Estilo pixel art pastel | `tests/style.test.mjs` | Sin `border-radius`, sin emojis, sin recursos externos, paleta, `steps()` y estructura del escenario (sin `#story-box`, con `#db-viewer`, `#folder-tab-note`, `#view-db-btn`) |
 
 ---
 

@@ -957,10 +957,6 @@ a {
     border-top: 8px solid var(--blue);
 }
 
-.story-card {
-    border-top: 8px solid var(--rose);
-}
-
 .card-ribbon {
     padding: 4px 9px;
     border-bottom: 2px solid var(--shadow);
@@ -972,10 +968,6 @@ a {
 
 .ribbon-blue {
     background: var(--blue);
-}
-
-.ribbon-rose {
-    background: var(--rose);
 }
 
 .ribbon-lilac {
@@ -1681,6 +1673,218 @@ a {
     font-size: 0.66rem;
 }
 
+/* Mis apuntes: lista de solo lectura en forma de cuaderno */
+
+.folder-cards.notes-mode {
+    display: block;
+}
+
+.notes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.note-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border: 2px solid var(--shadow);
+    border-left: 7px solid var(--gold);
+    background: #FFFDF8;
+    box-shadow: 3px 3px 0 var(--shadow);
+    color: var(--ink);
+}
+
+.note-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border: 2px solid var(--ink);
+    background: var(--mint);
+}
+
+.note-check img {
+    width: 12px;
+    height: 12px;
+}
+
+.note-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    min-width: 0;
+}
+
+.note-term {
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.note-summary {
+    color: var(--ink-soft);
+    font-size: 0.64rem;
+    line-height: 1.35;
+}
+
+.note-case {
+    flex: 0 0 auto;
+    padding: 1px 5px;
+    border: 1px solid var(--ink);
+    background: var(--gold);
+    color: var(--ink);
+    font-size: 0.54rem;
+    font-weight: 700;
+}
+
+/* ============================================
+   13.1 VISOR DE BASE DE DATOS
+   ============================================ */
+
+.db-viewer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4%;
+    background: rgba(28, 25, 38, 0.82);
+    z-index: 75;
+    animation: fade-in 120ms steps(2, end);
+}
+
+.db-window {
+    display: flex;
+    flex-direction: column;
+    width: min(90%, 720px);
+    max-height: 90%;
+    overflow: hidden;
+    border: 3px solid #15121F;
+    background: var(--screen);
+    color: var(--paper);
+    box-shadow: 8px 8px 0 var(--shadow);
+    font-size: clamp(9px, 1.06cqw, 13px);
+}
+
+.db-window-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 5px 8px;
+    border-bottom: 2px solid var(--screen-line);
+    background: #302B40;
+}
+
+.db-window-title {
+    color: var(--blue);
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.db-close {
+    border-color: #15121F;
+    box-shadow: 2px 2px 0 #15121F;
+}
+
+.db-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding: 6px 8px 0;
+    border-bottom: 2px solid var(--screen-line);
+    background: #2B2738;
+}
+
+.db-tab {
+    padding: 4px 10px;
+    border: 2px solid #15121F;
+    border-bottom: none;
+    background: var(--screen-deep);
+    color: var(--paper-dim);
+    cursor: pointer;
+    font-family: var(--font);
+    font-size: 0.66em;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.db-tab:hover {
+    color: var(--gold);
+}
+
+.db-tab.active {
+    background: var(--screen);
+    color: var(--mint);
+    box-shadow: inset 0 3px 0 var(--gold);
+}
+
+.db-meta {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    color: var(--gold);
+    font-size: 0.62em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.db-table-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 8px 8px;
+    padding: 2px;
+    overflow: auto;
+    border: 2px solid var(--screen-line);
+    background: var(--screen-deep);
+}
+
+.db-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78em;
+}
+
+.db-table-wrap th,
+.db-table-wrap td {
+    padding: 3px 6px;
+    border: 1px solid var(--screen-line);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.db-table-wrap th {
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    color: var(--gold);
+    font-weight: 700;
+    z-index: 1;
+}
+
+.db-table-wrap tr:nth-child(even) td {
+    background: #2A2636;
+}
+
+.db-table-wrap .empty-result {
+    padding: 8px;
+}
+
 .empty-folder-art {
     position: relative;
     width: 64px;
@@ -2151,9 +2355,9 @@ a {
     }
 
     .scene-canvas {
-        height: 205px;
         width: 100%;
-        object-fit: cover;
+        height: auto;
+        aspect-ratio: 16 / 9;
     }
 
     .stage.practice .scene-canvas {
@@ -2274,6 +2478,28 @@ a {
     .folder-tab {
         font-size: 0.64rem;
         padding: 5px 7px;
+    }
+
+    .note-item {
+        align-items: flex-start;
+    }
+
+    .db-viewer {
+        position: fixed;
+        inset: 0;
+        padding: 8px;
+        z-index: 205;
+    }
+
+    .db-window {
+        width: 100%;
+        max-height: 94vh;
+        font-size: 12px;
+    }
+
+    .db-tab {
+        font-size: 0.68rem;
+        padding: 5px 8px;
     }
 
     .folder-hotspot {

@@ -5,7 +5,7 @@
  * @module levels
  */
 
-import { runQuery } from './engine.js';
+import { runQuery, compareResults } from './engine.js';
 
 /** @typedef {{
  *  id: number,
@@ -478,66 +478,5 @@ export async function validateLevel(levelId, userSql) {
     return { ok: cmp.ok, diff: cmp.diff, userResult: userRes, expectedResult: expectedRes };
 }
 
-/**
- * Compara dos resultados (exportada para tests).
- * @param {any} expected
- * @param {any} actual
- * @param {boolean} orderMatters
- * @returns {{ok: boolean, diff: string}}
- */
-export function compareResults(expected, actual, orderMatters = false) {
-    const expCols = expected.columns.map(c => c.toLowerCase());
-    const actCols = actual.columns.map(c => c.toLowerCase());
-
-    if (expCols.length !== actCols.length) {
-        return { ok: false, diff: `Columnas: esperadas ${expCols.length}, recibidas ${actCols.length}` };
-    }
-    for (let i = 0; i < expCols.length; i++) {
-        if (expCols[i] !== actCols[i]) {
-            return { ok: false, diff: `Columna ${i}: esperada "${expCols[i]}", recibida "${actCols[i]}"` };
-        }
-    }
-
-    const expRows = expected.values;
-    const actRows = actual.values;
-
-    if (expRows.length !== actRows.length) {
-        return { ok: false, diff: `Filas: esperadas ${expRows.length}, recibidas ${actRows.length}` };
-    }
-
-    if (orderMatters) {
-        for (let r = 0; r < expRows.length; r++) {
-            if (!rowsEqual(expRows[r], actRows[r])) {
-                return { ok: false, diff: `Fila ${r} distinta` };
-            }
-        }
-        return { ok: true, diff: '' };
-    }
-
-    const used = new Array(actRows.length).fill(false);
-    for (const erow of expRows) {
-        let found = false;
-        for (let i = 0; i < actRows.length; i++) {
-            if (!used[i] && rowsEqual(erow, actRows[i])) {
-                used[i] = true;
-                found = true;
-                break;
-            }
-        }
-        if (!found) {
-            return { ok: false, diff: 'Fila no encontrada' };
-        }
-    }
-    return { ok: true, diff: '' };
-}
-
-function rowsEqual(a, b) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-        const av = a[i], bv = b[i];
-        if (typeof av === 'number' && typeof bv === 'number') {
-            if (Math.abs(av - bv) > 0.001) return false;
-        } else if (av !== bv) return false;
-    }
-    return true;
-}
+// compareResults vive en engine.js y se reexporta desde aquí para tests.
+export { compareResults };

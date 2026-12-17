@@ -99,21 +99,7 @@
                         <div class="card-scroll" id="lesson-content"></div>
                         <div class="card-actions">
                             <button class="btn small" id="lesson-folder-btn" type="button">Ver en carpeta</button>
-                            <button class="btn primary" id="lesson-next-btn" type="button">Continuar →</button>
-                        </div>
-                    </div>
-
-                    <!-- TARJETA DE HISTORIA -->
-                    <div class="learning-card story-card hidden" id="story-box" aria-labelledby="story-title">
-                        <div class="card-ribbon ribbon-rose">Historia</div>
-                        <div class="card-heading">
-                            <h2 id="story-title">La historia</h2>
-                            <span class="card-stamp" aria-hidden="true">CASO</span>
-                        </div>
-                        <div class="card-scroll" id="story-content"></div>
-                        <div class="card-actions">
-                            <button class="btn small" id="story-back-btn" type="button">← Lección</button>
-                            <button class="btn primary" id="story-next-btn" type="button">Ir a practicar →</button>
+                            <button class="btn primary" id="lesson-next-btn" type="button">A practicar →</button>
                         </div>
                     </div>
 
@@ -135,6 +121,7 @@
                             <button id="clear-btn" class="btn mini" type="button" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
                             <button id="hint-btn" class="btn mini lilac" type="button" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
                             <button id="solution-btn" class="btn mini" type="button" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
+                            <button id="view-db-btn" class="btn mini" type="button" title="Ver toda la base de datos"><img id="view-db-icon" src="" alt="" aria-hidden="true"> Ver BD</button>
                         </div>
 
                         <label class="sr-only" for="sql-editor">Tu consulta SQL</label>
@@ -174,6 +161,7 @@
                             <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
                                 <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
                                 <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
+                                <button class="folder-tab" id="folder-tab-note" data-folder-tab="note" type="button" role="tab" aria-selected="false">Mis apuntes <span id="folder-note-count">0</span></button>
                                 <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar carpeta">×</button>
                             </div>
                             <div class="folder-window-body">
@@ -188,11 +176,28 @@
                                     <div class="folder-cards" id="folder-cards"></div>
                                     <div class="folder-empty hidden" id="folder-empty">
                                         <div class="empty-folder-art" aria-hidden="true"></div>
-                                        <p>Todavía no hay tarjetas aquí.</p>
-                                        <span>Abre una lección o pide una pista para guardarlas.</span>
+                                        <p id="folder-empty-title">Todavía no hay tarjetas aquí.</p>
+                                        <span id="folder-empty-text">Abre una lección o pide una pista para guardarlas.</span>
                                     </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- VISOR DE TODA LA BASE DE DATOS -->
+                    <div class="db-viewer hidden" id="db-viewer" role="dialog" aria-modal="true" aria-labelledby="db-viewer-title">
+                        <div class="db-window">
+                            <div class="db-window-bar">
+                                <span class="db-window-title" id="db-viewer-title">Base de datos · refugio</span>
+                                <button class="btn mini close-btn db-close" id="db-close-btn" type="button" aria-label="Cerrar base de datos">×</button>
+                            </div>
+                            <div class="db-tabs" id="db-tabs" role="tablist" aria-label="Tablas de la base de datos">
+                                <button class="db-tab active" data-db-table="gatos" type="button" role="tab" aria-selected="true">gatos</button>
+                                <button class="db-tab" data-db-table="duenos" type="button" role="tab" aria-selected="false">duenos</button>
+                                <button class="db-tab" data-db-table="adopciones" type="button" role="tab" aria-selected="false">adopciones</button>
+                            </div>
+                            <div class="db-meta" id="db-meta"></div>
+                            <div class="db-table-wrap" id="db-table-wrap"></div>
                         </div>
                     </div>
 

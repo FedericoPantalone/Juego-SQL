@@ -9,6 +9,7 @@ import initSqlJs from 'sql.js';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { compareResults as compareResultsReal } from '../src/engine.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -182,6 +183,18 @@ describe('Motor SQL - compareResults', () => {
         const act = { columns: ['v'], values: [[1.0004]] };
         const cmp = compareResultsTest(exp, act);
         assert.equal(cmp.ok, true);
+    });
+
+    it('compareResults real ignora mayúsculas/minúsculas en valores de texto', () => {
+        const exp = { columns: ['etapa'], values: [['Cachorro'], ['Adulto']] };
+        const act = { columns: ['ETAPA'], values: [['adulto'], ['cachorro']] };
+        assert.equal(compareResultsReal(exp, act).ok, true);
+    });
+
+    it('compareResults real detecta valores de texto distintos', () => {
+        const exp = { columns: ['nombre'], values: [['Luna']] };
+        const act = { columns: ['nombre'], values: [['Milo']] };
+        assert.equal(compareResultsReal(exp, act).ok, false);
     });
 });
 

@@ -16,15 +16,17 @@
 ## Cómo jugar
 
 1. **Elige dificultad** en las pestañas superiores (Básico → Intermedio → Avanzado → Experto).
-2. **Sigue el flujo de cada caso**: Leo la **tarjeta de lección** (explicación + ejemplo) → leo la **historia** del cliente que llega al mostrador → voy a **practicar**.
-3. **Programa en la computadora del refugio**: el editor SQL vive dentro de la pantalla del monitor, con el cliente esperando en el mostrador.
-4. **Pide pistas** si te atascas: aparecen como otra tarjeta dentro de la escena y puedes pedir hasta 3 por caso, o ver la solución.
-5. **Ejecuta tu consulta** con **Ejecutar** (o `Ctrl+Enter`).
-6. **Si aciertas**: el cliente reacciona, ves la tabla de resultados, la explicación del concepto y pasas al siguiente caso.
-7. **Si fallas**: recibes un mensaje amable (por ejemplo, "devuelve 7 filas, esperábamos 3") y puedes corregir.
-8. **Explora los libros del refugio** (panel izquierdo): tablas `gatos`, `dueños`, `adopciones`, sus datos y la galería de gatos.
-9. **Tu carpeta de ayuda**: las tarjetas de lección se guardan solas al verlas y las pistas al pedirlas. Ábrela con el botón **Carpeta** (o haciendo clic en la carpeta dibujada en la escena) para ver, filtrar o eliminar tarjetas. Todo persiste en `localStorage`.
-10. **Tu progreso se guarda** automáticamente en el navegador, junto con las preferencias de música y efectos.
+2. **Sigue el flujo de cada caso**: lee la **tarjeta de lección** (explicación + ejemplo) y pulsa **A practicar →**.
+3. **Habla con el cliente**: al llegar al mostrador muestra un `!`. Haz clic en el cliente para leer su **historia**; otro clic muestra la **tarea** del caso. La burbuja tiene una **X** para cerrarla; si la cierras, al volver a hacer clic en el cliente reaparece la tarea. La burbuja sigue visible durante la práctica.
+4. **Programa en la computadora del refugio**: el editor SQL vive dentro de la pantalla del monitor, con el cliente esperando en el mostrador.
+5. **Consulta la base de datos**: el botón **Ver BD** del monitor abre un visor dentro de la pantalla con pestañas `gatos`, `duenos` y `adopciones`, todas las filas y scroll (se cierra con la X o con `Esc`).
+6. **Pide pistas** si te atascas: aparecen como otra tarjeta dentro de la escena y puedes pedir hasta 3 por caso, o ver la solución.
+7. **Ejecuta tu consulta** con **Ejecutar** (o `Ctrl+Enter`).
+8. **Si aciertas**: el cliente reacciona, ves la tabla de resultados, la explicación del concepto y pasas al siguiente caso. Además se anota la función en **Mis apuntes**.
+9. **Si fallas**: recibes un mensaje amable (por ejemplo, "devuelve 7 filas, esperábamos 3") y puedes corregir. Las respuestas de texto valen en mayúsculas o minúsculas (`color`, `fecha_llegada`, `telefono`, `adopciones.fecha` usan `COLLATE NOCASE`); los nombres propios (`gatos.nombre`, `duenos.nombre`, `duenos.ciudad`) sí distinguen mayúsculas.
+10. **Explora los libros del refugio** (panel izquierdo): tablas `gatos`, `dueños`, `adopciones`, sus datos y la galería de gatos.
+11. **Tu carpeta de ayuda**: las tarjetas de lección se guardan solas al verlas, las pistas al pedirlas y cada caso resuelto añade un apunte de solo lectura en **Mis apuntes** (término + resumen breve derivado del concepto, p. ej. `WHERE` / «Filtrar filas»). Ábrela con el botón **Carpeta** (o haciendo clic en la carpeta dibujada en la escena). Todo persiste en `localStorage`.
+12. **Tu progreso se guarda** automáticamente en el navegador, junto con las preferencias de música y efectos.
 
 ## Arquitectura
 
@@ -32,13 +34,13 @@
 index.html          # Página principal (escena, tarjetas, monitor-editor, carpeta)
 styles.css          # Pixel art pastel: paleta propia, biseles duros, animaciones steps()
 src/
-  app.js            # Orquestador principal (UI, eventos, flujo lección → historia → práctica)
-  engine.js         # Wrapper sql.js + BD fresca por ejecución
+  app.js            # Orquestador principal (UI, eventos, flujo lección → práctica, visor BD)
+  engine.js         # Wrapper sql.js + BD fresca por ejecución + compareResults
   levels.js         # 20 casos definidos (lesson, story, task, solution, hints...)
-  database.sql      # Esquema + 10 gatos, 6 dueños, 8 adopciones
+  database.sql      # Esquema + 10 gatos, 6 dueños, 8 adopciones (COLLATE NOCASE en textos)
   progress.js       # localStorage: progreso y preferencias de audio
-  help-cards.js     # Tarjetas de lección/pista: construcción, carpeta y persistencia
-  scene.js          # Escena pixel art 320x180 en canvas: mostrador, monitor, clientes, carpeta
+  help-cards.js     # Tarjetas de lección/pista y notas "Mis apuntes": construcción y persistencia
+  scene.js          # Escena pixel art 320x180 en canvas: mostrador, monitor, clientes, burbuja, carpeta
   icons.js          # Iconos pixel art generados por código como data URL
   sprites.js        # Sprites de gatos 64x64 generados por código (Canvas)
   audio.js          # Música ambient 8-bit + SFX sintetizados (Web Audio API)
@@ -83,13 +85,13 @@ npm test
 ```
 
 Ejecuta:
-- `engine.test.mjs` — motor SQL, comparación de resultados, errores amables
-- `levels.test.mjs` — las 20 soluciones oficiales pasan validación
+- `engine.test.mjs` — motor SQL, comparación de resultados (insensible a mayúsculas en textos), errores amables
+- `levels.test.mjs` — las 20 soluciones oficiales pasan validación; pruebas de `COLLATE NOCASE` y nombres propios sensibles a mayúsculas
 - `sprites.test.mjs` — sprites 64×64, coherencia color/pelaje, rasgos únicos
 - `audio.test.mjs` — síntesis de tonos con OfflineAudioContext mock
 - `audio-progress.test.mjs` — cambiar música/efectos no borra el progreso
-- `help-cards.test.mjs` — tarjetas de lección/pista, carpeta y persistencia
-- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, paleta pastel
+- `help-cards.test.mjs` — tarjetas de lección/pista, apuntes de solo lectura, carpeta y persistencia
+- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, paleta pastel y estructura del escenario
 
 ## Curriculum (20 casos)
 
@@ -103,8 +105,8 @@ Ejecuta:
 ## Arte y audio — 100% propio
 
 - **Estética pixel art pastel**: paleta lila grisáceo, crema, rosa, azul, menta, oro y madera; bordes duros con bisel, sin `border-radius`; animaciones con `steps()`; iconos dibujados por código en `icons.js`.
-- **Escena del refugio**: canvas 320×180 lógicos (960×540 internos) en `scene.js`; pared, ventana, estantes, mostrador, monitor, taza, gato dormido, carpeta y clientes que entran a pedir ayuda con burbuja de diálogo.
-- **Escritorio del juego**: el editor SQL, la consola de resultados, la tarjeta de pista y la carpeta se muestran dentro de la pantalla del monitor; en móvil el editor pasa a ocupar todo el ancho.
+- **Escena del refugio**: canvas 320×180 lógicos (960×540 internos) en `scene.js`; pared, ventana, estantes, mostrador, monitor, teclado y ratón grandes, taza, gato dormido, carpeta y clientes que entran a pedir ayuda. La burbuja del cliente avanza con clics (`!` → historia → tarea) y se puede cerrar con su X; en práctica queda a la izquierda para no tapar el monitor.
+- **Escritorio del juego**: el editor SQL, la consola de resultados, la tarjeta de pista, el visor de la base de datos y la carpeta se muestran dentro de la pantalla del monitor; en móvil el editor pasa a ocupar todo el ancho y los overlays (pista, carpeta, BD) se vuelven fijos sobre la ventana.
 - **Gatos**: 10 sprites únicos 64×64 generados por `sprites.js` (paleta por color, rasgos únicos, collar si adoptado). Sin archivos de imagen.
 - **Música**: ambient 8-bit (~70 BPM, pentatónica, acordes lentos) sintetizada con Web Audio API en `audio.js`.
 - **Efectos**: clic, éxito, error, pista, desbloqueo, entrada/salida de clientes — todos sintéticos.

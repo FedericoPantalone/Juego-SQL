@@ -117,3 +117,48 @@ describe('Niveles - Estructura de datos', () => {
         assert.deepEqual(ids, [...Array(20).keys()].map(i => i+1));
     });
 });
+
+describe('Base de datos - Mayúsculas y minúsculas', () => {
+    it('acepta el color en mayúsculas (columna COLLATE NOCASE)', () => {
+        const lower = runQueryTest("SELECT nombre FROM gatos WHERE color = 'negro' ORDER BY id");
+        const upper = runQueryTest("SELECT nombre FROM gatos WHERE color = 'NEGRO' ORDER BY id");
+        const mixed = runQueryTest("SELECT nombre FROM gatos WHERE color = 'Negro' ORDER BY id");
+
+        assert.equal(lower.error, undefined);
+        assert.equal(lower.values.length, 3);
+        assert.deepEqual(upper.values, lower.values);
+        assert.deepEqual(mixed.values, lower.values);
+    });
+
+    it('el caso 4 se valida con el color en mayúsculas', () => {
+        const level = LEVELS.find(item => item.id === 4);
+        const expected = runQueryTest(level.solution);
+        const user = runQueryTest("SELECT * FROM gatos WHERE color = 'NEGRO';");
+        assert.equal(user.error, undefined);
+        assert.equal(compareResultsTest(expected, user, level.orderMatters).ok, true);
+    });
+
+    it('los nombres propios distinguen mayúsculas de minúsculas', () => {
+        const exact = runQueryTest("SELECT nombre FROM gatos WHERE nombre = 'Luna'");
+        const lower = runQueryTest("SELECT nombre FROM gatos WHERE nombre = 'luna'");
+
+        assert.equal(exact.values.length, 1);
+        assert.equal(lower.values.length, 0);
+    });
+
+    it('las ciudades (nombres propios) distinguen mayúsculas de minúsculas', () => {
+        const exact = runQueryTest("SELECT nombre FROM duenos WHERE ciudad = 'Madrid'");
+        const lower = runQueryTest("SELECT nombre FROM duenos WHERE ciudad = 'madrid'");
+
+        assert.equal(exact.values.length, 1);
+        assert.equal(lower.values.length, 0);
+    });
+
+    it('acepta la consulta del caso 7 con los colores en mayúsculas', () => {
+        const level = LEVELS.find(item => item.id === 7);
+        const expected = runQueryTest(level.solution);
+        const user = runQueryTest("SELECT nombre, color FROM gatos WHERE color IN ('NEGRO', 'BLANCO');");
+        assert.equal(user.error, undefined);
+        assert.equal(compareResultsTest(expected, user, level.orderMatters).ok, true);
+    });
+});
