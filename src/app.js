@@ -1,19 +1,48 @@
 /**
  * SQL Quest: El Refugio - Aplicación principal.
- * Inicializa UI, conecta motor, niveles, progreso, sprites, audio y escena.
+ *
+ * Conecta el motor SQL, los niveles, el progreso, la escena pixel art,
+ * el editor dentro del monitor y la carpeta persistente de tarjetas.
+ *
  * @module app
  */
 
-import { initEngine, runQuery, friendlyError, compareResults } from './engine.js';
+import { initEngine, runQuery, friendlyError } from './engine.js';
 import { LEVELS, getLevel, getLevelsByDifficulty, validateLevel } from './levels.js';
-import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs } from './progress.js';
-import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache } from './sprites.js';
-import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock, playClientEnter, playClientExit } from './audio.js';
-import { generateIcon, getIconDataURL, injectIcons } from './icons.js';
-import { initScene, setSceneMode, getSceneMode, startClientEntrance, startClientExit, startClientReaction, startClientEntrance as startClient, getSceneCanvas } from './scene.js';
+import { loadProgress, saveProgress, markSolved, getNextUnsolved, getDifficultyStats } from './progress.js';
+import { generateCatSprite, warmupSpriteCache } from './sprites.js';
+import {
+    initAudio,
+    onUserInteraction,
+    setMusicEnabled,
+    setSfxEnabled,
+    getAudioPrefs,
+    playClick,
+    playSuccess,
+    playError,
+    playHint,
+    playUnlock
+} from './audio.js';
+import { getIconDataURL, injectIcons } from './icons.js';
+import {
+    initScene,
+    setSceneMode,
+    startClientEntrance,
+    startClientReaction,
+    pulseFolder
+} from './scene.js';
+import {
+    saveCard,
+    removeCard,
+    isCardSaved,
+    getCardsByType,
+    getCardCounts,
+    buildLessonCard,
+    buildHintCard
+} from './help-cards.js';
 
 // ============================================
-// ESTADO GLOBAL DE LA UI
+// ESTADO GLOBAL
 // ============================================
 
 /** @type {import('./levels.js').Level|null} */
@@ -31,22 +60,69 @@ let usedHelp = false;
 /** @type {'lesson'|'story'|'practice'} */
 let learningStep = 'lesson';
 
+/** @type {'lesson'|'hint'} */
+let currentFolderTab = 'lesson';
+
 /** @type {number} */
-let lessonScrollPosition = 0;
+let toastTimer = 0;
 
 // ============================================
-// ELEMENTOS DOM (cacheados)
+// ELEMENTOS DEL DOM
 // ============================================
 
-/** @type {Record<string, HTMLElement>} */
+/** @type {Record<string, any>} */
 const $ = {};
 
 function cacheDom() {
+    $.stage = document.getElementById('stage');
+    $.sceneCanvas = document.getElementById('scene-canvas');
+    $.brandIcon = document.getElementById('brand-icon');
     $.difficultyTabs = document.getElementById('difficulty-tabs');
+
     $.levelList = document.getElementById('level-list');
     $.schemaPanel = document.getElementById('schema-panel');
     $.schemaContent = document.getElementById('schema-content');
+    $.catGallery = document.getElementById('cat-gallery');
+    $.catModal = document.getElementById('cat-modal');
+    $.catModalContent = document.getElementById('cat-modal-content');
+
+    $.statsBasico = document.getElementById('stats-basico');
+    $.statsIntermedio = document.getElementById('stats-intermedio');
+    $.statsAvanzado = document.getElementById('stats-avanzado');
+    $.statsExperto = document.getElementById('stats-experto');
+
+    $.musicToggle = document.getElementById('music-toggle');
+    $.sfxToggle = document.getElementById('sfx-toggle');
+    $.soundBtn = document.getElementById('sound-btn');
+    $.musicIcon = document.getElementById('music-icon');
+    $.sfxIcon = document.getElementById('sfx-icon');
+
+    $.folderBtn = document.getElementById('folder-btn');
+    $.folderIcon = document.getElementById('folder-icon');
+    $.folderCount = document.getElementById('folder-count');
+    $.folderHotspot = document.getElementById('folder-hotspot');
+    $.folderOverlay = document.getElementById('folder-overlay');
+    $.folderCards = document.getElementById('folder-cards');
+    $.folderEmpty = document.getElementById('folder-empty');
+    $.folderTotal = document.getElementById('folder-total');
+    $.folderLessonCount = document.getElementById('folder-lesson-count');
+    $.folderHintCount = document.getElementById('folder-hint-count');
+    $.folderTabLesson = document.getElementById('folder-tab-lesson');
+    $.folderTabHint = document.getElementById('folder-tab-hint');
+    $.folderCloseBtn = document.getElementById('folder-close-btn');
+
+    $.lessonBox = document.getElementById('lesson-box');
+    $.storyBox = document.getElementById('story-box');
+    $.practiceBox = document.getElementById('practice-box');
+    $.lessonContent = document.getElementById('lesson-content');
+    $.storyContent = document.getElementById('story-content');
+    $.lessonNextBtn = document.getElementById('lesson-next-btn');
+    $.storyNextBtn = document.getElementById('story-next-btn');
+    $.storyBackBtn = document.getElementById('story-back-btn');
+    $.lessonFolderBtn = document.getElementById('lesson-folder-btn');
+
     $.promptText = document.getElementById('prompt-text');
+    $.monitorCase = document.getElementById('monitor-case');
     $.editor = document.getElementById('sql-editor');
     $.runBtn = document.getElementById('run-btn');
     $.clearBtn = document.getElementById('clear-btn');
@@ -57,36 +133,27 @@ function cacheDom() {
     $.resultMessage = document.getElementById('result-message');
     $.explanationBox = document.getElementById('explanation-box');
     $.nextLevelBtn = document.getElementById('next-level-btn');
-    $.caseCharacter = document.getElementById('case-character');
-    $.catGallery = document.getElementById('cat-gallery');
-    $.catModal = document.getElementById('cat-modal');
-    $.catModalContent = document.getElementById('cat-modal-content');
-    $.statsBasico = document.getElementById('stats-basico');
-    $.statsIntermedio = document.getElementById('stats-intermedio');
-    $.statsAvanzado = document.getElementById('stats-avanzado');
-    $.statsExperto = document.getElementById('stats-experto');
-    $.musicToggle = document.getElementById('music-toggle');
-    $.sfxToggle = document.getElementById('sfx-toggle');
-    $.soundBtn = document.getElementById('sound-btn');
-    // Iconos en botones
-    $.musicIcon = document.getElementById('music-icon');
-    $.sfxIcon = document.getElementById('sfx-icon');
+
     $.runIcon = document.getElementById('run-icon');
     $.clearIcon = document.getElementById('clear-icon');
     $.hintIcon = document.getElementById('hint-icon');
     $.solutionIcon = document.getElementById('solution-icon');
     $.nextIcon = document.getElementById('next-icon');
 
-    // Nuevos elementos para el flujo de aprendizaje
-    $.lessonBox = document.getElementById('lesson-box');
-    $.storyBox = document.getElementById('story-box');
-    $.practiceBox = document.getElementById('practice-box');
-    $.lessonContent = document.getElementById('lesson-content');
-    $.storyContent = document.getElementById('story-content');
-    $.lessonNextBtn = document.getElementById('lesson-next-btn');
-    $.storyNextBtn = document.getElementById('story-next-btn');
-    $.editorWrap = document.getElementById('editor-wrap');
-    $.sceneCanvas = document.getElementById('scene-canvas');
+    $.hintCard = document.getElementById('hint-card');
+    $.hintCardTitle = document.getElementById('hint-card-title');
+    $.hintCardText = document.getElementById('hint-card-text');
+    $.hintCardExample = document.getElementById('hint-card-example');
+    $.hintCardIndex = document.getElementById('hint-card-index');
+    $.hintSavedBadge = document.getElementById('hint-saved-badge');
+    $.hintCloseBtn = document.getElementById('hint-close-btn');
+
+    $.toast = document.getElementById('toast');
+    $.caseNumber = document.getElementById('case-number');
+    $.caseTitle = document.getElementById('case-title');
+    $.caseCharacter = document.getElementById('case-character');
+    $.caseConcept = document.getElementById('case-concept');
+    $.caseProgress = document.getElementById('case-progress');
 }
 
 // ============================================
@@ -99,59 +166,67 @@ export async function initApp() {
     await initEngine();
     await initAudio();
 
-    // Inyectar iconos (pre-generar y cachear)
     injectIcons();
+    setButtonIcons();
 
-    // Establecer src de iconos en botones
-    $.musicIcon.src = getIconDataURL('note', 18);
-    $.sfxIcon.src = getIconDataURL('speaker-on', 18);
-    $.runIcon.src = getIconDataURL('play', 18);
-    $.clearIcon.src = getIconDataURL('trash', 18);
-    $.hintIcon.src = getIconDataURL('bulb', 18);
-    $.solutionIcon.src = getIconDataURL('eye', 18);
-    $.nextIcon.src = getIconDataURL('arrow-right', 18);
-
-    // Cargar progreso y preferencias
     const progress = loadProgress();
     currentDifficulty = progress.currentDifficulty || 'basico';
+
     const audioPrefs = getAudioPrefs();
     $.musicToggle.checked = audioPrefs.musicEnabled;
     $.sfxToggle.checked = audioPrefs.soundEnabled;
+    $.sfxIcon.src = getIconDataURL(audioPrefs.soundEnabled ? 'speaker-on' : 'speaker-off', 18);
 
-    // Inicializar escena pixel art
-    if ($.sceneCanvas) {
-        initScene($.sceneCanvas);
-    }
+    if ($.sceneCanvas) initScene($.sceneCanvas);
 
-    // Warmup sprites
     const cats = await fetchCats();
     warmupSpriteCache(cats);
 
-    // Render inicial
     renderDifficultyTabs();
     renderLevelList();
     renderStats();
     renderCatGallery(cats);
-    selectLevel(getNextUnsolved(getLevelsByDifficulty(currentDifficulty))?.id || 1);
+    updateFolderCounts();
 
-    // Event listeners
+    const firstLevel = getNextUnsolved(getLevelsByDifficulty(currentDifficulty))
+        || getLevelsByDifficulty(currentDifficulty)[0];
+    selectLevel(firstLevel?.id || 1);
+
     bindEvents();
 
-    // Activar sonido en primera interacción
-    document.body.addEventListener('click', onUserInteraction, { once: true });
+    // El primer clic en cualquier parte desbloquea el audio y oculta el aviso.
+    document.body.addEventListener('click', () => {
+        onUserInteraction();
+        $.soundBtn?.classList.add('hidden');
+    }, { once: true });
 }
 
-/** Obtiene la lista de gatos de la BD para la galería. */
+function setButtonIcons() {
+    $.brandIcon.src = getIconDataURL('cat-filled', 32);
+    $.folderIcon.src = getIconDataURL('folder', 16);
+    $.musicIcon.src = getIconDataURL('note', 18);
+    $.sfxIcon.src = getIconDataURL('speaker-on', 18);
+    $.runIcon.src = getIconDataURL('play', 16);
+    $.clearIcon.src = getIconDataURL('trash', 16);
+    $.hintIcon.src = getIconDataURL('bulb', 16);
+    $.solutionIcon.src = getIconDataURL('eye', 16);
+    $.nextIcon.src = getIconDataURL('arrow-right', 16);
+}
+
+/** Obtiene la lista de gatos de la base de datos. */
 async function fetchCats() {
     const res = await runQuery('SELECT id, nombre, color, adoptado FROM gatos ORDER BY id');
     return res.values.map(([id, nombre, color, adoptado]) => ({ id, nombre, color, adoptado }));
 }
 
 // ============================================
-// FLUJO DE APRENDIZAJE (3 pasos)
+// FLUJO DE APRENDIZAJE
 // ============================================
 
-/** Selecciona y muestra un nivel - inicia en paso 1 (lección). */
+/**
+ * Selecciona un caso y comienza por la lección.
+ * @param {number} levelId
+ */
 function selectLevel(levelId) {
     const level = getLevel(levelId);
     if (!level) return;
@@ -161,65 +236,66 @@ function selectLevel(levelId) {
     usedHelp = false;
     learningStep = 'lesson';
 
-    // Actualizar lista
     renderLevelList();
+    renderCaseHeader();
+    updateFolderCounts();
 
-    // Mostrar personaje
-    const caseCharacterEl = document.getElementById('case-character');
-    if (caseCharacterEl) caseCharacterEl.textContent = level.character;
-
-    // Cambiar a modo historia en la escena (ver mostrador)
     setSceneMode('story');
+    startClientEntrance(level.character, quoteFromStory(level.story));
 
-    // Iniciar entrada del cliente con la historia
-    startClientEntrance(level.character, level.story);
-
-    // Mostrar paso 1: Lección
-    showLearningStep('lesson');
-
-    // Limpiar editor y resultados
     $.editor.value = '';
     hideResult();
+    hideHintCard();
+    closeFolder(false);
 
-    // Scroll al editor
-    $.editor.focus();
+    showLearningStep('lesson');
 }
 
-/** Muestra u oculta los 3 pasos de aprendizaje. */
+/**
+ * Extrae una frase corta de la historia para la burbuja del cliente.
+ * @param {string} story
+ * @returns {string}
+ */
+function quoteFromStory(story) {
+    const lines = String(story).split('\n').map(line => line.trim()).filter(Boolean);
+    const quote = lines.find(line => /^[—\-]/.test(line)) || lines[0] || '';
+    return quote
+        .replace(/^[—\-]\s*/, '')
+        .replace(/\*\*|`/g, '');
+}
+
+/**
+ * Muestra el paso de aprendizaje actual.
+ * @param {'lesson'|'story'|'practice'} step
+ */
 function showLearningStep(step) {
     learningStep = step;
 
-    // Ocultar todos
-    if ($.lessonBox) $.lessonBox.classList.add('hidden');
-    if ($.storyBox) $.storyBox.classList.add('hidden');
-    if ($.practiceBox) $.practiceBox.classList.add('hidden');
-    if ($.editorWrap) $.editorWrap.classList.add('hidden');
+    $.lessonBox?.classList.add('hidden');
+    $.storyBox?.classList.add('hidden');
+    $.practiceBox?.classList.add('hidden');
+    hideHintCard();
+    closeFolder(false);
 
-    // Actualizar botones de navegación
-    if ($.lessonNextBtn) $.lessonNextBtn.classList.add('hidden');
-    if ($.storyNextBtn) $.storyNextBtn.classList.add('hidden');
+    $.stage?.classList.toggle('practice', step === 'practice');
+    $.stage?.classList.toggle('lesson-mode', step === 'lesson');
+    $.stage?.classList.toggle('story-mode', step === 'story');
 
-    switch (step) {
-        case 'lesson':
-            if ($.lessonBox) $.lessonBox.classList.remove('hidden');
-            if ($.lessonNextBtn) $.lessonNextBtn.classList.remove('hidden');
-            setSceneMode('story'); // Ver mostrador
-            break;
-        case 'story':
-            if ($.storyBox) $.storyBox.classList.remove('hidden');
-            if ($.storyNextBtn) $.storyNextBtn.classList.remove('hidden');
-            setSceneMode('story'); // Ver mostrador con cliente
-            break;
-        case 'practice':
-            if ($.practiceBox) $.practiceBox.classList.remove('hidden');
-            if ($.editorWrap) $.editorWrap.classList.remove('hidden');
-            setSceneMode('practice'); // Zoom a la computadora
-            break;
+    if (step === 'lesson') {
+        $.lessonBox?.classList.remove('hidden');
+        setSceneMode('story');
+    } else if (step === 'story') {
+        $.storyBox?.classList.remove('hidden');
+        setSceneMode('story');
+    } else if (step === 'practice') {
+        $.practiceBox?.classList.remove('hidden');
+        setSceneMode('practice');
     }
 
-    // Renderizar contenido del paso actual
-    if (currentLevel) {
-        renderCurrentStep();
+    renderCurrentStep();
+
+    if (step === 'practice' && window.matchMedia('(min-width: 721px)').matches) {
+        window.setTimeout(() => $.editor?.focus({ preventScroll: true }), 80);
     }
 }
 
@@ -227,63 +303,115 @@ function showLearningStep(step) {
 function renderCurrentStep() {
     if (!currentLevel) return;
 
-    if (learningStep === 'lesson' && $.lessonContent) {
-        $.lessonContent.innerHTML = formatLesson(currentLevel.lesson);
-    } else if (learningStep === 'story' && $.storyContent) {
-        $.storyContent.innerHTML = formatStory(currentLevel.story);
-    } else if (learningStep === 'practice' && $.promptText) {
-        $.promptText.innerHTML = formatTask(currentLevel.task);
+    if (learningStep === 'lesson') {
+        const card = ensureLessonCardSaved();
+        renderLessonCard(card);
+    } else if (learningStep === 'story') {
+        $.storyContent.innerHTML = formatRich(currentLevel.story);
+    } else if (learningStep === 'practice') {
+        $.promptText.innerHTML = formatRich(currentLevel.task);
+        $.monitorCase.textContent = `CASO ${currentLevel.id}`;
     }
+
+    renderCaseHeader();
 }
 
-/** Avanza al siguiente paso de aprendizaje. */
+/**
+ * Guarda la tarjeta de lección del caso actual si todavía no existe.
+ * @returns {import('./help-cards.js').HelpCard}
+ */
+function ensureLessonCardSaved() {
+    const card = buildLessonCard(currentLevel);
+    const existed = isCardSaved(card.id);
+    saveCard(card);
+    updateFolderCounts();
+
+    if (!existed) {
+        pulseFolder();
+        showToast('Tarjeta de lección guardada en tu carpeta', 'gold');
+        playUnlock();
+    }
+
+    return card;
+}
+
+/**
+ * Pinta la tarjeta de lección con explicación y ejemplo.
+ * @param {import('./help-cards.js').HelpCard} card
+ */
+function renderLessonCard(card) {
+    $.lessonContent.innerHTML = `
+        <p>${formatRich(card.explanation)}</p>
+        <div class="lesson-example">
+            <span class="example-label">Ejemplo</span>
+            <code>${escapeHtml(card.example)}</code>
+        </div>
+    `;
+}
+
+/** Avanza al siguiente paso del flujo. */
 function nextLearningStep() {
     if (learningStep === 'lesson') {
         showLearningStep('story');
+        playClick();
     } else if (learningStep === 'story') {
         showLearningStep('practice');
-        // Iniciar entrada del cliente si no ha entrado
-        if (currentLevel && getSceneMode() === 'story') {
-            // El cliente ya entró con selectLevel
-        }
+        playClick();
     }
 }
 
-/** Formatea la tarea con las mismas reglas que la lección. */
-function formatTask(text) {
-    return formatLesson(text);
+/** Vuelve a la lección desde la historia. */
+function backToLesson() {
+    showLearningStep('lesson');
+    playClick();
 }
 
-/** Formatea la lección con markdown simple. */
-function formatLesson(text) {
-    return text
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/`(.+?)`/g, '<code>$1</code>')
-        .replace(/\n/g, '<br>');
+// ============================================
+// FORMATO DE TEXTO
+// ============================================
+
+/** Escapa HTML. */
+function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
 }
 
-/** Formatea la historia. */
-function formatStory(text) {
-    return text
+/**
+ * Convierte el markdown mínimo de los niveles a HTML seguro.
+ * @param {string} value
+ * @returns {string}
+ */
+function formatRich(value) {
+    return escapeHtml(value)
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
         .replace(/\n/g, '<br>');
 }
 
 // ============================================
-// RENDERIZADO
+// RENDERIZADO GENERAL
 // ============================================
 
 function renderDifficultyTabs() {
     const difficulties = [
         { id: 'basico', label: 'Básico', icon: 'cat' },
-        { id: 'intermedio', label: 'Intermedio', icon: 'cat-filled' },
+        { id: 'intermedio', label: 'Intermedio', icon: 'book' },
         { id: 'avanzado', label: 'Avanzado', icon: 'paw' },
         { id: 'experto', label: 'Experto', icon: 'trophy' }
     ];
 
-    $.difficultyTabs.innerHTML = difficulties.map(d => `
-        <button class="diff-tab ${d.id === currentDifficulty ? 'active' : ''}" data-diff="${d.id}">
-            <img class="diff-icon" src="${getIconDataURL(d.icon, 20)}" alt="" aria-hidden="true"> ${d.label}
+    $.difficultyTabs.innerHTML = difficulties.map(diff => `
+        <button class="diff-tab ${diff.id === currentDifficulty ? 'active' : ''}"
+                data-diff="${diff.id}" role="tab"
+                aria-selected="${diff.id === currentDifficulty ? 'true' : 'false'}"
+                type="button">
+            <img class="diff-icon" src="${getIconDataURL(diff.icon, 18)}" alt="" aria-hidden="true">
+            ${diff.label}
         </button>
     `).join('');
 }
@@ -298,14 +426,19 @@ function renderLevelList() {
         const isCurrent = currentLevel?.id === lvl.id;
         const locked = lvl.id > 1 && !progress.solved.includes(lvl.id - 1);
 
+        const badges = [
+            solved ? `<span class="level-badge" title="Resuelto"><img src="${getIconDataURL('check', 13)}" alt="Resuelto"></span>` : '',
+            withHelp ? `<span class="level-badge help" title="Con ayuda"><img src="${getIconDataURL('bulb', 13)}" alt="Con ayuda"></span>` : '',
+            locked ? `<span class="level-lock" title="Bloqueado"><img src="${getIconDataURL('lock', 13)}" alt="Bloqueado"></span>` : ''
+        ].join('');
+
         return `
             <button class="level-item ${solved ? 'solved' : ''} ${withHelp ? 'with-help' : ''} ${isCurrent ? 'current' : ''} ${locked ? 'locked' : ''}"
-                    data-level="${lvl.id}" ${locked ? 'disabled' : ''}>
+                    data-level="${lvl.id}" ${locked ? 'disabled' : ''}
+                    aria-current="${isCurrent ? 'step' : 'false'}">
                 <span class="level-num">Caso ${lvl.id}</span>
-                <span class="level-title">${lvl.title}</span>
-                ${solved ? `<span class="level-badge" title="Resuelto"><img src="${getIconDataURL('check', 14)}" alt="Resuelto" aria-hidden="true"></span>` : ''}
-                ${withHelp ? `<span class="level-badge help" title="Con ayuda"><img src="${getIconDataURL('bulb', 14)}" alt="Ayuda" aria-hidden="true"></span>` : ''}
-                ${locked ? `<span class="level-lock" title="Bloqueado"><img src="${getIconDataURL('lock', 14)}" alt="Bloqueado" aria-hidden="true"></span>` : ''}
+                <span class="level-title">${escapeHtml(lvl.title)}</span>
+                <span class="level-badges">${badges}</span>
             </button>
         `;
     }).join('');
@@ -319,10 +452,42 @@ function renderStats() {
     }
 }
 
+function renderCaseHeader() {
+    if (!currentLevel) return;
+
+    $.caseNumber.textContent = `Caso ${currentLevel.id}`;
+    $.caseTitle.textContent = currentLevel.title;
+    $.caseCharacter.textContent = currentLevel.character;
+    $.caseConcept.textContent = currentLevel.concept;
+    $.monitorCase.textContent = `CASO ${currentLevel.id}`;
+
+    const progress = loadProgress();
+    const levels = getLevelsByDifficulty(currentDifficulty);
+    $.caseProgress.innerHTML = levels.map(lvl => {
+        const solved = progress.solved.includes(lvl.id);
+        const current = currentLevel.id === lvl.id;
+        const locked = lvl.id > 1 && !progress.solved.includes(lvl.id - 1);
+        const state = solved ? 'done' : (current ? 'current' : (locked ? 'locked' : ''));
+        return `<span class="progress-pip ${state}" title="Caso ${lvl.id}"></span>`;
+    }).join('');
+
+    document.title = `Caso ${currentLevel.id}: ${currentLevel.title} · SQL Quest`;
+}
+
 function getColorSwatch(color) {
-    const map = { negro: '#2d2d2d', naranja: '#f07a1a', blanco: '#f0f0f0', gris: '#7a7a7a', atigrado: '#5d4037' };
+    const map = {
+        negro: '#2d2d2d',
+        naranja: '#f07a1a',
+        blanco: '#f0f0f0',
+        gris: '#7a7a7a',
+        atigrado: '#5d4037'
+    };
     return map[color] || '#888';
 }
+
+// ============================================
+// RESULTADOS DEL EDITOR
+// ============================================
 
 function showResult(html, isSuccess) {
     $.resultPanel.classList.remove('hidden', 'success', 'error');
@@ -335,6 +500,7 @@ function hideResult() {
     $.resultPanel.classList.remove('success', 'error');
     $.explanationBox.classList.add('hidden');
     $.nextLevelBtn.classList.add('hidden');
+    $.resultTable.innerHTML = '';
 }
 
 function renderResultTable(columns, values) {
@@ -342,20 +508,17 @@ function renderResultTable(columns, values) {
         $.resultTable.innerHTML = '<p class="empty-result">(sin resultados)</p>';
         return;
     }
-    const thead = `<thead><tr>${columns.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
-    const tbody = `<tbody>${values.map(row => `<tr>${row.map(v => `<td>${escapeHtml(v === null ? 'NULL' : v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+    const thead = `<thead><tr>${columns.map(col => `<th>${escapeHtml(col)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${values.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value === null ? 'NULL' : value)}</td>`).join('')}</tr>`).join('')}</tbody>`;
     $.resultTable.innerHTML = `<table>${thead}${tbody}</table>`;
 }
 
-function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
 // ============================================
-// LÓGICA DE NIVELES
+// LÓGICA DE CASOS
 // ============================================
 
-/** Ejecuta la consulta del usuario y valida. */
+/** Ejecuta la consulta del usuario y valida el caso. */
 async function runUserQuery() {
     if (!currentLevel) return;
 
@@ -367,7 +530,6 @@ async function runUserQuery() {
     }
 
     playClick();
-
     const validation = await validateLevel(currentLevel.id, sql);
 
     if (validation.userResult.error) {
@@ -381,61 +543,101 @@ async function runUserQuery() {
     renderResultTable(validation.userResult.columns, validation.userResult.values);
 
     if (validation.ok) {
-        // ¡ÉXITO!
-        showResult(`<strong>¡Caso resuelto!</strong> ${escapeHtml(validation.diff)}`, true);
+        showResult('<strong>¡Caso resuelto!</strong> La consulta coincide con la esperada.', true);
         $.explanationBox.classList.remove('hidden');
         $.explanationBox.innerHTML = `
             <h4>Qué has aprendido: ${escapeHtml(currentLevel.concept)}</h4>
-            <p>${escapeHtml(currentLevel.explanation)}</p>
+            <p>${formatRich(currentLevel.explanation)}</p>
         `;
         $.nextLevelBtn.classList.remove('hidden');
 
-        // Reacción del cliente
         startClientReaction();
         setSceneMode('success');
 
         markSolved(currentLevel.id, usedHelp);
         renderLevelList();
         renderStats();
+        renderCaseHeader();
         playSuccess();
     } else {
-        // FALLO
-        showResult(`<strong>No coincide.</strong> ${escapeHtml(validation.diff)}`, false);
+        showResult(`<strong>No coincide.</strong> ${escapeHtml(validation.diff || 'Revisa la consulta e inténtalo de nuevo.')}`, false);
         $.explanationBox.classList.add('hidden');
         $.nextLevelBtn.classList.add('hidden');
         playError();
     }
 }
 
-/** Pasa al siguiente nivel de la dificultad actual. */
+/** Pasa al siguiente caso de la dificultad actual. */
 function goToNextLevel() {
     const levels = getLevelsByDifficulty(currentDifficulty);
-    const idx = levels.findIndex(l => l.id === currentLevel?.id);
-    if (idx >= 0 && idx + 1 < levels.length) {
-        selectLevel(levels[idx + 1].id);
+    const index = levels.findIndex(level => level.id === currentLevel?.id);
+
+    if (index >= 0 && index + 1 < levels.length) {
+        selectLevel(levels[index + 1].id);
+        playClick();
+    } else {
+        showToast('Completaste esta dificultad. Elige otra pestaña para seguir.', 'gold');
     }
 }
 
-/** Muestra la siguiente pista. */
+/** Muestra la siguiente pista del caso. */
 function showNextHint() {
-    if (!currentLevel || hintIndex >= currentLevel.hints.length) return;
+    if (!currentLevel) return;
+
+    if (hintIndex >= currentLevel.hints.length) {
+        showToast('No hay más pistas para este caso.', 'rose');
+        playClick();
+        return;
+    }
+
     usedHelp = true;
+    const hintNumber = hintIndex + 1;
     const hint = currentLevel.hints[hintIndex];
     hintIndex++;
-    showResult(`<strong>Pista ${hintIndex}:</strong> ${escapeHtml(hint)}`, false);
+
+    const card = buildHintCard(currentLevel, hintNumber, hint);
+    saveCard(card);
+    updateFolderCounts();
+    pulseFolder();
+    showHintCard(card, hintNumber);
     playHint();
 }
 
-/** Muestra la solución completa. */
+/**
+ * Muestra una tarjeta de pista dentro de la pantalla del juego.
+ * @param {import('./help-cards.js').HelpCard} card
+ * @param {number} hintNumber
+ */
+function showHintCard(card, hintNumber) {
+    $.hintCardTitle.textContent = card.title;
+    $.hintCardText.innerHTML = formatRich(card.explanation);
+    $.hintCardExample.textContent = card.example || '(sin ejemplo)';
+    $.hintCardIndex.textContent = `Pista ${hintNumber}/${currentLevel.hints.length}`;
+    $.hintSavedBadge.textContent = isCardSaved(card.id)
+        ? 'Guardada en la carpeta'
+        : 'Sin guardar';
+    $.hintCard.classList.remove('hidden');
+    $.hintCard.scrollTop = 0;
+    $.hintCloseBtn.focus({ preventScroll: true });
+}
+
+function hideHintCard() {
+    $.hintCard?.classList.add('hidden');
+}
+
+/** Muestra la solución completa en el editor. */
 function showSolution() {
     if (!currentLevel) return;
+
     usedHelp = true;
     $.editor.value = currentLevel.solution;
     showResult(`<strong>Solución:</strong><br><code>${escapeHtml(currentLevel.solution)}</code>`, false);
+    $.resultTable.innerHTML = '';
     playHint();
+    $.editor.focus({ preventScroll: true });
 }
 
-/** Limpia el editor. */
+/** Limpia el editor y los resultados. */
 function clearEditor() {
     $.editor.value = '';
     hideResult();
@@ -444,27 +646,144 @@ function clearEditor() {
 }
 
 // ============================================
-// ESQUEMA Y DATOS (panel izquierdo)
+// CARPETA DE TARJETAS
+// ============================================
+
+function updateFolderCounts() {
+    const counts = getCardCounts();
+    $.folderCount.textContent = String(counts.total);
+    $.folderLessonCount.textContent = String(counts.lesson);
+    $.folderHintCount.textContent = String(counts.hint);
+    $.folderTotal.textContent = `${counts.total} ${counts.total === 1 ? 'tarjeta' : 'tarjetas'}`;
+}
+
+/**
+ * Abre la carpeta en la pestaña indicada.
+ * @param {'lesson'|'hint'} tab
+ */
+function openFolder(tab = 'lesson') {
+    currentFolderTab = tab === 'hint' ? 'hint' : 'lesson';
+    hideHintCard();
+    renderFolder();
+    $.folderOverlay.classList.remove('hidden');
+    $.folderCloseBtn.focus({ preventScroll: true });
+    playClick();
+}
+
+/** Cierra la carpeta. */
+function closeFolder(playSound = true) {
+    if (!$.folderOverlay) return;
+    $.folderOverlay.classList.add('hidden');
+    if (playSound) playClick();
+}
+
+/** Pinta las tarjetas de la pestaña activa. */
+function renderFolder() {
+    updateFolderCounts();
+
+    const isLesson = currentFolderTab === 'lesson';
+    $.folderTabLesson.classList.toggle('active', isLesson);
+    $.folderTabHint.classList.toggle('active', !isLesson);
+    $.folderTabLesson.setAttribute('aria-selected', String(isLesson));
+    $.folderTabHint.setAttribute('aria-selected', String(!isLesson));
+
+    const cards = getCardsByType(currentFolderTab);
+    $.folderCards.innerHTML = '';
+
+    if (!cards.length) {
+        $.folderCards.classList.add('hidden');
+        $.folderEmpty.classList.remove('hidden');
+        return;
+    }
+
+    $.folderCards.classList.remove('hidden');
+    $.folderEmpty.classList.add('hidden');
+
+    $.folderCards.innerHTML = cards.map(card => `
+        <article class="help-card ${card.type}" data-card-id="${escapeHtml(card.id)}">
+            <div class="help-card-header">
+                <span class="help-card-type">${card.type === 'lesson' ? 'Lección' : 'Pista'}</span>
+                <button class="card-delete" type="button" data-delete-card="${escapeHtml(card.id)}"
+                        aria-label="Eliminar tarjeta" title="Eliminar tarjeta">×</button>
+            </div>
+            <h4>${escapeHtml(card.title)}</h4>
+            <p>${formatRich(card.explanation)}</p>
+            <div class="card-example">
+                <span class="example-label">Ejemplo</span>
+                <code>${escapeHtml(card.example)}</code>
+            </div>
+            <footer class="help-card-footer">
+                <span>Caso ${card.levelId}</span>
+                <span>${formatCardDate(card.createdAt)}</span>
+            </footer>
+        </article>
+    `).join('');
+}
+
+/**
+ * Fecha corta para las tarjetas.
+ * @param {string} iso
+ * @returns {string}
+ */
+function formatCardDate(iso) {
+    try {
+        return new Date(iso).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' });
+    } catch {
+        return '';
+    }
+}
+
+/** Elimina una tarjeta de la carpeta. */
+function deleteCard(cardId) {
+    removeCard(cardId);
+    renderFolder();
+    updateFolderCounts();
+    showToast('Tarjeta eliminada de la carpeta.', 'rose');
+    playClick();
+}
+
+// ============================================
+// TOAST
+// ============================================
+
+/**
+ * Muestra un aviso breve dentro de la escena.
+ * @param {string} message
+ * @param {''|'rose'|'gold'} tone
+ */
+function showToast(message, tone = '') {
+    if (!$.toast) return;
+
+    window.clearTimeout(toastTimer);
+    $.toast.textContent = message;
+    $.toast.classList.remove('hidden', 'rose', 'gold');
+    if (tone) $.toast.classList.add(tone);
+    $.toast.classList.remove('hidden');
+
+    toastTimer = window.setTimeout(() => {
+        $.toast.classList.add('hidden');
+    }, 2600);
+}
+
+// ============================================
+// ESQUEMA Y DATOS
 // ============================================
 
 function renderSchema() {
-    const schemaHtml = `
-        <h4>Los libros del refugio</h4>
+    $.schemaContent.innerHTML = `
         <div class="schema-tabs">
-            <button class="schema-tab active" data-table="gatos"><img src="${getIconDataURL('cat', 16)}" alt="" aria-hidden="true"> Gatos</button>
-            <button class="schema-tab" data-table="duenos"><img src="${getIconDataURL('home', 16)}" alt="" aria-hidden="true"> Dueños</button>
-            <button class="schema-tab" data-table="adopciones"><img src="${getIconDataURL('database', 16)}" alt="" aria-hidden="true"> Adopciones</button>
+            <button class="schema-tab active" data-table="gatos" type="button"><img src="${getIconDataURL('cat', 14)}" alt="" aria-hidden="true"> Gatos</button>
+            <button class="schema-tab" data-table="duenos" type="button"><img src="${getIconDataURL('home', 14)}" alt="" aria-hidden="true"> Dueños</button>
+            <button class="schema-tab" data-table="adopciones" type="button"><img src="${getIconDataURL('database', 14)}" alt="" aria-hidden="true"> Adopciones</button>
         </div>
         <div id="schema-table-content"></div>
     `;
-    $.schemaContent.innerHTML = schemaHtml;
 
-    // Tabs del esquema
-    $.schemaContent.querySelectorAll('.schema-tab').forEach(btn => {
-        btn.addEventListener('click', () => {
-            $.schemaContent.querySelectorAll('.schema-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderSchemaTable(btn.dataset.table);
+    $.schemaContent.querySelectorAll('.schema-tab').forEach(button => {
+        button.addEventListener('click', () => {
+            $.schemaContent.querySelectorAll('.schema-tab').forEach(tab => tab.classList.remove('active'));
+            button.classList.add('active');
+            renderSchemaTable(button.dataset.table);
         });
     });
 
@@ -473,18 +792,18 @@ function renderSchema() {
 
 async function renderSchemaTable(table) {
     const container = document.getElementById('schema-table-content');
+    if (!container) return;
+
     const res = await runQuery(`PRAGMA table_info(${table})`);
-    const cols = res.values.map(r => ({ name: r[1], type: r[2] }));
+    const columns = res.values.map(row => ({ name: row[1], type: row[2] }));
 
     let html = `<h5>Tabla: <code>${escapeHtml(table)}</code></h5>
         <table class="schema-table"><thead><tr><th>Columna</th><th>Tipo</th></tr></thead><tbody>`;
-    for (const c of cols) {
-        html += `<tr><td><code>${escapeHtml(c.name)}</code></td><td>${escapeHtml(c.type)}</td></tr>`;
+    for (const column of columns) {
+        html += `<tr><td><code>${escapeHtml(column.name)}</code></td><td>${escapeHtml(column.type)}</td></tr>`;
     }
     html += '</tbody></table>';
-
-    // Botón ver datos
-    html += `<button class="view-data-btn" data-table="${table}"><img src="${getIconDataURL('eye', 14)}" alt="" aria-hidden="true"> Ver datos (LIMIT 5)</button>`;
+    html += `<button class="view-data-btn" data-table="${table}" type="button"><img src="${getIconDataURL('eye', 12)}" alt="" aria-hidden="true"> Ver datos (LIMIT 5)</button>`;
     container.innerHTML = html;
 
     container.querySelector('.view-data-btn').addEventListener('click', async () => {
@@ -495,12 +814,15 @@ async function renderSchemaTable(table) {
 
 function renderDataPreview(table, columns, values) {
     const container = document.getElementById('schema-table-content');
-    const thead = `<thead><tr>${columns.map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr></thead>`;
-    const tbody = `<tbody>${values.map(row => `<tr>${row.map(v => `<td>${escapeHtml(v === null ? 'NULL' : v)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    if (!container) return;
+
+    const thead = `<thead><tr>${columns.map(col => `<th>${escapeHtml(col)}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${values.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value === null ? 'NULL' : value)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
     container.innerHTML = `
         <h5>Datos de <code>${escapeHtml(table)}</code> (primeras 5 filas)</h5>
         <table class="data-preview">${thead}${tbody}</table>
-        <button class="back-schema-btn"><img src="${getIconDataURL('arrow-right', 14)}" alt="" aria-hidden="true" style="transform: rotate(180deg);"> Volver al esquema</button>
+        <button class="back-schema-btn" type="button"><img src="${getIconDataURL('arrow-right', 12)}" alt="" aria-hidden="true" style="transform: rotate(180deg);"> Volver al esquema</button>
     `;
     container.querySelector('.back-schema-btn').addEventListener('click', renderSchema);
 }
@@ -511,34 +833,39 @@ function renderDataPreview(table, columns, values) {
 
 function renderCatGallery(cats) {
     $.catGallery.innerHTML = cats.map(cat => `
-        <div class="cat-card" data-cat-id="${cat.id}">
+        <div class="cat-card" data-cat-id="${cat.id}" role="listitem" tabindex="0">
             <canvas class="cat-sprite" width="64" height="64"></canvas>
             <div class="cat-info">
-                <span class="cat-name">${cat.nombre}</span>
-                <span class="cat-color" style="background:${getColorSwatch(cat.color)}" title="${cat.color}"></span>
+                <span class="cat-name">${escapeHtml(cat.nombre)}</span>
+                <span class="cat-color" style="background:${getColorSwatch(cat.color)}" title="${escapeHtml(cat.color)}"></span>
             </div>
-            ${cat.adoptado ? `<span class="cat-adopted" title="Adoptado"><img src="${getIconDataURL('home', 14)}" alt="Adoptado" aria-hidden="true"></span>` : ''}
+            ${cat.adoptado ? `<span class="cat-adopted" title="Adoptado"><img src="${getIconDataURL('home', 13)}" alt="Adoptado"></span>` : ''}
         </div>
     `).join('');
 
     $.catGallery.querySelectorAll('.cat-card').forEach(card => {
-        const catId = parseInt(card.dataset.catId);
-        const cat = cats.find(c => c.id === catId);
+        const catId = Number.parseInt(card.dataset.catId, 10);
+        const cat = cats.find(item => item.id === catId);
         const canvas = card.querySelector('.cat-sprite');
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
-        const spriteCanvas = generateCatSprite(cat, 64);
-        ctx.drawImage(spriteCanvas, 0, 0, 64, 64);
+        ctx.drawImage(generateCatSprite(cat, 64), 0, 0, 64, 64);
 
-        card.addEventListener('click', () => openCatModal(cat));
+        const open = () => openCatModal(cat);
+        card.addEventListener('click', open);
+        card.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                open();
+            }
+        });
     });
 }
 
 async function openCatModal(cat) {
-    // Obtener datos completos del gato
     const res = await runQuery(`SELECT * FROM gatos WHERE id = ${cat.id}`);
     const [row] = res.values;
-    const [, nombre, color, edad, peso, fecha_llegada, adoptado] = row;
+    const [, nombre, color, edad, peso, fechaLlegada, adoptado] = row;
 
     let adoptanteHtml = '<em>Sin adoptar aún</em>';
     if (adoptado) {
@@ -551,44 +878,40 @@ async function openCatModal(cat) {
         `);
         if (adopRes.values.length) {
             const [duenoNombre, ciudad, fecha] = adopRes.values[0];
-            adoptanteHtml = `${duenoNombre} (${ciudad}) — ${fecha}`;
+            adoptanteHtml = `${escapeHtml(duenoNombre)} (${escapeHtml(ciudad)}) — ${escapeHtml(fecha)}`;
         }
     }
 
-    // Sprite grande (256px)
     const bigCanvas = document.createElement('canvas');
     bigCanvas.width = 256;
     bigCanvas.height = 256;
     const ctx = bigCanvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    const bigSpriteCanvas = generateCatSprite(cat, 256);
-    ctx.drawImage(bigSpriteCanvas, 0, 0, 256, 256);
+    ctx.drawImage(generateCatSprite(cat, 256), 0, 0, 256, 256);
 
     $.catModalContent.innerHTML = `
         <div class="cat-modal-header">
-            <h3>${nombre}</h3>
-            <button class="modal-close" aria-label="Cerrar"><img src="${getIconDataURL('close', 18)}" alt="Cerrar" aria-hidden="true"></button>
+            <h3 id="cat-modal-title">${escapeHtml(nombre)}</h3>
+            <button class="modal-close" type="button" aria-label="Cerrar"><img src="${getIconDataURL('close', 16)}" alt="Cerrar"></button>
         </div>
         <div class="cat-modal-body">
             <div class="cat-modal-sprite">${bigCanvas.outerHTML}</div>
             <dl class="cat-modal-details">
-                <dt>Color</dt><dd>${color}</dd>
-                <dt>Edad</dt><dd>${edad} años</dd>
-                <dt>Peso</dt><dd>${peso} kg</dd>
-                <dt>Llegada</dt><dd>${fecha_llegada}</dd>
+                <dt>Color</dt><dd>${escapeHtml(color)}</dd>
+                <dt>Edad</dt><dd>${escapeHtml(edad)} años</dd>
+                <dt>Peso</dt><dd>${escapeHtml(peso)} kg</dd>
+                <dt>Llegada</dt><dd>${escapeHtml(fechaLlegada)}</dd>
                 <dt>Estado</dt><dd>${adoptado ? 'Adoptado' : 'En refugio'}</dd>
                 <dt>Adoptante</dt><dd>${adoptanteHtml}</dd>
             </dl>
         </div>
     `;
 
-    // Redibujar en el canvas del modal (outerHTML no mantiene el contexto)
     const modalCanvas = $.catModalContent.querySelector('canvas');
     if (modalCanvas) {
         const mctx = modalCanvas.getContext('2d');
         mctx.imageSmoothingEnabled = false;
-        const modalSpriteCanvas = generateCatSprite(cat, 256);
-        mctx.drawImage(modalSpriteCanvas, 0, 0, 256, 256);
+        mctx.drawImage(generateCatSprite(cat, 256), 0, 0, 256, 256);
     }
 
     $.catModal.classList.remove('hidden');
@@ -604,82 +927,104 @@ function closeCatModal() {
 // ============================================
 
 function bindEvents() {
-    // Pestañas de dificultad
-    $.difficultyTabs.addEventListener('click', e => {
-        const btn = e.target.closest('.diff-tab');
-        if (!btn) return;
-        currentDifficulty = btn.dataset.diff;
+    $.difficultyTabs.addEventListener('click', event => {
+        const button = event.target.closest('.diff-tab');
+        if (!button) return;
+
+        currentDifficulty = button.dataset.diff;
         saveProgress({ currentDifficulty });
         renderDifficultyTabs();
         renderLevelList();
+
         const next = getNextUnsolved(getLevelsByDifficulty(currentDifficulty));
         selectLevel(next?.id || getLevelsByDifficulty(currentDifficulty)[0].id);
         playClick();
     });
 
-    // Lista de niveles
-    $.levelList.addEventListener('click', e => {
-        const btn = e.target.closest('.level-item:not(.locked)');
-        if (!btn) return;
-        selectLevel(parseInt(btn.dataset.level));
+    $.levelList.addEventListener('click', event => {
+        const button = event.target.closest('.level-item:not(.locked)');
+        if (!button) return;
+        selectLevel(Number.parseInt(button.dataset.level, 10));
         playClick();
     });
 
-    // Botones principales
     $.runBtn.addEventListener('click', runUserQuery);
     $.clearBtn.addEventListener('click', clearEditor);
     $.hintBtn.addEventListener('click', showNextHint);
     $.solutionBtn.addEventListener('click', showSolution);
     $.nextLevelBtn.addEventListener('click', goToNextLevel);
 
-    // Botones de navegación del flujo de aprendizaje
-    if ($.lessonNextBtn) {
-        $.lessonNextBtn.addEventListener('click', () => {
-            nextLearningStep();
-            playClick();
-        });
-    }
-    if ($.storyNextBtn) {
-        $.storyNextBtn.addEventListener('click', () => {
-            nextLearningStep();
-            playClick();
-        });
-    }
+    $.lessonNextBtn.addEventListener('click', nextLearningStep);
+    $.storyNextBtn.addEventListener('click', nextLearningStep);
+    $.storyBackBtn.addEventListener('click', backToLesson);
+    $.lessonFolderBtn.addEventListener('click', () => openFolder('lesson'));
 
-    // Atajo Ctrl+Enter para ejecutar
-    $.editor.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-            e.preventDefault();
+    $.folderBtn.addEventListener('click', () => openFolder('lesson'));
+    $.folderHotspot.addEventListener('click', () => openFolder('lesson'));
+    $.folderTabLesson.addEventListener('click', () => {
+        currentFolderTab = 'lesson';
+        renderFolder();
+        playClick();
+    });
+    $.folderTabHint.addEventListener('click', () => {
+        currentFolderTab = 'hint';
+        renderFolder();
+        playClick();
+    });
+    $.folderCloseBtn.addEventListener('click', () => closeFolder());
+    $.folderOverlay.addEventListener('click', event => {
+        if (event.target === $.folderOverlay) closeFolder();
+    });
+    $.folderCards.addEventListener('click', event => {
+        const deleteButton = event.target.closest('[data-delete-card]');
+        if (!deleteButton) return;
+        deleteCard(deleteButton.dataset.deleteCard);
+    });
+
+    $.hintCloseBtn.addEventListener('click', () => {
+        hideHintCard();
+        playClick();
+    });
+
+    $.editor.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+            event.preventDefault();
             runUserQuery();
         }
     });
 
-    // Esquema
-    renderSchema();
-
-    // Audio toggles
     $.musicToggle.addEventListener('change', () => {
         setMusicEnabled($.musicToggle.checked);
-        $.musicIcon.src = getIconDataURL($.musicToggle.checked ? 'note' : 'note', 18);
+        $.musicIcon.src = getIconDataURL('note', 18);
         playClick();
     });
+
     $.sfxToggle.addEventListener('change', () => {
         setSfxEnabled($.sfxToggle.checked);
         $.sfxIcon.src = getIconDataURL($.sfxToggle.checked ? 'speaker-on' : 'speaker-off', 18);
         playClick();
     });
 
-    // Botón activar sonido (visible si autoplay bloqueado)
     $.soundBtn.addEventListener('click', () => {
         onUserInteraction();
         $.soundBtn.classList.add('hidden');
         playClick();
     });
 
-    // Cerrar modal con Escape
-    document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') closeCatModal();
+    document.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (!$.hintCard.classList.contains('hidden')) {
+            hideHintCard();
+            return;
+        }
+        if (!$.folderOverlay.classList.contains('hidden')) {
+            closeFolder(false);
+            return;
+        }
+        closeCatModal();
     });
+
+    renderSchema();
 }
 
 // ============================================
@@ -688,5 +1033,5 @@ function bindEvents() {
 
 export { currentLevel, currentDifficulty, selectLevel, runUserQuery, validateLevel };
 
-// Arrancar la app cuando el DOM esté listo (type=module ya hace defer)
+// Arrancar cuando el DOM esté listo (type=module ya hace defer)
 initApp().catch(err => console.error('Error iniciando app:', err));

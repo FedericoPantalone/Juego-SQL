@@ -10,7 +10,7 @@
 // ============================================
 
 /** @type {[string, string, string, string]} */
-const UI_PALETTE = ['#2d2a26', '#5a554e', '#8a857d', '#c8c3bb'];
+const UI_PALETTE = ['#2E2B3A', '#4A4358', '#8A7FA0', '#C9B6E4'];
 
 /** @type {Map<string, HTMLCanvasElement>} */
 const iconCache = new Map();
@@ -335,6 +335,52 @@ export function generateIcon(name, size = 24) {
             px(ctx, 17, 10, 3, 3, mid, scale); // dedo 4
             break;
         }
+        case 'folder': {
+            // Carpeta de tarjetas
+            px(ctx, 3, 7, 8, 3, dark, scale);
+            px(ctx, 5, 5, 6, 2, mid, scale);
+            for (let y = 8; y <= 19; y++) {
+                for (let x = 3; x <= 20; x++) {
+                    const col = (x === 3 || x === 20 || y === 19) ? dark : (y < 11 ? light : mid);
+                    px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            px(ctx, 6, 12, 12, 1, highlight, scale);
+            px(ctx, 6, 15, 9, 1, highlight, scale);
+            break;
+        }
+        case 'card': {
+            // Tarjeta de ayuda con renglones
+            for (let y = 4; y <= 19; y++) {
+                for (let x = 5; x <= 18; x++) {
+                    const col = (x === 5 || x === 18 || y === 4 || y === 19) ? dark : light;
+                    px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            px(ctx, 8, 8, 7, 2, mid, scale);
+            px(ctx, 8, 12, 9, 1, dark, scale);
+            px(ctx, 8, 15, 6, 1, dark, scale);
+            break;
+        }
+        case 'save': {
+            // Disquete pixelado
+            px(ctx, 4, 4, 16, 16, dark, scale);
+            px(ctx, 6, 6, 12, 5, light, scale);
+            px(ctx, 7, 7, 10, 3, mid, scale);
+            px(ctx, 8, 13, 8, 5, mid, scale);
+            px(ctx, 10, 14, 4, 2, highlight, scale);
+            px(ctx, 14, 14, 1, 3, dark, scale);
+            break;
+        }
+        case 'sparkle': {
+            // Destello de tarjeta guardada
+            px(ctx, 11, 3, 2, 18, mid, scale);
+            px(ctx, 3, 11, 18, 2, mid, scale);
+            px(ctx, 8, 8, 8, 8, highlight, scale);
+            px(ctx, 10, 6, 4, 12, light, scale);
+            px(ctx, 6, 10, 12, 4, light, scale);
+            break;
+        }
         default: {
             // Fallback: cuadro con interrogante
             for (let x = 2; x <= 21; x++) px(ctx, x, 2, 1, 1, dark, scale);
@@ -371,7 +417,7 @@ export function injectIcons() {
         'cat', 'cat-filled', 'book', 'lock', 'bulb', 'eye',
         'check', 'cross', 'speaker-on', 'speaker-off', 'note',
         'play', 'trash', 'home', 'trophy', 'close', 'arrow-right',
-        'database', 'paw'
+        'database', 'paw', 'folder', 'card', 'save', 'sparkle'
     ];
     for (const name of iconNames) {
         // Pre-generar a 24px para cache

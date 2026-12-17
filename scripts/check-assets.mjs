@@ -14,6 +14,25 @@ const ROOT = join(__dirname, '..');
 
 const EXTENSIONS = ['.html', '.css', '.js', '.mjs'];
 
+// Reglas de estilo del proyecto: pixel art duro, sin emojis.
+const STYLE_PATTERNS = [
+    {
+        name: 'border-radius prohibido (pixel art de bordes duros)',
+        pattern: /border-radius\s*:/gi,
+        extensions: ['.css']
+    },
+    {
+        name: 'emoji prohibido',
+        pattern: /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,
+        extensions: ['.html', '.css', '.js', '.mjs']
+    },
+    {
+        name: '@import prohibido (sin recursos externos)',
+        pattern: /@import\s+(?:url\s*\()?/gi,
+        extensions: ['.css']
+    }
+];
+
 // Patrones de URLs externas prohibidas
 const EXTERNAL_PATTERNS = [
     // http(s):// en atributos src/href/url()
@@ -42,6 +61,7 @@ async function scanFile(filePath) {
     const violations = [];
 
     for (const pattern of EXTERNAL_PATTERNS) {
+        pattern.lastIndex = 0;
         let match;
         while ((match = pattern.exec(content)) !== null) {
             const matched = match[0];
@@ -56,6 +76,22 @@ async function scanFile(filePath) {
                     match: matched.substring(0, 100)
                 });
             }
+        }
+    }
+
+    const extension = extname(filePath).toLowerCase();
+    for (const rule of STYLE_PATTERNS) {
+        if (!rule.extensions.includes(extension)) continue;
+        const regex = new RegExp(rule.pattern.source, rule.pattern.flags);
+        let match;
+        while ((match = regex.exec(content)) !== null) {
+            const lineNum = content.substring(0, match.index).split('\n').length;
+            violations.push({
+                file: filePath.replace(ROOT + '/', ''),
+                line: lineNum,
+                pattern: rule.name,
+                match: `${rule.name}: ${match[0].substring(0, 80)}`
+            });
         }
     }
     return violations;

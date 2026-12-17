@@ -198,10 +198,22 @@ function loadAudioPrefs() {
  * @param {boolean} enabled
  */
 export function setMusicEnabled(enabled) {
-    const prefs = loadAudioPrefs();
-    prefs.musicEnabled = enabled;
-    localStorage.setItem('sql-quest-progress', JSON.stringify(prefs));
+    writeAudioPrefs({ musicEnabled: enabled });
     if (enabled) startMusic(); else stopMusic();
+}
+
+/**
+ * Guarda solo las preferencias de audio sin borrar el resto del progreso.
+ * @param {{soundEnabled?: boolean, musicEnabled?: boolean}} prefs
+ */
+function writeAudioPrefs(prefs) {
+    try {
+        const raw = localStorage.getItem('sql-quest-progress');
+        const current = raw ? JSON.parse(raw) : {};
+        localStorage.setItem('sql-quest-progress', JSON.stringify({ ...current, ...prefs }));
+    } catch {
+        // Si localStorage no está disponible, el audio sigue funcionando en memoria.
+    }
 }
 
 /**
@@ -209,9 +221,7 @@ export function setMusicEnabled(enabled) {
  * @param {boolean} enabled
  */
 export function setSfxEnabled(enabled) {
-    const prefs = loadAudioPrefs();
-    prefs.soundEnabled = enabled;
-    localStorage.setItem('sql-quest-progress', JSON.stringify(prefs));
+    writeAudioPrefs({ soundEnabled: enabled });
 }
 
 /**

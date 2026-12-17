@@ -3,103 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2E2B3A">
     <title>SQL Quest: El Refugio</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' fill='%23e85d0c' rx='10'/><circle cx='30' cy='35' r='10' fill='%23fff'/><circle cx='70' cy='35' r='10' fill='%23fff'/><circle cx='30' cy='35' r='4' fill='%232d2a26'/><circle cx='70' cy='35' r='4' fill='%232d2a26'/><ellipse cx='50' cy='55' rx='12' ry='6' fill='%23ffcc99'/><ellipse cx='50' cy='58' rx='6' ry='2' fill='%23e85d0c'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232E2B3A'/><rect x='12' y='12' width='76' height='76' fill='%233B374D'/><rect x='22' y='28' width='56' height='44' fill='%23A8D8EA'/><rect x='28' y='34' width='6' height='6' fill='%232E2B3A'/><rect x='42' y='34' width='6' height='6' fill='%232E2B3A'/><rect x='30' y='50' width='24' height='4' fill='%23F7B7C9'/><rect x='58' y='50' width='14' height='4' fill='%23B8E6D2'/><rect x='18' y='76' width='64' height='6' fill='%23FFD9A0'/></svg>">
 </head>
 <body>
     <div class="app">
         <!-- CABECERA -->
-        <header class="header">
-            <h1 class="title">SQL Quest: El Refugio</h1>
-            <div class="header-controls">
-                <div class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></div>
+        <header class="topbar">
+            <div class="brand">
+                <img id="brand-icon" class="brand-icon" src="" alt="" aria-hidden="true">
+                <div class="brand-copy">
+                    <h1 class="brand-title">SQL Quest</h1>
+                    <p class="brand-subtitle">El Refugio</p>
+                </div>
+            </div>
+
+            <nav class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></nav>
+
+            <div class="topbar-actions">
+                <button class="btn folder-btn" id="folder-btn" type="button" title="Abrir carpeta de tarjetas de ayuda">
+                    <img id="folder-icon" src="" alt="" aria-hidden="true">
+                    <span>Carpeta</span>
+                    <span class="folder-count" id="folder-count" aria-label="Tarjetas guardadas">0</span>
+                </button>
+
                 <div class="audio-controls">
                     <label class="toggle" title="Música">
                         <input type="checkbox" id="music-toggle" checked>
-                        <span class="toggle-slider"></span>
+                        <span class="toggle-slider" aria-hidden="true"></span>
                         <span class="toggle-icon" aria-hidden="true"><img id="music-icon" src="" alt="Música"></span>
                     </label>
                     <label class="toggle" title="Efectos">
                         <input type="checkbox" id="sfx-toggle" checked>
-                        <span class="toggle-slider"></span>
+                        <span class="toggle-slider" aria-hidden="true"></span>
                         <span class="toggle-icon" aria-hidden="true"><img id="sfx-icon" src="" alt="Efectos"></span>
                     </label>
-                    <button class="sound-btn" id="sound-btn" title="Activar sonido">Activar audio</button>
+                    <button class="btn small sound-btn" id="sound-btn" type="button" title="Activar sonido">Activar audio</button>
                 </div>
             </div>
         </header>
 
         <!-- CUERPO PRINCIPAL -->
         <main class="main">
-            <!-- PANEL IZQUIERDO: NIVELES + ESQUEMA -->
-            <aside class="sidebar" role="complementary" aria-label="Niveles y esquema">
-                <!-- Estadísticas por dificultad -->
+            <!-- PANEL IZQUIERDO -->
+            <aside class="sidebar" role="complementary" aria-label="Niveles, esquema y gatos">
                 <nav class="stats-bar" aria-label="Progreso por dificultad">
-                    <div class="stat" id="stat-basico" title="Básico"><span class="stat-label">Básico</span> <span class="stat-value" id="stats-basico">0/5</span></div>
-                    <div class="stat" id="stat-intermedio" title="Intermedio"><span class="stat-label">Intermedio</span> <span class="stat-value" id="stats-intermedio">0/5</span></div>
-                    <div class="stat" id="stat-avanzado" title="Avanzado"><span class="stat-label">Avanzado</span> <span class="stat-value" id="stats-avanzado">0/5</span></div>
-                    <div class="stat" id="stat-experto" title="Experto"><span class="stat-label">Experto</span> <span class="stat-value" id="stats-experto">0/5</span></div>
+                    <div class="stat stat-basico" id="stat-basico" title="Básico"><span class="stat-label">Básico</span><span class="stat-value" id="stats-basico">0/5</span></div>
+                    <div class="stat stat-intermedio" id="stat-intermedio" title="Intermedio"><span class="stat-label">Intermedio</span><span class="stat-value" id="stats-intermedio">0/5</span></div>
+                    <div class="stat stat-avanzado" id="stat-avanzado" title="Avanzado"><span class="stat-label">Avanzado</span><span class="stat-value" id="stats-avanzado">0/5</span></div>
+                    <div class="stat stat-experto" id="stat-experto" title="Experto"><span class="stat-label">Experto</span><span class="stat-value" id="stats-experto">0/5</span></div>
                 </nav>
 
-                <!-- Lista de niveles -->
-                <section class="levels-panel" aria-labelledby="levels-title">
-                    <h2 id="levels-title">Casos</h2>
+                <section class="panel levels-panel" aria-labelledby="levels-title">
+                    <div class="panel-heading">
+                        <h2 id="levels-title">Casos</h2>
+                        <span class="panel-mark" aria-hidden="true">01</span>
+                    </div>
                     <div class="level-list" id="level-list" role="list"></div>
                 </section>
 
-                <!-- Esquema de la BD -->
-                <section class="schema-panel" id="schema-panel" aria-labelledby="schema-title">
-                    <h2 id="schema-title">Los libros del refugio</h2>
+                <section class="panel schema-panel" id="schema-panel" aria-labelledby="schema-title">
+                    <div class="panel-heading">
+                        <h2 id="schema-title">Los libros del refugio</h2>
+                        <span class="panel-mark" aria-hidden="true">02</span>
+                    </div>
                     <div class="schema-content" id="schema-content"></div>
                 </section>
 
-                <!-- Galería de gatos -->
-                <section class="cats-panel" aria-labelledby="cats-title">
-                    <h2 id="cats-title">Gatos del refugio</h2>
+                <section class="panel cats-panel" aria-labelledby="cats-title">
+                    <div class="panel-heading">
+                        <h2 id="cats-title">Gatos del refugio</h2>
+                        <span class="panel-mark" aria-hidden="true">03</span>
+                    </div>
                     <div class="cat-gallery" id="cat-gallery" role="list"></div>
                 </section>
             </aside>
 
-            <!-- PANEL CENTRAL: CASO ACTIVO -->
-            <section class="case-panel" aria-labelledby="case-title">
-                <header class="case-header">
-                    <h2 id="case-title">Caso activo</h2>
-                    <div class="case-character" id="case-character"></div>
-                </header>
+            <!-- COLUMNA DEL JUEGO -->
+            <section class="game-column" aria-labelledby="case-title">
+                <div class="stage" id="stage">
+                    <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena pixel art del mostrador del refugio"></canvas>
 
-                <!-- PASO 1: LECCIÓN -->
-                <div class="learning-step-box" id="lesson-box" aria-labelledby="lesson-title">
-                    <h3 id="lesson-title">Aprende la función</h3>
-                    <div class="lesson-content" id="lesson-content"></div>
-                    <button class="btn primary step-next-btn" id="lesson-next-btn">Continuar →</button>
-                </div>
+                    <!-- Zona clickeable sobre la carpeta dibujada en la escena -->
+                    <button class="folder-hotspot" id="folder-hotspot" type="button" title="Abrir la carpeta de tarjetas" aria-label="Abrir la carpeta de tarjetas de ayuda"></button>
 
-                <!-- PASO 2: HISTORIA -->
-                <div class="learning-step-box hidden" id="story-box" aria-labelledby="story-title">
-                    <h3 id="story-title">La historia</h3>
-                    <div class="story-content" id="story-content"></div>
-                    <button class="btn primary step-next-btn" id="story-next-btn">Ir a practicar →</button>
-                </div>
+                    <!-- TARJETA DE LECCIÓN -->
+                    <div class="learning-card lesson-card hidden" id="lesson-box" aria-labelledby="lesson-title">
+                        <div class="card-ribbon ribbon-blue">Tarjeta de lección</div>
+                        <div class="card-heading">
+                            <h2 id="lesson-title">Aprende la función</h2>
+                            <span class="card-stamp" aria-hidden="true">SQL</span>
+                        </div>
+                        <div class="card-scroll" id="lesson-content"></div>
+                        <div class="card-actions">
+                            <button class="btn small" id="lesson-folder-btn" type="button">Ver en carpeta</button>
+                            <button class="btn primary" id="lesson-next-btn" type="button">Continuar →</button>
+                        </div>
+                    </div>
 
-                <!-- PASO 3: PRÁCTICA -->
-                <div class="learning-step-box hidden" id="practice-box" aria-labelledby="practice-title">
-                    <h3 id="practice-title">A practicar</h3>
-                    
-                    <div class="editor-wrap" id="editor-wrap">
-                        <div class="prompt-box" id="prompt-box" aria-label="Consigna">
+                    <!-- TARJETA DE HISTORIA -->
+                    <div class="learning-card story-card hidden" id="story-box" aria-labelledby="story-title">
+                        <div class="card-ribbon ribbon-rose">Historia</div>
+                        <div class="card-heading">
+                            <h2 id="story-title">La historia</h2>
+                            <span class="card-stamp" aria-hidden="true">CASO</span>
+                        </div>
+                        <div class="card-scroll" id="story-content"></div>
+                        <div class="card-actions">
+                            <button class="btn small" id="story-back-btn" type="button">← Lección</button>
+                            <button class="btn primary" id="story-next-btn" type="button">Ir a practicar →</button>
+                        </div>
+                    </div>
+
+                    <!-- EDITOR DENTRO DEL MONITOR -->
+                    <div class="monitor-ui hidden" id="practice-box" aria-labelledby="practice-title">
+                        <h2 id="practice-title" class="sr-only">A practicar</h2>
+                        <div class="monitor-bar">
+                            <span class="monitor-led" aria-hidden="true"></span>
+                            <span class="monitor-name">SQL://REFUGIO</span>
+                            <span class="monitor-case" id="monitor-case">CASO 1</span>
+                        </div>
+
+                        <div class="prompt-box" aria-label="Consigna">
                             <p id="prompt-text"></p>
                         </div>
 
                         <div class="editor-toolbar">
-                            <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
-                            <button id="clear-btn" class="btn" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
-                            <button id="hint-btn" class="btn" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
-                            <button id="solution-btn" class="btn" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
+                            <button id="run-btn" class="btn mini primary" type="button" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
+                            <button id="clear-btn" class="btn mini" type="button" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
+                            <button id="hint-btn" class="btn mini lilac" type="button" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
+                            <button id="solution-btn" class="btn mini" type="button" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
                         </div>
 
-                        <label class="editor-label" for="sql-editor">Tu consulta SQL:</label>
-                        <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="Escribe tu consulta aquí..."></textarea>
+                        <label class="sr-only" for="sql-editor">Tu consulta SQL</label>
+                        <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="SELECT * FROM gatos;"></textarea>
 
                         <div class="result-panel hidden" id="result-panel" aria-live="polite">
                             <div class="result-message" id="result-message"></div>
@@ -108,15 +147,66 @@
 
                         <div class="explanation-box hidden" id="explanation-box"></div>
 
-                        <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
+                        <button id="next-level-btn" class="btn mini primary next-level-btn hidden" type="button"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
                     </div>
+
+                    <!-- TARJETA DE PISTA (aparece dentro de la pantalla del juego) -->
+                    <div class="hint-card hidden" id="hint-card" role="dialog" aria-modal="false" aria-labelledby="hint-card-title">
+                        <div class="card-ribbon ribbon-lilac">Pista guardada en tu carpeta</div>
+                        <div class="card-heading">
+                            <h2 id="hint-card-title">Pista</h2>
+                            <button class="btn mini close-btn" id="hint-close-btn" type="button" aria-label="Cerrar pista">×</button>
+                        </div>
+                        <p class="hint-card-text" id="hint-card-text"></p>
+                        <div class="card-example">
+                            <span class="example-label">Ejemplo</span>
+                            <code id="hint-card-example"></code>
+                        </div>
+                        <div class="hint-card-footer">
+                            <span class="saved-badge" id="hint-saved-badge">Guardada en la carpeta</span>
+                            <span class="hint-counter" id="hint-card-index"></span>
+                        </div>
+                    </div>
+
+                    <!-- CARPETA DE TARJETAS -->
+                    <div class="folder-overlay hidden" id="folder-overlay" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+                        <div class="folder-window">
+                            <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
+                                <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
+                                <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
+                                <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar carpeta">×</button>
+                            </div>
+                            <div class="folder-window-body">
+                                <div class="folder-spine" aria-hidden="true">
+                                    <span class="spine-label">ARCHIVO</span>
+                                </div>
+                                <div class="folder-content">
+                                    <div class="folder-heading">
+                                        <h2 id="folder-title">Carpeta de ayuda</h2>
+                                        <span id="folder-total">0 tarjetas</span>
+                                    </div>
+                                    <div class="folder-cards" id="folder-cards"></div>
+                                    <div class="folder-empty hidden" id="folder-empty">
+                                        <div class="empty-folder-art" aria-hidden="true"></div>
+                                        <p>Todavía no hay tarjetas aquí.</p>
+                                        <span>Abre una lección o pide una pista para guardarlas.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
                 </div>
 
-                <!-- ESCENA PIXEL ART DEL MOSTRADOR (fuera del paso de práctica para que
-                     se vea también durante la historia, con el cliente entrando) -->
-                <div class="scene-container" id="scene-container">
-                    <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena del mostrador del refugio"></canvas>
-                    <div class="scene-overlay" id="scene-overlay"></div>
+                <div class="case-strip">
+                    <div class="case-strip-main">
+                        <span class="case-chip" id="case-number">Caso 1</span>
+                        <h2 id="case-title">Caso activo</h2>
+                        <span class="case-character" id="case-character"></span>
+                    </div>
+                    <p class="case-concept" id="case-concept"></p>
+                    <div class="case-progress" id="case-progress" aria-label="Progreso de la dificultad"></div>
                 </div>
             </section>
         </main>
@@ -127,7 +217,6 @@
         <div class="modal-content" id="cat-modal-content"></div>
     </div>
 
-    <!-- SCRIPTS -->
     <script type="module" src="src/app.js"></script>
 </body>
 </html>

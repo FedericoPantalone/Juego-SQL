@@ -28,6 +28,7 @@ async function main() {
         'src/levels.js',
         'src/database.sql',
         'src/progress.js',
+        'src/help-cards.js',
         'src/sprites.js',
         'src/audio.js',
         'src/scene.js',
@@ -61,8 +62,8 @@ async function main() {
     }
 
     console.log('\n Para deploy en GitHub Pages:');
-    console.log('   1. Haz push a main');
-    console.log('   2. En Settings > Pages: Source = "Deploy from a branch", Branch = "main", Folder = "/ (root)"');
+    console.log('   1. Haz push a master');
+    console.log('   2. En Settings > Pages: Source = "Deploy from a branch", Branch = "master", Folder = "/ (root)"');
     console.log('   3. URL: https://federicopantalone.github.io/Juego-SQL/');
 }
 
