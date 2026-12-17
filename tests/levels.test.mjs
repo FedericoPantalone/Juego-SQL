@@ -103,7 +103,7 @@ describe('Niveles - Estructura de datos', () => {
     });
 
     it('Cada nivel tiene campos obligatorios', () => {
-        const required = ['id', 'difficulty', 'title', 'character', 'prompt', 'solution', 'concept', 'explanation', 'hints', 'orderMatters', 'expectedColumns', 'expectedRowCount'];
+        const required = ['id', 'difficulty', 'title', 'character', 'lesson', 'story', 'task', 'solution', 'concept', 'explanation', 'hints', 'orderMatters', 'expectedColumns', 'expectedRowCount'];
         for (const l of LEVELS) {
             for (const f of required) {
                 assert.ok(f in l, `Nivel ${l.id} falta campo ${f}`);

@@ -1,6 +1,7 @@
 /**
  * Definición de los 20 casos (niveles) del juego.
- * Cada caso: consigna, solución SQL, concepto, dificultad, personaje, pistas.
+ * Cada caso: lección (función SQL), historia (cliente), tarea (qué escribir),
+ * solución, concepto, dificultad, personaje, pistas.
  * @module levels
  */
 
@@ -11,7 +12,9 @@ import { runQuery } from './engine.js';
  *  difficulty: 'basico'|'intermedio'|'avanzado'|'experto',
  *  title: string,
  *  character: string,
- *  prompt: string,
+ *  lesson: string,      // Qué función SQL se aprende + ejemplo
+ *  story: string,       // Cliente llega y qué pide
+ *  task: string,        // Qué debe escribir el jugador
  *  solution: string,
  *  concept: string,
  *  explanation: string,
@@ -29,7 +32,9 @@ export const LEVELS = [
         difficulty: 'basico',
         title: 'Ficha completa de todos los gatos',
         character: 'Marta (cuidadora)',
-        prompt: 'Marta dice: "Arranquemos simple: necesito ver la ficha completa de todos los gatos del refugio".\n\nEscribe una consulta que muestre **todas las columnas** de la tabla `gatos`.',
+        lesson: 'La función **SELECT** sirve para pedir datos a la base de datos. Si pones un asterisco `*` después de SELECT, significa "todas las columnas".\n\n**Ejemplo:**\n`SELECT * FROM gatos;`\n\nEsto devuelve todas las columnas de la tabla gatos.',
+        story: 'Marta, la cuidadora, llega al mostrador con su cuaderno.\n— Hola, necesito ver la ficha completa de todos los gatos para revisar sus datos.',
+        task: 'Escribe una consulta que muestre **todas las columnas** de la tabla `gatos`.',
         solution: 'SELECT * FROM gatos;',
         concept: 'SELECT * — Seleccionar todas las columnas',
         explanation: '`SELECT *` pide "todas las columnas". `FROM gatos` indica de qué tabla. El punto y coma final es opcional en SQLite pero buena práctica.',
@@ -47,7 +52,9 @@ export const LEVELS = [
         difficulty: 'basico',
         title: 'Solo nombre y color',
         character: 'Marta (cuidadora)',
-        prompt: 'Marta dice: "Para la pizarra de la entrada solo necesito el nombre y el color de cada gato".\n\nMuestra **solo** las columnas `nombre` y `color` de la tabla `gatos`.',
+        lesson: 'En lugar de `*`, puedes escribir **solo los nombres de las columnas** que necesitas, separados por comas.\n\n**Ejemplo:**\n`SELECT nombre, color FROM gatos;`\n\nAsí el resultado es más claro y eficiente.',
+        story: 'Marta vuelve al mostrador.\n— Para la pizarra de la entrada solo necesito el nombre y el color de cada gato.',
+        task: 'Muestra **solo** las columnas `nombre` y `color` de la tabla `gatos`.',
         solution: 'SELECT nombre, color FROM gatos;',
         concept: 'Columnas concretas — Seleccionar solo lo que necesitas',
         explanation: 'En lugar de `*`, enumeras las columnas separadas por comas. Así la consulta es más clara y eficiente.',
@@ -65,7 +72,9 @@ export const LEVELS = [
         difficulty: 'basico',
         title: 'Renombrar columna con alias',
         character: 'Marta (cuidadora)',
-        prompt: 'Marta dice: "En el informe quiero que la columna de edad se llame `años`, más claro para los voluntarios".\n\nMuestra `nombre` y `edad`, pero que la columna de edad aparezca con el nombre `años`.',
+        lesson: 'Puedes cambiar el nombre de una columna en el resultado usando **`AS`** (alias).\n\n**Ejemplo:**\n`SELECT nombre, edad AS años FROM gatos;`\n\nLa columna `edad` aparecerá con el nombre `años` en el resultado.',
+        story: 'Marta revisa su informe.\n— En la lista quiero que la columna de edad se llame `años`, más claro para los voluntarios.',
+        task: 'Muestra `nombre` y `edad`, pero que la columna de edad aparezca con el nombre `años`.',
         solution: 'SELECT nombre, edad AS años FROM gatos;',
         concept: 'AS — Alias para renombrar columnas en el resultado',
         explanation: '`AS` (opcional en SQLite) permite dar un nombre distinto a una columna en la salida. Útil para informes legibles.',
@@ -83,14 +92,16 @@ export const LEVELS = [
         difficulty: 'basico',
         title: 'Gatos negros',
         character: 'Marta (cuidadora)',
-        prompt: 'Marta dice: "Los gatos negros son los que más cuesta adoptar. Necesito ver solo esos".\n\nFiltra los gatos cuyo `color` sea `negro`.',
+        lesson: 'La cláusula **`WHERE`** filtra las filas según una condición.\n\n**Ejemplo:**\n`SELECT * FROM gatos WHERE color = \'negro`;\n\nLos valores de texto van entre **comillas simples**.',
+        story: 'Marta se acerca preocupada.\n— Los gatos negros son los que más cuesta adoptar. Necesito ver solo esos para hacerles una campaña.',
+        task: 'Filtra los gatos cuyo `color` sea `negro`.',
         solution: "SELECT * FROM gatos WHERE color = 'negro';",
         concept: 'WHERE — Filtrar filas con una condición',
-        explanation: "`WHERE` limita las filas devueltas. `color = 'negro'` compara texto (entre comillas simples).",
+        explanation: '`WHERE` limita las filas devueltas. `color = \'negro\'` compara texto (entre comillas simples).',
         hints: [
             '`WHERE` va después de `FROM tabla`.',
-            "`Los valores de texto van entre comillas simples: 'negro'.`",
-            "`Prueba: SELECT * FROM gatos WHERE color = 'negro';`"
+            'Los valores de texto van entre comillas simples: `\'negro\'`.',
+            'Prueba: `SELECT * FROM gatos WHERE color = \'negro`;'
         ],
         orderMatters: false,
         expectedColumns: ['id', 'nombre', 'color', 'edad', 'peso', 'fecha_llegada', 'adoptado'],
@@ -101,7 +112,9 @@ export const LEVELS = [
         difficulty: 'basico',
         title: 'Los 3 gatos más mayores',
         character: 'Marta (cuidadora)',
-        prompt: 'Marta dice: "Para el programa de gatos senior, necesito los 3 gatos con más edad, de mayor a menor".\n\nMuestra `nombre` y `edad` de los gatos con más de 5 años, ordenados de mayor a menor edad, máximo 3 filas.',
+        lesson: '**`ORDER BY`** ordena los resultados. **`DESC`** = descendente (mayor a menor). **`LIMIT`** limita el número de filas.\n\n**Ejemplo:**\n`SELECT nombre, edad FROM gatos WHERE edad > 5 ORDER BY edad DESC LIMIT 3;`',
+        story: 'Marta prepara el programa senior.\n— Necesito los 3 gatos con más edad, de mayor a menor, para el programa de gatos mayores.',
+        task: 'Muestra `nombre` y `edad` de los gatos con más de 5 años, ordenados de mayor a menor edad, máximo 3 filas.',
         solution: 'SELECT nombre, edad FROM gatos WHERE edad > 5 ORDER BY edad DESC LIMIT 3;',
         concept: 'ORDER BY + LIMIT — Ordenar y limitar resultados',
         explanation: '`ORDER BY edad DESC` ordena descendente (mayor a menor). `LIMIT 3` toma solo las 3 primeras filas.',
@@ -121,14 +134,16 @@ export const LEVELS = [
         difficulty: 'intermedio',
         title: 'Gatos con nombre que empieza por M',
         character: 'Recepcionista',
-        prompt: 'El recepcionista dice: "Una familia pregunta por gatos cuyo nombre empiece por M".\n\nMuestra `nombre` y `color` de gatos cuyo nombre empiece por la letra M.',
+        lesson: 'El operador **`LIKE`** busca patrones en texto. **`%`** = cualquier secuencia de caracteres.\n\n**Ejemplo:**\n`SELECT nombre, color FROM gatos WHERE nombre LIKE \'M%`;\n\n`M%` significa "empieza por M".',
+        story: 'Una familia llega a la recepción.\n— Buenas, buscamos un gato cuyo nombre empiece por M, ¿tienen alguno?',
+        task: 'Muestra `nombre` y `color` de gatos cuyo nombre empiece por la letra M.',
         solution: "SELECT nombre, color FROM gatos WHERE nombre LIKE 'M%';",
         concept: 'LIKE — Búsqueda de patrones en texto',
         explanation: '`LIKE` permite patrones: `%` = cualquier secuencia de caracteres, `_` = un solo carácter. `M%` = empieza por M.',
         hints: [
             '`LIKE` se usa con comodines: `%` (cualquier cosa) y `_` (un carácter).',
             '`M%` significa "empieza por M". `%m%` sería "contiene m en cualquier posición".',
-            "`Prueba: SELECT nombre, color FROM gatos WHERE nombre LIKE 'M%';`"
+            'Prueba: `SELECT nombre, color FROM gatos WHERE nombre LIKE \'M%`;'
         ],
         orderMatters: false,
         expectedColumns: ['nombre', 'color'],
@@ -139,14 +154,16 @@ export const LEVELS = [
         difficulty: 'intermedio',
         title: 'Gatos negros o blancos',
         character: 'Recepcionista',
-        prompt: 'El recepcionista dice: "Otra familia solo quiere gatos negros o blancos".\n\nMuestra `nombre` y `color` de gatos que sean negros **o** blancos.',
+        lesson: 'El operador **`IN`** comprueba si un valor está en una lista. Es más limpio que usar `OR`.\n\n**Ejemplo:**\n`SELECT nombre, color FROM gatos WHERE color IN (\'negro\', \'blanco`);\n\nEquivale a: `color = \'negro\' OR color = \'blanco`\.',
+        story: 'Otra familia en recepción.\n— Solo queremos gatos negros o blancos, ¿cuáles tenéis?',
+        task: 'Muestra `nombre` y `color` de gatos que sean negros **o** blancos.',
         solution: "SELECT nombre, color FROM gatos WHERE color IN ('negro', 'blanco');",
         concept: 'IN — Comprobar si un valor está en una lista',
-        explanation: "`IN (valor1, valor2...)` es más limpio que `color = 'negro' OR color = 'blanco'`.",
+        explanation: '`IN (valor1, valor2...)` es más limpio que `color = \'negro\' OR color = \'blanco`\.',
         hints: [
             '`IN` permite listar varios valores posibles entre paréntesis.',
-            "`Equivale a: color = 'negro' OR color = 'blanco'.`",
-            "`Prueba: SELECT nombre, color FROM gatos WHERE color IN ('negro', 'blanco');`"
+            'Equivale a: `color = \'negro\' OR color = \'blanco`\.',
+            'Prueba: `SELECT nombre, color FROM gatos WHERE color IN (\'negro\', \'blanco`);'
         ],
         orderMatters: false,
         expectedColumns: ['nombre', 'color'],
@@ -157,7 +174,9 @@ export const LEVELS = [
         difficulty: 'intermedio',
         title: 'Gatos adultos adoptados',
         character: 'Recepcionista',
-        prompt: 'El recepcionista dice: "Necesito gatos de entre 2 y 5 años que ya estén adoptados".\n\nMuestra `nombre`, `edad` y `adoptado` de gatos con edad entre 2 y 5 (inclusive) y `adoptado = 1`.',
+        lesson: '**`BETWEEN`** filtra un rango numérico (incluye los extremos). **`AND`** combina condiciones (ambas deben cumplirse).\n\n**Ejemplo:**\n`SELECT nombre, edad, adoptado FROM gatos WHERE edad BETWEEN 2 AND 5 AND adoptado = 1;`',
+        story: 'El recepcionista revisa la lista.\n— Una pareja quiere adoptar un gato adulto, entre 2 y 5 años, que ya esté listo para irse.',
+        task: 'Muestra `nombre`, `edad` y `adoptado` de gatos con edad entre 2 y 5 (inclusive) y `adoptado = 1`.',
         solution: 'SELECT nombre, edad, adoptado FROM gatos WHERE edad BETWEEN 2 AND 5 AND adoptado = 1;',
         concept: 'BETWEEN + AND — Rango numérico y condiciones múltiples',
         explanation: '`BETWEEN 2 AND 5` incluye ambos extremos. `AND` combina condiciones (ambas deben cumplirse).',
@@ -175,7 +194,9 @@ export const LEVELS = [
         difficulty: 'intermedio',
         title: 'Total de gatos',
         character: 'Coordinadora',
-        prompt: 'La coordinadora dice: "Para el cartel de la puerta, ¿cuántos gatos hay en total en el refugio?".\n\nDevuelve una sola fila con una sola columna llamada `total` que cuente todos los gatos.',
+        lesson: '**`COUNT(*)`** cuenta el total de filas de una tabla.\n\n**Ejemplo:**\n`SELECT COUNT(*) AS total FROM gatos;`\n\nDevuelve una sola fila con el total.',
+        story: 'La coordinadora mira el panel.\n— Para el cartel de la puerta necesito saber cuántos gatos hay en total ahora mismo.',
+        task: 'Devuelve una sola fila con una sola columna llamada `total` que cuente todos los gatos.',
         solution: 'SELECT COUNT(*) AS total FROM gatos;',
         concept: 'COUNT(*) — Contar filas',
         explanation: '`COUNT(*)` cuenta todas las filas de la tabla. `AS total` nombra la columna de resultado.',
@@ -193,7 +214,9 @@ export const LEVELS = [
         difficulty: 'intermedio',
         title: 'Conteo por color',
         character: 'Coordinadora',
-        prompt: 'La coordinadora dice: "¿Cuántos gatos hay de cada color? Para saber qué colores predominan".\n\nMuestra `color` y `cantidad` (cuenta) agrupados por color.',
+        lesson: '**`GROUP BY`** agrupa filas con el mismo valor y permite aplicar funciones de agregado (como `COUNT`) a cada grupo.\n\n**Ejemplo:**\n`SELECT color, COUNT(*) AS cantidad FROM gatos GROUP BY color;`',
+        story: 'La coordinadora prepara estadísticas.\n— Necesito saber cuántos gatos hay de cada color para el informe mensual.',
+        task: 'Muestra `color` y `cantidad` (cuenta) agrupados por color.',
         solution: 'SELECT color, COUNT(*) AS cantidad FROM gatos GROUP BY color;',
         concept: 'GROUP BY — Agrupar filas y aplicar agregados',
         explanation: '`GROUP BY color` agrupa filas con el mismo color. `COUNT(*)` cuenta cuántas hay en cada grupo.',
@@ -213,11 +236,10 @@ export const LEVELS = [
         difficulty: 'avanzado',
         title: 'Gatos con sus dueños',
         character: 'Coordinadora de adopciones',
-        prompt: 'La coordinadora dice: "En adopciones solo hay números (gato_id, dueno_id). Necesito ver los nombres juntos".\n\nMuestra `nombre_gato` y `nombre_dueno` para cada adopción, uniendo las tres tablas.',
-        solution: `SELECT g.nombre AS nombre_gato, d.nombre AS nombre_dueno
-FROM adopciones a
-JOIN gatos g ON a.gato_id = g.id
-JOIN duenos d ON a.dueno_id = d.id;`,
+        lesson: '**`JOIN`** une filas de dos tablas donde coinciden las columnas indicadas en `ON`.\n\n**Ejemplo:**\n`SELECT g.nombre, d.nombre FROM adopciones a JOIN gatos g ON a.gato_id = g.id JOIN duenos d ON a.dueno_id = d.id;`\n\nUne adopciones → gatos y adopciones → dueños.',
+        story: 'La coordinadora de adopciones revisa los papeles.\n— En adopciones solo hay números (gato_id, dueno_id). Necesito ver los nombres juntos para el archivo.',
+        task: 'Muestra `nombre_gato` y `nombre_dueno` para cada adopción, uniendo las tres tablas.',
+        solution: 'SELECT g.nombre AS nombre_gato, d.nombre AS nombre_dueno\nFROM adopciones a\nJOIN gatos g ON a.gato_id = g.id\nJOIN duenos d ON a.dueno_id = d.id;',
         concept: 'JOIN — Unir tablas por claves comunes',
         explanation: '`JOIN` combina filas de dos tablas donde coinciden las columnas indicadas en `ON`. Aquí unimos adopciones→gatos y adopciones→duenos.',
         hints: [
@@ -234,15 +256,14 @@ JOIN duenos d ON a.dueno_id = d.id;`,
         difficulty: 'avanzado',
         title: 'Adopciones por ciudad',
         character: 'Coordinadora de adopciones',
-        prompt: 'La coordinadora dice: "¿Cuántas adopciones se hicieron en cada ciudad de los dueños?".\n\nMuestra `ciudad` y `adopciones` (cuenta) agrupadas por ciudad del dueño.',
-        solution: `SELECT d.ciudad, COUNT(*) AS adopciones
-FROM adopciones a
-JOIN duenos d ON a.dueno_id = d.id
-GROUP BY d.ciudad;`,
+        lesson: 'Combina **`JOIN`** con **`GROUP BY`** para agregar datos tras unir tablas.\n\n**Ejemplo:**\n`SELECT d.ciudad, COUNT(*) FROM adopciones a JOIN duenos d ON a.dueno_id = d.id GROUP BY d.ciudad;`',
+        story: 'La coordinadora quiere estadísticas geográficas.\n— ¿Cuántas adopciones se hicieron en cada ciudad de los dueños?',
+        task: 'Muestra `ciudad` y `adopciones` (cuenta) agrupadas por ciudad del dueño.',
+        solution: 'SELECT d.ciudad, COUNT(*) AS adopciones\nFROM adopciones a\nJOIN duenos d ON a.dueno_id = d.id\nGROUP BY d.ciudad;',
         concept: 'JOIN + GROUP BY — Agregar tras unir tablas',
         explanation: 'Primero unimos adopciones con dueños para obtener la ciudad, luego agrupamos por ciudad y contamos.',
         hints: [
-            'Une adopciones con dueños para acceder a `ciudad`.',
+            'Une adopciones con dueños para obtener la ciudad.',
             'Luego `GROUP BY d.ciudad` y `COUNT(*)`.',
             'Prueba copiando la solución completa.'
         ],
@@ -255,7 +276,9 @@ GROUP BY d.ciudad;`,
         difficulty: 'avanzado',
         title: 'Colores con más de 2 gatos',
         character: 'Coordinadora de adopciones',
-        prompt: 'La coordinadora dice: "¿Qué colores tienen más de 2 gatos? Para saber dónde hay más variedad".\n\nMuestra `color` y `cantidad` solo para colores con más de 2 gatos.',
+        lesson: '**`HAVING`** filtra grupos **después** de agrupar. `WHERE` filtra filas **antes** de agrupar.\n\n**Ejemplo:**\n`SELECT color, COUNT(*) AS cantidad FROM gatos GROUP BY color HAVING COUNT(*) > 2;`',
+        story: 'La coordinadora analiza la distribución.\n— ¿Qué colores tienen más de 2 gatos? Para saber dónde hay más variedad.',
+        task: 'Muestra `color` y `cantidad` solo para colores con más de 2 gatos.',
         solution: 'SELECT color, COUNT(*) AS cantidad FROM gatos GROUP BY color HAVING COUNT(*) > 2;',
         concept: 'HAVING — Filtrar grupos tras agrupar',
         explanation: '`WHERE` filtra filas **antes** de agrupar. `HAVING` filtra grupos **después** de `GROUP BY`. Usa agregados como `COUNT(*)`.',
@@ -273,18 +296,14 @@ GROUP BY d.ciudad;`,
         difficulty: 'avanzado',
         title: 'Clasificar gatos por edad',
         character: 'Coordinadora de adopciones',
-        prompt: 'La coordinadora dice: "Clasifica cada gato: <2 años = Cachorro, 2-7 = Adulto, >7 = Mayor".\n\nMuestra `nombre`, `edad` y `etapa` (Cachorro/Adulto/Mayor) para todos los gatos.',
-        solution: `SELECT nombre, edad,
-       CASE
-         WHEN edad < 2 THEN 'Cachorro'
-         WHEN edad <= 7 THEN 'Adulto'
-         ELSE 'Mayor'
-       END AS etapa
-FROM gatos;`,
+        lesson: '**`CASE`** crea columnas derivadas con lógica condicional.\n\n**Ejemplo:**\n`SELECT nombre, edad, CASE WHEN edad < 2 THEN \'Cachorro\' WHEN edad <= 7 THEN \'Adulto\' ELSE \'Mayor\' END AS etapa FROM gatos;`\n\nSe evalúan en orden; la primera condición verdadera gana.',
+        story: 'La coordinadora clasifica a los gatos.\n— Necesito etiquetar cada gato: menor de 2 = Cachorro, 2 a 7 = Adulto, mayor de 7 = Mayor.',
+        task: 'Muestra `nombre`, `edad` y `etapa` (Cachorro/Adulto/Mayor) para todos los gatos.',
+        solution: 'SELECT nombre, edad,\n       CASE\n         WHEN edad < 2 THEN \'Cachorro\'\n         WHEN edad <= 7 THEN \'Adulto\'\n         ELSE \'Mayor\'\n       END AS etapa\nFROM gatos;',
         concept: 'CASE — Lógica condicional en SQL',
-        explanation: '`CASE WHEN ... THEN ... ELSE ... END` crea columnas derivadas. Se evalúan en orden; la primera condición verdadera gana.',
+        explanation: '`CASE WHEN ... THEN ... ELSE ... END` crea una columna derivada. Se evalúan en orden; la primera condición verdadera gana.',
         hints: [
-            '`CASE WHEN condicion THEN valor ... ELSE valor END` crea una columna nueva.',
+            '`CASE WHEN ... THEN ... ELSE ... END` crea una columna derivada.',
             'Las condiciones se evalúan en orden; usa rangos crecientes.',
             'Prueba copiando la solución completa.'
         ],
@@ -297,7 +316,9 @@ FROM gatos;`,
         difficulty: 'avanzado',
         title: 'Gatos más viejos que la media',
         character: 'Coordinadora de adopciones',
-        prompt: 'La coordinadora dice: "¿Qué gatos superan la edad promedio del refugio?".\n\nMuestra `nombre` y `edad` de gatos cuya edad sea mayor que el promedio de todos.',
+        lesson: 'Una **subconsulta** devuelve un valor que usa la consulta exterior.\n\n**Ejemplo:**\n`SELECT nombre, edad FROM gatos WHERE edad > (SELECT AVG(edad) FROM gatos);`\n\nLa subconsulta `(SELECT AVG(edad) FROM gatos)` devuelve un solo número (la media).',
+        story: 'La coordinadora compara edades.\n— ¿Qué gatos superan la edad promedio del refugio?',
+        task: 'Muestra `nombre` y `edad` de gatos cuya edad sea mayor que el promedio de todos.',
         solution: 'SELECT nombre, edad FROM gatos WHERE edad > (SELECT AVG(edad) FROM gatos);',
         concept: 'Subconsulta — Consulta dentro de otra consulta',
         explanation: 'La subconsulta `(SELECT AVG(edad) FROM gatos)` devuelve un solo número (la media). La consulta exterior filtra con ese valor.',
@@ -317,16 +338,10 @@ FROM gatos;`,
         difficulty: 'experto',
         title: 'Gatos adoptados en Madrid (con CTE)',
         character: 'Director',
-        prompt: 'El director dice: "Usa una CTE (WITH) para listar gatos adoptados por dueños de Madrid".\n\nMuestra `nombre_gato` y `nombre_dueno` solo de adopciones donde el dueño viva en Madrid.',
-        solution: `WITH madrid AS (
-  SELECT d.id AS dueno_id, d.nombre AS nombre_dueno
-  FROM duenos d
-  WHERE d.ciudad = 'Madrid'
-)
-SELECT g.nombre AS nombre_gato, m.nombre_dueno
-FROM adopciones a
-JOIN gatos g ON a.gato_id = g.id
-JOIN madrid m ON a.dueno_id = m.dueno_id;`,
+        lesson: '**`WITH` (CTE)** define un resultado temporal reutilizable.\n\n**Ejemplo:**\n`WITH madrid AS (SELECT id, nombre FROM duenos WHERE ciudad = \'Madrid\') SELECT g.nombre, m.nombre FROM adopciones a JOIN gatos g ON a.gato_id = g.id JOIN madrid m ON a.dueno_id = m.id;`\n\nMejora legibilidad en consultas complejas.',
+        story: 'El director revisa el mapa.\n— Usa una CTE para listar gatos adoptados por dueños de Madrid.',
+        task: 'Muestra `nombre_gato` y `nombre_dueno` solo de adopciones donde el dueño viva en Madrid.',
+        solution: 'WITH madrid AS (\n  SELECT d.id AS dueno_id, d.nombre AS nombre_dueno\n  FROM duenos d\n  WHERE d.ciudad = \'Madrid\'\n)\nSELECT g.nombre AS nombre_gato, m.nombre_dueno\nFROM adopciones a\nJOIN gatos g ON a.gato_id = g.id\nJOIN madrid m ON a.dueno_id = m.dueno_id;',
         concept: 'WITH (CTE) — Expresiones de tabla común',
         explanation: '`WITH nombre AS (subconsulta)` define un resultado temporal reutilizable. Mejora legibilidad en consultas complejas.',
         hints: [
@@ -343,12 +358,10 @@ JOIN madrid m ON a.dueno_id = m.dueno_id;`,
         difficulty: 'experto',
         title: 'Dueños con más de un gato',
         character: 'Director',
-        prompt: 'El director dice: "¿Qué dueños han adoptado más de un gato?".\n\nMuestra `nombre_dueno` y `gatos_adoptados` (cuenta) solo para dueños con más de 1 adopción.',
-        solution: `SELECT d.nombre AS nombre_dueno, COUNT(*) AS gatos_adoptados
-FROM adopciones a
-JOIN duenos d ON a.dueno_id = d.id
-GROUP BY d.nombre
-HAVING COUNT(*) > 1;`,
+        lesson: 'Agrupar por dueño, contar adopciones, y **`HAVING`** filtrar los que superan 1.\n\n**Ejemplo:**\n`SELECT d.nombre, COUNT(*) FROM adopciones a JOIN duenos d ON a.dueno_id = d.id GROUP BY d.nombre HAVING COUNT(*) > 1;`',
+        story: 'El director busca patrones.\n— ¿Qué dueños han adoptado más de un gato?',
+        task: 'Muestra `nombre_dueno` y `gatos_adoptados` (cuenta) solo para dueños con más de 1 adopción.',
+        solution: 'SELECT d.nombre AS nombre_dueno, COUNT(*) AS gatos_adoptados\nFROM adopciones a\nJOIN duenos d ON a.dueno_id = d.id\nGROUP BY d.nombre\nHAVING COUNT(*) > 1;',
         concept: 'Agrupación + HAVING — Filtrar agregados',
         explanation: 'Agrupamos por dueño, contamos adopciones por dueño, y `HAVING` deja solo los que superan 1.',
         hints: [
@@ -365,10 +378,10 @@ HAVING COUNT(*) > 1;`,
         difficulty: 'experto',
         title: 'Nombres de gatos negros y blancos (UNION)',
         character: 'Director',
-        prompt: 'El director dice: "Dame una lista única con nombres de gatos negros **y** blancos, sin repetir".\n\nMuestra una sola columna `nombre` con la unión de ambos conjuntos.',
-        solution: `SELECT nombre FROM gatos WHERE color = 'negro'
-UNION
-SELECT nombre FROM gatos WHERE color = 'blanco';`,
+        lesson: '**`UNION`** une resultados de dos consultas y elimina duplicados. `UNION ALL` los mantiene.\n\n**Ejemplo:**\n`SELECT nombre FROM gatos WHERE color = \'negro\' UNION SELECT nombre FROM gatos WHERE color = \'blanco`;\n\nAmbos SELECTs deben tener mismas columnas.',
+        story: 'El director pide una lista combinada.\n— Dame una lista única con nombres de gatos negros **y** blancos, sin repetir.',
+        task: 'Muestra una sola columna `nombre` con la unión de ambos conjuntos.',
+        solution: 'SELECT nombre FROM gatos WHERE color = \'negro\'\nUNION\nSELECT nombre FROM gatos WHERE color = \'blanco\';',
         concept: 'UNION — Unir resultados de dos consultas (sin duplicados)',
         explanation: '`UNION` combina filas de dos SELECTs y elimina duplicados. `UNION ALL` los mantendría. Ambas partes deben tener mismas columnas.',
         hints: [
@@ -385,10 +398,10 @@ SELECT nombre FROM gatos WHERE color = 'blanco';`,
         difficulty: 'experto',
         title: 'Ranking de edad por color (ventana)',
         character: 'Director',
-        prompt: 'El director dice: "Dentro de cada color, numera los gatos de mayor a menor edad".\n\nMuestra `nombre`, `color`, `edad` y `puesto` (1 = más viejo de su color).',
-        solution: `SELECT nombre, color, edad,
-       ROW_NUMBER() OVER (PARTITION BY color ORDER BY edad DESC) AS puesto
-FROM gatos;`,
+        lesson: '**Funciones de ventana** — `ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...)` numera filas dentro de cada grupo.\n\n**Ejemplo:**\n`SELECT nombre, color, edad, ROW_NUMBER() OVER (PARTITION BY color ORDER BY edad DESC) AS puesto FROM gatos;`\n\nRequiere SQLite 3.25+ (incluido en sql.js).',
+        story: 'El director quiere rankings internos.\n— Dentro de cada color, numera los gatos de mayor a menor edad.',
+        task: 'Muestra `nombre`, `color`, `edad` y `puesto` (1 = más viejo de su color).',
+        solution: 'SELECT nombre, color, edad,\n       ROW_NUMBER() OVER (PARTITION BY color ORDER BY edad DESC) AS puesto\nFROM gatos;',
         concept: 'Funciones de ventana — ROW_NUMBER() OVER',
         explanation: '`ROW_NUMBER() OVER (PARTITION BY color ORDER BY edad DESC)` numera filas dentro de cada color (partition), ordenadas por edad descendente. Requiere SQLite 3.25+ (incluido en sql.js).',
         hints: [
@@ -405,17 +418,10 @@ FROM gatos;`,
         difficulty: 'experto',
         title: 'Caso final: Gato más joven adoptado por ciudad',
         character: 'Director',
-        prompt: 'El director dice: "Para la memoria anual: en cada ciudad, ¿cuál fue el gato más joven adoptado?".\n\nMuestra `ciudad`, `nombre_gato`, `edad` del gato más joven adoptado en cada ciudad.',
-        solution: `WITH adopciones_con_datos AS (
-  SELECT d.ciudad, g.nombre AS nombre_gato, g.edad,
-         ROW_NUMBER() OVER (PARTITION BY d.ciudad ORDER BY g.edad ASC) AS rn
-  FROM adopciones a
-  JOIN gatos g ON a.gato_id = g.id
-  JOIN duenos d ON a.dueno_id = d.id
-)
-SELECT ciudad, nombre_gato, edad
-FROM adopciones_con_datos
-WHERE rn = 1;`,
+        lesson: 'CTE + Ventana — Combina todo para un caso real.\n\n**Ejemplo:**\n`WITH adopciones_con_datos AS (SELECT d.ciudad, g.nombre, g.edad, ROW_NUMBER() OVER (PARTITION BY d.ciudad ORDER BY g.edad ASC) AS rn FROM adopciones a JOIN gatos g ON a.gato_id = g.id JOIN duenos d ON a.dueno_id = d.id) SELECT ciudad, nombre, edad FROM adopciones_con_datos WHERE rn = 1;`',
+        story: 'El director prepara la memoria anual.\n— Para el informe final: en cada ciudad, ¿cuál fue el gato más joven adoptado?',
+        task: 'Muestra `ciudad`, `nombre_gato`, `edad` del gato más joven adoptado en cada ciudad.',
+        solution: 'WITH adopciones_con_datos AS (\n  SELECT d.ciudad, g.nombre AS nombre_gato, g.edad,\n         ROW_NUMBER() OVER (PARTITION BY d.ciudad ORDER BY g.edad ASC) AS rn\n  FROM adopciones a\n  JOIN gatos g ON a.gato_id = g.id\n  JOIN duenos d ON a.dueno_id = d.id\n)\nSELECT ciudad, nombre_gato, edad\nFROM adopciones_con_datos\nWHERE rn = 1;',
         concept: 'CTE + Ventana — Caso real combinando todo',
         explanation: 'La CTE prepara datos uniendo 3 tablas y numera por ciudad (más joven = 1). La consulta exterior filtra `rn = 1` para obtener el top 1 por ciudad.',
         hints: [
@@ -480,7 +486,6 @@ export async function validateLevel(levelId, userSql) {
  * @returns {{ok: boolean, diff: string}}
  */
 export function compareResults(expected, actual, orderMatters = false) {
-    // Reutiliza la lógica del engine pero sin dependencia circular
     const expCols = expected.columns.map(c => c.toLowerCase());
     const actCols = actual.columns.map(c => c.toLowerCase());
 
@@ -520,7 +525,7 @@ export function compareResults(expected, actual, orderMatters = false) {
             }
         }
         if (!found) {
-            return { ok: false, diff: `Fila no encontrada` };
+            return { ok: false, diff: 'Fila no encontrada' };
         }
     }
     return { ok: true, diff: '' };

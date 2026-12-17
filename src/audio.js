@@ -1,7 +1,7 @@
 /**
  * Motor de audio sintetizado con Web Audio API.
  * Sin archivos de audio externos: todo generado por código.
- * Música ambient 8-bit suave (~70 BPM, pentatónica) + efectos.
+ * Melodía compuesta (8 compases, pentatónica) + efectos.
  * @module audio
  */
 
@@ -17,8 +17,11 @@ let musicGain = null;
 /** @type {GainNode|null} */
 let sfxGain = null;
 
+/** @type {DelayNode|null} */
+let musicDelay = null;
+
 /** @type {number} */
-let musicIntervalId = 0;
+let musicTimeoutId = 0;
 
 /** @type {boolean} */
 let initialized = false;
@@ -27,11 +30,11 @@ let initialized = false;
 let userInteracted = false;
 
 // ============================================
-// CONFIGURACIÓN MUSICAL
+// CONFIGURACIÓN MUSICAL - MELODÍA COMPUESTA
 // ============================================
 
-const TEMPO = 70; // BPM
-const BEAT_MS = 60000 / TEMPO; // ~857ms por beat
+const TEMPO = 64; // BPM - más tranquilo
+const BEAT_MS = 60000 / TEMPO; // ~937ms por beat
 const BAR_BEATS = 4;
 const BAR_MS = BEAT_MS * BAR_BEATS;
 
@@ -42,7 +45,7 @@ const PENTATONIC = [
     523.25, 587.33, 659.25, 783.99, 880.00  // Octava 5
 ];
 
-// Progresión de acordes (índices en PENTATONIC): I - vi - IV - V
+// Progresión de acordes: I - vi - IV - V (índices en PENTATONIC)
 const CHORD_PROGRESSION = [
     [0, 2, 4],      // Do mayor (Do-Mi-Sol)
     [4, 7, 9],      // La menor (La-Do-Mi)
@@ -50,9 +53,79 @@ const CHORD_PROGRESSION = [
     [7, 9, 11]      // Sol mayor (Sol-Si-Re)
 ];
 
-let chordIndex = 0;
+// ============================================
+// MELODÍA ESCRITA - 8 compases
+// Cada nota: { degree: índice en PENTATONIC, duration: 'whole'|'half'|'quarter'|'eighth', rest: boolean }
+// degree -1 = silencio (rest)
+// durations en beats: whole=4, half=2, quarter=1, eighth=0.5
+// ============================================
+
+const MELODY = [
+    // Compás 1: Do - Mi - Sol - Mi (ascendente suave)
+    { degree: 0, duration: 'quarter' },  // Do
+    { degree: 2, duration: 'quarter' },  // Mi
+    { degree: 4, duration: 'quarter' },  // Sol
+    { degree: 2, duration: 'quarter' },  // Mi
+
+    // Compás 2: Do - Re - Mi - silencio
+    { degree: 0, duration: 'quarter' },  // Do
+    { degree: 1, duration: 'quarter' },  // Re
+    { degree: 2, duration: 'quarter' },  // Mi
+    { degree: -1, duration: 'quarter' }, // silencio
+
+    // Compás 3: La - Sol - Fa - Mi (descendente)
+    { degree: 7, duration: 'quarter' },  // La (octava 4)
+    { degree: 6, duration: 'quarter' },  // Sol
+    { degree: 5, duration: 'quarter' },  // Fa
+    { degree: 4, duration: 'quarter' },  // Mi
+
+    // Compás 4: Do - silencio - Mi - silencio
+    { degree: 0, duration: 'half' },     // Do (2 beats)
+    { degree: -1, duration: 'quarter' }, // silencio
+    { degree: 2, duration: 'quarter' },  // Mi
+
+    // Compás 5: Fa - Mi - Re - Do (descendente)
+    { degree: 5, duration: 'quarter' },  // Fa
+    { degree: 4, duration: 'quarter' },  // Mi
+    { degree: 3, duration: 'quarter' },  // Re
+    { degree: 0, duration: 'quarter' },  // Do
+
+    // Compás 6: Sol - La - Sol - Fa
+    { degree: 6, duration: 'quarter' },  // Sol
+    { degree: 7, duration: 'quarter' },  // La
+    { degree: 6, duration: 'quarter' },  // Sol
+    { degree: 5, duration: 'quarter' },  // Fa
+
+    // Compás 7: Mi - Re - Do - silencio
+    { degree: 4, duration: 'quarter' },  // Mi
+    { degree: 3, duration: 'quarter' },  // Re
+    { degree: 0, duration: 'half' },     // Do (2 beats)
+
+    // Compás 8: Do grave - silencio - Do agudo - silencio (cierre)
+    { degree: 0, duration: 'quarter' },  // Do (octava 3)
+    { degree: -1, duration: 'quarter' }, // silencio
+    { degree: 10, duration: 'quarter' }, // Do (octava 5)
+    { degree: -1, duration: 'quarter' }, // silencio
+];
+
+// Variante B para el segundo loop - ligeramente diferente
+const MELODY_VARIANT_B = [
+    { degree: 0, duration: 'quarter' },  { degree: 2, duration: 'quarter' },
+    { degree: 4, duration: 'eighth' },   { degree: 2, duration: 'eighth' }, { degree: 0, duration: 'quarter' },
+    { degree: 1, duration: 'quarter' },  { degree: 2, duration: 'quarter' }, { degree: 4, duration: 'half' },
+    { degree: 7, duration: 'quarter' },  { degree: 6, duration: 'quarter' }, { degree: 5, duration: 'quarter' }, { degree: 4, duration: 'quarter' },
+    { degree: 0, duration: 'half' },     { degree: -1, duration: 'quarter' }, { degree: 4, duration: 'quarter' },
+    { degree: 5, duration: 'quarter' },  { degree: 4, duration: 'quarter' }, { degree: 3, duration: 'quarter' }, { degree: 0, duration: 'quarter' },
+    { degree: 6, duration: 'quarter' },  { degree: 7, duration: 'quarter' }, { degree: 9, duration: 'quarter' }, { degree: 7, duration: 'quarter' },
+    { degree: 4, duration: 'quarter' },  { degree: 3, duration: 'quarter' }, { degree: 0, duration: 'half' },
+    { degree: 10, duration: 'quarter' }, { degree: -1, duration: 'quarter' }, { degree: 0, duration: 'quarter' }, { degree: -1, duration: 'quarter' },
+];
+
+let currentMelody = MELODY;
+let melodyIndex = 0;
 let barCount = 0;
-let melodyPhase = 0;
+let chordIndex = 0;
+let useVariant = false;
 
 // ============================================
 // INICIALIZACIÓN
@@ -67,15 +140,24 @@ export async function initAudio() {
 
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.15; // Volumen master bajo
+    masterGain.gain.value = 0.10; // Volumen master más bajo
     masterGain.connect(audioCtx.destination);
 
     musicGain = audioCtx.createGain();
-    musicGain.gain.value = 1.0;
+    musicGain.gain.value = 0.6;
     musicGain.connect(masterGain);
 
+    // Eco muy sutil para la música
+    musicDelay = audioCtx.createDelay();
+    musicDelay.delayTime.value = 0.25; // 250ms
+    const delayFeedback = audioCtx.createGain();
+    delayFeedback.gain.value = 0.15;
+    musicDelay.connect(delayFeedback);
+    delayFeedback.connect(musicDelay);
+    musicDelay.connect(masterGain);
+
     sfxGain = audioCtx.createGain();
-    sfxGain.gain.value = 0.3;
+    sfxGain.gain.value = 0.25;
     sfxGain.connect(masterGain);
 
     initialized = true;
@@ -94,7 +176,7 @@ export function onUserInteraction() {
 }
 
 /**
- * Carga preferencias de audio desde localStorage (comparte clave con progress).
+ * Carga preferencias de audio desde localStorage.
  * @returns {{soundEnabled: boolean, musicEnabled: boolean}}
  */
 function loadAudioPrefs() {
@@ -141,89 +223,103 @@ export function getAudioPrefs() {
 }
 
 // ============================================
-// MÚSICA GENERATIVA
+// MÚSICA - LOOP BASADO EN MELODÍA ESCRITA
 // ============================================
 
 /**
- * Inicia el loop de música ambient.
+ * Inicia el loop de música.
  */
 function startMusic() {
-    if (!musicGain || musicIntervalId) return;
-    stopMusic(); // Por si acaso
-    chordIndex = 0;
+    if (!musicGain || musicTimeoutId) return;
+    stopMusic();
+    melodyIndex = 0;
     barCount = 0;
-    melodyPhase = 0;
-    scheduleNextBar();
+    chordIndex = 0;
+    useVariant = false;
+    currentMelody = MELODY;
+    scheduleNextNote();
 }
 
 /**
  * Detiene la música.
  */
 function stopMusic() {
-    if (musicIntervalId) {
-        clearTimeout(musicIntervalId);
-        musicIntervalId = 0;
+    if (musicTimeoutId) {
+        clearTimeout(musicTimeoutId);
+        musicTimeoutId = 0;
     }
 }
 
 /**
- * Programa el siguiente compás.
+ * Programa la siguiente nota de la melodía.
  */
-function scheduleNextBar() {
+function scheduleNextNote() {
     if (!musicGain) return;
 
+    const note = currentMelody[melodyIndex];
+    if (!note) {
+        // Fin de la melodía - repetir con variante
+        melodyIndex = 0;
+        barCount++;
+        if (barCount % 2 === 0) {
+            useVariant = !useVariant;
+            currentMelody = useVariant ? MELODY_VARIANT_B : MELODY;
+        }
+        // Avanzar acorde cada 4 compases (16 beats)
+        if (barCount % 4 === 0) {
+            chordIndex = (chordIndex + 1) % CHORD_PROGRESSION.length;
+        }
+        scheduleNextNote();
+        return;
+    }
+
     const now = audioCtx.currentTime;
-    const barStart = now + 0.05; // Pequeño offset
+    const when = now + 0.02;
 
-    // --- BAJO: nota fundamental del acorde, cada beat ---
-    const chord = CHORD_PROGRESSION[chordIndex];
-    const rootFreq = PENTATONIC[chord[0] - (chord[0] > 9 ? 5 : 0)]; // Octava 3
-    playTone(rootFreq * 0.5, barStart, BAR_MS * 0.9, 'triangle', musicGain, 0.08);
+    // Calcular duración en ms
+    const durationMap = { 'whole': BAR_MS, 'half': BAR_MS / 2, 'quarter': BAR_MS / 4, 'eighth': BAR_MS / 8 };
+    const noteDurationMs = durationMap[note.duration] || BAR_MS / 4;
+    const noteDurationSec = noteDurationMs / 1000;
 
-    // --- ACORDE: pad suave, ataque lento ---
-    for (const noteIdx of chord) {
-        const freq = PENTATONIC[noteIdx];
-        const delay = Math.random() * 0.1; // Ligero desfasaje
-        playTone(freq, barStart + delay, BAR_MS * 1.5, 'sine', musicGain, 0.04);
+    if (note.degree >= 0) {
+        // Nota melódica
+        const freq = PENTATONIC[note.degree];
+        playTone(freq, when, noteDurationMs * 0.85, 'sine', musicGain, 0.08);
+
+        // Eco sutil para notas principales
+        if (musicDelay) {
+            playTone(freq, when + 0.25, noteDurationMs * 0.6, 'sine', musicDelay, 0.03);
+        }
     }
+    // Si degree === -1 es silencio, no tocamos nada
 
-    // --- MELODÍA: una nota por compás, varía ---
-    const melodyNote = pickMelodyNote(chord);
-    const melodyTime = barStart + BEAT_MS * 0.5 / 1000;
-    playTone(melodyNote, melodyTime, BEAT_MS * 2.5 / 1000, 'triangle', musicGain, 0.06);
+    // Avanzar a la siguiente nota
+    melodyIndex++;
 
-    // Arpegio sutil en beat 3
-    if (barCount % 2 === 0) {
-        const arpNote = PENTATONIC[chord[2]];
-        playTone(arpNote, barStart + BEAT_MS * 2.5 / 1000, BEAT_MS * 0.8 / 1000, 'sine', musicGain, 0.03);
-    }
+    // Calcular cuándo tocar la siguiente
+    const nextDelay = noteDurationMs;
 
-    // Avanzar progresión
-    barCount++;
-    if (barCount % 4 === 0) {
-        chordIndex = (chordIndex + 1) % CHORD_PROGRESSION.length;
-    }
-
-    // Programar siguiente compás
-    musicIntervalId = setTimeout(scheduleNextBar, BAR_MS);
+    musicTimeoutId = setTimeout(scheduleNextNote, nextDelay);
 }
 
-/**
- * Elige nota melódica para el compás actual (variación controlada).
- * @param {number[]} chord
- * @returns {number} Frecuencia en Hz
- */
-function pickMelodyNote(chord) {
-    // Notas candidatas: notas del acorde + vecinas pentatónicas
-    const candidates = [
-        ...chord,
-        ...chord.map(n => n + 1).filter(n => n < PENTATONIC.length),
-        ...chord.map(n => n - 1).filter(n => n >= 0)
-    ];
-    // Elegir basado en fase para que suene "compuesto"
-    const idx = (melodyPhase + barCount) % candidates.length;
-    melodyPhase = (melodyPhase + 1) % 3;
-    return PENTATONIC[candidates[idx]];
+// ============================================
+// BAJO Y PAD (acordes) - más sutiles
+// ============================================
+
+function playChordPad(chordIdx, when, durationMs) {
+    const chord = CHORD_PROGRESSION[chordIdx];
+    const durationSec = durationMs / 1000;
+
+    // Bajo: fundamental una octava abajo
+    const rootFreq = PENTATONIC[chord[0]] * 0.5;
+    playTone(rootFreq, when, durationMs, 'triangle', musicGain, 0.04);
+
+    // Pad: notas del acorde con ataque muy lento
+    for (const noteIdx of chord) {
+        const freq = PENTATONIC[noteIdx];
+        const delay = Math.random() * 0.15;
+        playTone(freq, when + delay, durationMs * 1.5, 'sine', musicGain, 0.02);
+    }
 }
 
 /**
@@ -248,8 +344,8 @@ function playTone(freq, when, durationMs, type, destination, gain) {
     env.connect(destination);
 
     const dur = durationMs / 1000;
-    const attack = Math.min(0.3, dur * 0.3);
-    const release = Math.min(0.5, dur * 0.4);
+    const attack = Math.min(0.4, dur * 0.3);
+    const release = Math.min(0.6, dur * 0.4);
 
     env.gain.setValueAtTime(0, when);
     env.gain.linearRampToValueAtTime(gain, when + attack);
@@ -265,33 +361,45 @@ function playTone(freq, when, durationMs, type, destination, gain) {
 
 /** Reproduce un "blip" de clic. */
 export function playClick() {
-    playSfx(880, 0.04, 'square', 0.02);
+    playSfx(720, 0.05, 'sine', 0.015);
 }
 
 /** Reproduce sonido de acierto (arpejo ascendente suave). */
 export function playSuccess() {
-    const notes = [523.25, 659.25, 783.99]; // Do5, Mi5, Sol5
+    const notes = [440, 554.37, 659.25, 880]; // La - Do# - Mi - La
     notes.forEach((freq, i) => {
-        setTimeout(() => playSfx(freq, 0.15, 'sine', 0.1), i * 100);
+        setTimeout(() => playSfx(freq, 0.12, 'sine', 0.07), i * 70);
     });
 }
 
 /** Reproduce sonido de error (bloop grave amable). */
 export function playError() {
-    playSfx(180, 0.3, 'sine', 0.1);
+    playSfx(160, 0.25, 'sine', 0.05);
 }
 
 /** Reproduce sonido de pista revelada. */
 export function playHint() {
-    playSfx(660, 0.08, 'triangle', 0.05);
+    playSfx(523.25, 0.08, 'triangle', 0.04);
 }
 
 /** Reproduce sonido de nivel desbloqueado. */
 export function playUnlock() {
-    const notes = [523.25, 659.25, 783.99, 1046.50];
+    const notes = [440, 523.25, 659.25, 880];
     notes.forEach((freq, i) => {
-        setTimeout(() => playSfx(freq, 0.1, 'triangle', 0.08), i * 60);
+        setTimeout(() => playSfx(freq, 0.08, 'sine', 0.05), i * 50);
     });
+}
+
+/** Reproduce sonido de entrada de cliente. */
+export function playClientEnter() {
+    playSfx(587.33, 0.08, 'sine', 0.04);
+    setTimeout(() => playSfx(659.25, 0.08, 'sine', 0.04), 50);
+}
+
+/** Reproduce sonido de salida de cliente. */
+export function playClientExit() {
+    playSfx(493.88, 0.12, 'sine', 0.04);
+    setTimeout(() => playSfx(440, 0.12, 'sine', 0.04), 80);
 }
 
 /**
@@ -332,7 +440,7 @@ export function cleanupAudio() {
     if (audioCtx) {
         audioCtx.close();
         audioCtx = null;
-        masterGain = musicGain = sfxGain = null;
+        masterGain = musicGain = sfxGain = musicDelay = null;
         initialized = false;
     }
 }

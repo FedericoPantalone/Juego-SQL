@@ -999,3 +999,185 @@ code {
 .cat-card:nth-child(8) { animation-delay: 0.4s; }
 .cat-card:nth-child(9) { animation-delay: 0.45s; }
 .cat-card:nth-child(10) { animation-delay: 0.5s; }
+
+/* ============================================
+   PASOS DE APRENDIZAJE (3 pasos)
+   ============================================ */
+
+.learning-step-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.3s ease;
+}
+
+.learning-step-box h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.learning-step-box .lesson-content,
+.learning-step-box .story-content {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+}
+
+.learning-step-box .lesson-content code,
+.learning-step-box .story-content code {
+    background: var(--code-bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.9em;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.step-next-btn {
+    margin-top: 0.5rem;
+}
+
+/* ============================================
+   ESCENA PIXEL ART (mostrador)
+   ============================================ */
+
+.scene-container {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px var(--shadow);
+}
+
+.scene-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.scene-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.1) 100%);
+}
+
+.editor-wrap {
+    animation: fadeInUp 0.3s ease;
+}
+
+/* Estados de cámara - transiciones suaves */
+.scene-canvas {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Modal de éxito */
+@keyframes successPulse {
+    0% { box-shadow: 0 0 0 0 rgba(45, 125, 45, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(45, 125, 45, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(45, 125, 45, 0); }
+}
+
+.scene-container.success .scene-canvas {
+    animation: successPulse 1s ease-out;
+}
+
+/* Cliente entrando/saliendo */
+@keyframes clientSlideIn {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes clientSlideOut {
+    from { transform: translateX(0); opacity: 1; }
+    to { transform: translateX(-50px); opacity: 0; }
+}
+
+@keyframes clientReact {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+.client-entering { animation: clientSlideIn 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+.client-exiting { animation: clientSlideOut 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+.client-reacting { animation: clientReact 0.6s ease-in-out; }
+
+/* Transiciones de cámara */
+.scene-canvas {
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Indicador de paso actual */
+.step-indicator {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all var(--transition);
+}
+
+.step-dot.active {
+    background: var(--accent);
+    transform: scale(1.2);
+}
+
+.step-dot.completed {
+    background: var(--success);
+}
+
+/* Modal de éxito */
+.success-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 125, 45, 0.15);
+    pointer-events: none;
+    z-index: 50;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Animación de escritura para burbujas */
+@keyframes typewriter {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* Responsive para la escena */
+@media (max-width: 768px) {
+    .scene-container {
+        max-width: 100%;
+        border-radius: 0;
+    }
+    
+    .learning-step-box {
+        padding: 1rem;
+    }
+    
+    .case-panel {
+        padding: 1rem;
+    }
+}

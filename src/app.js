@@ -1,6 +1,6 @@
 /**
  * SQL Quest: El Refugio - Aplicación principal.
- * Inicializa UI, conecta motor, niveles, progreso, sprites y audio.
+ * Inicializa UI, conecta motor, niveles, progreso, sprites, audio y escena.
  * @module app
  */
 
@@ -8,8 +8,9 @@ import { initEngine, runQuery, friendlyError, compareResults } from './engine.js
 import { LEVELS, getLevel, getLevelsByDifficulty, validateLevel } from './levels.js';
 import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs } from './progress.js';
 import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache } from './sprites.js';
-import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock } from './audio.js';
+import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock, playClientEnter, playClientExit } from './audio.js';
 import { generateIcon, getIconDataURL, injectIcons } from './icons.js';
+import { initScene, setSceneMode, getSceneMode, startClientEntrance, startClientExit, startClientReaction, startClientEntrance as startClient, getSceneCanvas } from './scene.js';
 
 // ============================================
 // ESTADO GLOBAL DE LA UI
@@ -20,6 +21,18 @@ let currentLevel = null;
 
 /** @type {'basico'|'intermedio'|'avanzado'|'experto'} */
 let currentDifficulty = 'basico';
+
+/** @type {number} */
+let hintIndex = 0;
+
+/** @type {boolean} */
+let usedHelp = false;
+
+/** @type {'lesson'|'story'|'practice'} */
+let learningStep = 'lesson';
+
+/** @type {number} */
+let lessonScrollPosition = 0;
 
 /** @type {boolean} */
 let hintIndex = 0;
@@ -69,6 +82,17 @@ function cacheDom() {
     $.hintIcon = document.getElementById('hint-icon');
     $.solutionIcon = document.getElementById('solution-icon');
     $.nextIcon = document.getElementById('next-icon');
+
+    // Nuevos elementos para el flujo de aprendizaje
+    $.lessonBox = document.getElementById('lesson-box');
+    $.storyBox = document.getElementById('story-box');
+    $.practiceBox = document.getElementById('practice-box');
+    $.lessonContent = document.getElementById('lesson-content');
+    $.storyContent = document.getElementById('story-content');
+    $.lessonNextBtn = document.getElementById('lesson-next-btn');
+    $.storyNextBtn = document.getElementById('story-next-btn');
+    $.editorWrap = document.getElementById('editor-wrap');
+    $.sceneCanvas = document.getElementById('scene-canvas');
 }
 
 // ============================================
@@ -100,6 +124,11 @@ export async function initApp() {
     $.musicToggle.checked = audioPrefs.musicEnabled;
     $.sfxToggle.checked = audioPrefs.soundEnabled;
 
+    // Inicializar escena pixel art
+    if ($.sceneCanvas) {
+        initScene($.sceneCanvas);
+    }
+
     // Warmup sprites
     const cats = await fetchCats();
     warmupSpriteCache(cats);
@@ -122,6 +151,121 @@ export async function initApp() {
 async function fetchCats() {
     const res = await runQuery('SELECT id, nombre, color, adoptado FROM gatos ORDER BY id');
     return res.values.map(([id, nombre, color, adoptado]) => ({ id, nombre, color, adoptado }));
+}
+
+// ============================================
+// FLUJO DE APRENDIZAJE (3 pasos)
+// ============================================
+
+/** Selecciona y muestra un nivel - inicia en paso 1 (lección). */
+function selectLevel(levelId) {
+    const level = getLevel(levelId);
+    if (!level) return;
+
+    currentLevel = level;
+    hintIndex = 0;
+    usedHelp = false;
+    learningStep = 'lesson';
+
+    // Actualizar lista
+    renderLevelList();
+
+    // Mostrar personaje
+    const caseCharacterEl = document.getElementById('case-character');
+    if (caseCharacterEl) caseCharacterEl.textContent = level.character;
+
+    // Cambiar a modo historia en la escena (ver mostrador)
+    setSceneMode('story');
+
+    // Iniciar entrada del cliente con la historia
+    startClientEntrance(level.character, level.story);
+
+    // Mostrar paso 1: Lección
+    showLearningStep('lesson');
+
+    // Limpiar editor y resultados
+    $.editor.value = '';
+    hideResult();
+
+    // Scroll al editor
+    $.editor.focus();
+}
+
+/** Muestra u oculta los 3 pasos de aprendizaje. */
+function showLearningStep(step) {
+    learningStep = step;
+
+    // Ocultar todos
+    if ($.lessonBox) $.lessonBox.classList.add('hidden');
+    if ($.storyBox) $.storyBox.classList.add('hidden');
+    if ($.practiceBox) $.practiceBox.classList.add('hidden');
+    if ($.editorWrap) $.editorWrap.classList.add('hidden');
+
+    // Actualizar botones de navegación
+    if ($.lessonNextBtn) $.lessonNextBtn.classList.add('hidden');
+    if ($.storyNextBtn) $.storyNextBtn.classList.add('hidden');
+
+    switch (step) {
+        case 'lesson':
+            if ($.lessonBox) $.lessonBox.classList.remove('hidden');
+            if ($.lessonNextBtn) $.lessonNextBtn.classList.remove('hidden');
+            setSceneMode('story'); // Ver mostrador
+            break;
+        case 'story':
+            if ($.storyBox) $.storyBox.classList.remove('hidden');
+            if ($.storyNextBtn) $.storyNextBtn.classList.remove('hidden');
+            setSceneMode('story'); // Ver mostrador con cliente
+            break;
+        case 'practice':
+            if ($.practiceBox) $.practiceBox.classList.remove('hidden');
+            if ($.editorWrap) $.editorWrap.classList.remove('hidden');
+            setSceneMode('practice'); // Zoom a la computadora
+            break;
+    }
+
+    // Renderizar contenido del paso actual
+    if (currentLevel) {
+        renderCurrentStep();
+    }
+}
+
+/** Renderiza el contenido del paso actual. */
+function renderCurrentStep() {
+    if (!currentLevel) return;
+
+    if (learningStep === 'lesson' && $.lessonContent) {
+        $.lessonContent.innerHTML = formatLesson(currentLevel.lesson);
+    } else if (learningStep === 'story' && $.storyContent) {
+        $.storyContent.innerHTML = formatStory(currentLevel.story);
+    }
+}
+
+/** Avanza al siguiente paso de aprendizaje. */
+function nextLearningStep() {
+    if (learningStep === 'lesson') {
+        showLearningStep('story');
+    } else if (learningStep === 'story') {
+        showLearningStep('practice');
+        // Iniciar entrada del cliente si no ha entrado
+        if (currentLevel && getSceneMode() === 'story') {
+            // El cliente ya entró con selectLevel
+        }
+    }
+}
+
+/** Formatea la lección con markdown simple. */
+function formatLesson(text) {
+    return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`(.+?)`/g, '<code>$1</code>')
+        .replace(/\n/g, '<br>');
+}
+
+/** Formatea la historia. */
+function formatStory(text) {
+    return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\n/g, '<br>');
 }
 
 // ============================================
@@ -172,41 +316,6 @@ function renderStats() {
         const el = document.getElementById(`stats-${diff}`);
         if (el) el.textContent = `${solved}/${total}`;
     }
-}
-
-/** Selecciona y muestra un nivel. */
-function selectLevel(levelId) {
-    const level = getLevel(levelId);
-    if (!level) return;
-
-    currentLevel = level;
-    hintIndex = 0;
-    usedHelp = false;
-
-    // Actualizar lista
-    renderLevelList();
-
-    // Mostrar personaje
-    const caseCharacterEl = document.getElementById('case-character');
-    if (caseCharacterEl) caseCharacterEl.textContent = level.character;
-
-    // Mostrar consigna
-    $.promptText.innerHTML = formatPrompt(level);
-
-    // Limpiar editor y resultados
-    $.editor.value = '';
-    hideResult();
-
-    // Scroll al editor
-    $.editor.focus();
-}
-
-function formatPrompt(level) {
-    // Resalta palabras clave SQL en la consigna
-    return level.prompt
-        .replace(/\b(SELECT|FROM|WHERE|ORDER BY|LIMIT|LIKE|IN|BETWEEN|AND|OR|GROUP BY|HAVING|JOIN|ON|AS|COUNT|AVG|CASE|WHEN|THEN|ELSE|END|WITH|UNION|ROW_NUMBER|OVER|PARTITION BY)\b/gi,
-            '<span class="sql-kw">$1</span>')
-        .replace(/\n/g, '<br>');
 }
 
 function getColorSwatch(color) {
@@ -279,6 +388,11 @@ async function runUserQuery() {
             <p>${escapeHtml(currentLevel.explanation)}</p>
         `;
         $.nextLevelBtn.classList.remove('hidden');
+
+        // Reacción del cliente
+        startClientReaction();
+        setSceneMode('success');
+
         markSolved(currentLevel.id, usedHelp);
         renderLevelList();
         renderStats();
@@ -517,6 +631,20 @@ function bindEvents() {
     $.solutionBtn.addEventListener('click', showSolution);
     $.nextLevelBtn.addEventListener('click', goToNextLevel);
 
+    // Botones de navegación del flujo de aprendizaje
+    if ($.lessonNextBtn) {
+        $.lessonNextBtn.addEventListener('click', () => {
+            nextLearningStep();
+            playClick();
+        });
+    }
+    if ($.storyNextBtn) {
+        $.storyNextBtn.addEventListener('click', () => {
+            nextLearningStep();
+            playClick();
+        });
+    }
+
     // Atajo Ctrl+Enter para ejecutar
     $.editor.addEventListener('keydown', e => {
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -527,8 +655,6 @@ function bindEvents() {
 
     // Esquema
     renderSchema();
-
-    // Galería de gatos - se renderiza en initApp tras fetch
 
     // Audio toggles
     $.musicToggle.addEventListener('change', () => {

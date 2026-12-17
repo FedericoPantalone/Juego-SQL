@@ -68,28 +68,55 @@
                     <div class="case-character" id="case-character"></div>
                 </header>
 
-                <div class="prompt-box" id="prompt-box" aria-label="Consigna">
-                    <p id="prompt-text"></p>
+                <!-- PASO 1: LECCIÓN -->
+                <div class="learning-step-box" id="lesson-box" aria-labelledby="lesson-title">
+                    <h3 id="lesson-title">📖 Aprende la función</h3>
+                    <div class="lesson-content" id="lesson-content"></div>
+                    <button class="btn primary step-next-btn" id="lesson-next-btn">Continuar →</button>
                 </div>
 
-                <div class="editor-toolbar">
-                    <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
-                    <button id="clear-btn" class="btn" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
-                    <button id="hint-btn" class="btn" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
-                    <button id="solution-btn" class="btn" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
+                <!-- PASO 2: HISTORIA -->
+                <div class="learning-step-box hidden" id="story-box" aria-labelledby="story-title">
+                    <h3 id="story-title">📖 La historia</h3>
+                    <div class="story-content" id="story-content"></div>
+                    <button class="btn primary step-next-btn" id="story-next-btn">Ir a practicar →</button>
                 </div>
 
-                <label class="editor-label" for="sql-editor">Tu consulta SQL:</label>
-                <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="Escribe tu consulta aquí..."></textarea>
+                <!-- PASO 3: PRÁCTICA -->
+                <div class="learning-step-box hidden" id="practice-box" aria-labelledby="practice-title">
+                    <h3 id="practice-title">⌨️ A practicar</h3>
+                    
+                    <!-- ESCENA PIXEL ART DEL MOSTRADOR -->
+                    <div class="scene-container" id="scene-container">
+                        <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena del mostrador del refugio"></canvas>
+                        <div class="scene-overlay" id="scene-overlay"></div>
+                    </div>
 
-                <div class="result-panel hidden" id="result-panel" aria-live="polite">
-                    <div class="result-message" id="result-message"></div>
-                    <div class="result-table" id="result-table"></div>
+                    <div class="editor-wrap" id="editor-wrap">
+                        <div class="prompt-box" id="prompt-box" aria-label="Consigna">
+                            <p id="prompt-text"></p>
+                        </div>
+
+                        <div class="editor-toolbar">
+                            <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)"><img id="run-icon" src="" alt="" aria-hidden="true"> Ejecutar</button>
+                            <button id="clear-btn" class="btn" title="Limpiar"><img id="clear-icon" src="" alt="" aria-hidden="true"> Limpiar</button>
+                            <button id="hint-btn" class="btn" title="Pista"><img id="hint-icon" src="" alt="" aria-hidden="true"> Pista</button>
+                            <button id="solution-btn" class="btn" title="Ver solución"><img id="solution-icon" src="" alt="" aria-hidden="true"> Solución</button>
+                        </div>
+
+                        <label class="editor-label" for="sql-editor">Tu consulta SQL:</label>
+                        <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="Escribe tu consulta aquí..."></textarea>
+
+                        <div class="result-panel hidden" id="result-panel" aria-live="polite">
+                            <div class="result-message" id="result-message"></div>
+                            <div class="result-table" id="result-table"></div>
+                        </div>
+
+                        <div class="explanation-box hidden" id="explanation-box"></div>
+
+                        <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
+                    </div>
                 </div>
-
-                <div class="explanation-box hidden" id="explanation-box"></div>
-
-                <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
             </section>
         </main>
     </div>

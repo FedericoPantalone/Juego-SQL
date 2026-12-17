@@ -23,6 +23,9 @@ class MockAudioContext {
         this._nodes.push(osc);
         return osc;
     }
+    createDelay() {
+        return { delayTime: { value: 0 }, connect: () => {} };
+    }
     close() {}
 }
 
