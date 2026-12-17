@@ -35,9 +35,6 @@ let learningStep = 'lesson';
 let lessonScrollPosition = 0;
 
 /** @type {boolean} */
-let hintIndex = 0;
-
-/** @type {boolean} */
 let usedHelp = false;
 
 // ============================================
