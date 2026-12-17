@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL Quest: El Refugio</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+</head>
+<body>
+    <div class="app">
+        <!-- CABECERA -->
+        <header class="header">
+            <h1 class="title">SQL Quest: El Refugio 🐱</h1>
+            <div class="header-controls">
+                <div class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></div>
+                <div class="audio-controls">
+                    <label class="toggle" title="Música">
+                        <input type="checkbox" id="music-toggle" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-icon" aria-hidden="true">🎵</span>
+                    </label>
+                    <label class="toggle" title="Efectos">
+                        <input type="checkbox" id="sfx-toggle" checked>
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-icon" aria-hidden="true">🔊</span>
+                    </label>
+                    <button class="sound-btn" id="sound-btn" title="Activar sonido">🔇 Activar audio</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- CUERPO PRINCIPAL -->
+        <main class="main">
+            <!-- PANEL IZQUIERDO: NIVELES + ESQUEMA -->
+            <aside class="sidebar" role="complementary" aria-label="Niveles y esquema">
+                <!-- Estadísticas por dificultad -->
+                <nav class="stats-bar" aria-label="Progreso por dificultad">
+                    <div class="stat" id="stat-basico" title="Básico"><span class="stat-label">Básico</span> <span class="stat-value" id="stats-basico">0/5</span></div>
+                    <div class="stat" id="stat-intermedio" title="Intermedio"><span class="stat-label">Intermedio</span> <span class="stat-value" id="stats-intermedio">0/5</span></div>
+                    <div class="stat" id="stat-avanzado" title="Avanzado"><span class="stat-label">Avanzado</span> <span class="stat-value" id="stats-avanzado">0/5</span></div>
+                    <div class="stat" id="stat-experto" title="Experto"><span class="stat-label">Experto</span> <span class="stat-value" id="stats-experto">0/5</span></div>
+                </nav>
+
+                <!-- Lista de niveles -->
+                <section class="levels-panel" aria-labelledby="levels-title">
+                    <h2 id="levels-title">Casos</h2>
+                    <div class="level-list" id="level-list" role="list"></div>
+                </section>
+
+                <!-- Esquema de la BD -->
+                <section class="schema-panel" id="schema-panel" aria-labelledby="schema-title">
+                    <h2 id="schema-title">📚 Los libros del refugio</h2>
+                    <div class="schema-content" id="schema-content"></div>
+                </section>
+
+                <!-- Galería de gatos -->
+                <section class="cats-panel" aria-labelledby="cats-title">
+                    <h2 id="cats-title">🐱 Gatos del refugio</h2>
+                    <div class="cat-gallery" id="cat-gallery" role="list"></div>
+                </section>
+            </aside>
+
+            <!-- PANEL CENTRAL: CASO ACTIVO -->
+            <section class="case-panel" aria-labelledby="case-title">
+                <header class="case-header">
+                    <h2 id="case-title">Caso activo</h2>
+                    <div class="case-character" id="case-character"></div>
+                </header>
+
+                <div class="prompt-box" id="prompt-box" aria-label="Consigna">
+                    <p id="prompt-text"></p>
+                </div>
+
+                <div class="editor-toolbar">
+                    <button id="run-btn" class="btn primary" title="Ejecutar (Ctrl+Enter)">▶ Ejecutar</button>
+                    <button id="clear-btn" class="btn" title="Limpiar">🗑 Limpiar</button>
+                    <button id="hint-btn" class="btn" title="Pista">💡 Pista</button>
+                    <button id="solution-btn" class="btn" title="Ver solución">👀 Solución</button>
+                </div>
+
+                <label class="editor-label" for="sql-editor">Tu consulta SQL:</label>
+                <textarea id="sql-editor" class="sql-editor" spellcheck="false" aria-label="Editor SQL" placeholder="Escribe tu consulta aquí..."></textarea>
+
+                <div class="result-panel hidden" id="result-panel" aria-live="polite">
+                    <div class="result-message" id="result-message"></div>
+                    <div class="result-table" id="result-table"></div>
+                </div>
+
+                <div class="explanation-box hidden" id="explanation-box"></div>
+
+                <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;">Siguiente caso →</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL FICHA GATO -->
+    <div class="modal hidden" id="cat-modal" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+        <div class="modal-content" id="cat-modal-content"></div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script type="module" src="src/app.js"></script>
+</body>
+</html>

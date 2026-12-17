@@ -1,0 +1,26 @@
+{
+  "name": "sql-quest-el-refugio",
+  "version": "1.0.0",
+  "description": "Juego para aprender SQL ambientado en un refugio de gatos. Sin dependencias de terceros en runtime, solo sql.js (MIT) servido localmente.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/**/*.test.mjs",
+    "dev": "node scripts/dev-server.mjs",
+    "check-assets": "node scripts/check-assets.mjs",
+    "prepare-pages": "node scripts/prepare-pages.mjs"
+  },
+  "keywords": [
+    "sql",
+    "educational",
+    "game",
+    "sqlite",
+    "wasm"
+  ],
+  "author": "Federico Pantalone",
+  "license": "MIT",
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "jsdom": "^31.3.0",
+    "sql.js": "1.17.0"
+  }
+}

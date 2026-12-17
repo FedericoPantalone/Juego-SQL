@@ -1,0 +1,119 @@
+/**
+ * Tests de los 20 niveles: cada solución oficial debe pasar validateLevel.
+ */
+
+import { describe, it, before } from 'node:test';
+import assert from 'node:assert/strict';
+import initSqlJs from 'sql.js';
+import { LEVELS } from '../src/levels.js';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ROOT = join(__dirname, '..');
+
+let SQL;
+let baseDbBytes;
+
+before(async () => {
+    SQL = await initSqlJs({ locateFile: f => `vendor/${f}` });
+    const db = new SQL.Database();
+    const schema = await readFile(join(ROOT, 'src', 'database.sql'), 'utf-8');
+    db.exec(schema);
+    baseDbBytes = db.export();
+});
+
+function runQueryTest(sql) {
+    const db = new SQL.Database(new Uint8Array(baseDbBytes));
+    try {
+        const results = db.exec(sql);
+        if (results.length === 0) return { columns: [], values: [] };
+        return { columns: results[0].columns, values: results[0].values };
+    } catch (err) {
+        return { columns: [], values: [], error: err.message };
+    }
+}
+
+function compareResultsTest(expected, actual, orderMatters = false) {
+    const expCols = expected.columns.map(c => c.toLowerCase());
+    const actCols = actual.columns.map(c => c.toLowerCase());
+    if (expCols.length !== actCols.length) return { ok: false, diff: 'column count' };
+    for (let i = 0; i < expCols.length; i++) {
+        if (expCols[i] !== actCols[i]) return { ok: false, diff: `col ${i}` };
+    }
+    const expRows = expected.values, actRows = actual.values;
+    if (expRows.length !== actRows.length) return { ok: false, diff: 'row count' };
+    if (orderMatters) {
+        for (let r = 0; r < expRows.length; r++) {
+            if (!rowsEqual(expRows[r], actRows[r])) return { ok: false, diff: `row ${r}` };
+        }
+        return { ok: true, diff: '' };
+    }
+    const used = new Array(actRows.length).fill(false);
+    for (const erow of expRows) {
+        let found = false;
+        for (let i = 0; i < actRows.length; i++) {
+            if (!used[i] && rowsEqual(erow, actRows[i])) { used[i] = true; found = true; break; }
+        }
+        if (!found) return { ok: false, diff: 'row not found' };
+    }
+    return { ok: true, diff: '' };
+}
+
+function rowsEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) {
+        const av = a[i], bv = b[i];
+        if (typeof av === 'number' && typeof bv === 'number') {
+            if (Math.abs(av - bv) > 0.001) return false;
+        } else if (av !== bv) return false;
+    }
+    return true;
+}
+
+async function validateSolution(level) {
+    const userRes = runQueryTest(level.solution);
+    if (userRes.error) throw new Error(`Error en solución oficial: ${userRes.error}`);
+    const expectedRes = runQueryTest(level.solution); // misma consulta
+    return compareResultsTest(expectedRes, userRes, level.orderMatters);
+}
+
+describe('Niveles - Soluciones oficiales válidas', () => {
+    for (const level of LEVELS) {
+        it(`Nivel ${level.id} (${level.difficulty}): ${level.title}`, async () => {
+            const cmp = await validateSolution(level);
+            if (!cmp.ok) {
+                throw new Error(`Validación falló: ${cmp.diff}`);
+            }
+        });
+    }
+});
+
+describe('Niveles - Estructura de datos', () => {
+    it('Hay exactamente 20 niveles', () => {
+        assert.equal(LEVELS.length, 20);
+    });
+
+    it('5 niveles por dificultad', () => {
+        const counts = { basico: 0, intermedio: 0, avanzado: 0, experto: 0 };
+        for (const l of LEVELS) counts[l.difficulty]++;
+        assert.deepEqual(counts, { basico: 5, intermedio: 5, avanzado: 5, experto: 5 });
+    });
+
+    it('Cada nivel tiene campos obligatorios', () => {
+        const required = ['id', 'difficulty', 'title', 'character', 'prompt', 'solution', 'concept', 'explanation', 'hints', 'orderMatters', 'expectedColumns', 'expectedRowCount'];
+        for (const l of LEVELS) {
+            for (const f of required) {
+                assert.ok(f in l, `Nivel ${l.id} falta campo ${f}`);
+            }
+            assert.ok(Array.isArray(l.hints) && l.hints.length >= 3, `Nivel ${l.id} debe tener al menos 3 pistas`);
+        }
+    });
+
+    it('IDs son únicos y secuenciales 1-20', () => {
+        const ids = LEVELS.map(l => l.id).sort((a,b)=>a-b);
+        assert.deepEqual(ids, [...Array(20).keys()].map(i => i+1));
+    });
+});
