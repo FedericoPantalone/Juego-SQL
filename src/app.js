@@ -296,9 +296,9 @@ function renderLevelList() {
                     data-level="${lvl.id}" ${locked ? 'disabled' : ''}>
                 <span class="level-num">Caso ${lvl.id}</span>
                 <span class="level-title">${lvl.title}</span>
-                ${solved ? `<span class="level-badge" title="Resuelto"><img src="${getIconDataURL('check', 14)}" alt="✓" aria-hidden="true"></span>` : ''}
-                ${withHelp ? `<span class="level-badge help" title="Con ayuda"><img src="${getIconDataURL('bulb', 14)}" alt="💡" aria-hidden="true"></span>` : ''}
-                ${locked ? `<span class="level-lock" title="Bloqueado"><img src="${getIconDataURL('lock', 14)}" alt="🔒" aria-hidden="true"></span>` : ''}
+                ${solved ? `<span class="level-badge" title="Resuelto"><img src="${getIconDataURL('check', 14)}" alt="Resuelto" aria-hidden="true"></span>` : ''}
+                ${withHelp ? `<span class="level-badge help" title="Con ayuda"><img src="${getIconDataURL('bulb', 14)}" alt="Ayuda" aria-hidden="true"></span>` : ''}
+                ${locked ? `<span class="level-lock" title="Bloqueado"><img src="${getIconDataURL('lock', 14)}" alt="Bloqueado" aria-hidden="true"></span>` : ''}
             </button>
         `;
     }).join('');

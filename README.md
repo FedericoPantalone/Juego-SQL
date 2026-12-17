@@ -1,4 +1,4 @@
-# SQL Quest: El Refugio 🐱
+# SQL Quest: El Refugio
 
 > Juego interactivo para aprender SQL desde cero, ambientado en un refugio de gatos.
 > **Sin dependencias de terceros en runtime** — solo `sql.js` (MIT) servido localmente.
@@ -6,13 +6,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-passing-green.svg)]()
 
-## 🎮 Jugar en línea
+## Jugar en línea
 
 **https://federicopantalone.github.io/Juego-SQL/**
 
 *(Requiere hacer público el repo y activar GitHub Pages en Settings → Pages → Branch: main)*
 
-## 📖 Cómo jugar
+## Cómo jugar
 
 1. **Elige dificultad** en las pestañas superiores (Básico → Intermedio → Avanzado → Experto).
 2. **Lee la consigna**: un personaje del refugio te pide algo ("Marta necesita ver todos los gatos negros").
@@ -22,7 +22,7 @@
 6. **Si fallas**: recibes una pista amable ("devolviste 7 filas, esperábamos 3") y puedes pedir hasta 3 pistas o ver la solución.
 7. **Tu progreso se guarda** automáticamente en el navegador.
 
-## 🏗️ Arquitectura
+## Arquitectura
 
 ```
 index.html          # Página principal
@@ -47,7 +47,7 @@ scripts/
   prepare-pages.mjs # Prepara deploy a GitHub Pages
 ```
 
-## 🛠️ Desarrollo local
+## Desarrollo local
 
 ```bash
 # Instalar dependencias (solo sql.js para dev)
@@ -67,7 +67,7 @@ npm run check-assets
 npm run prepare-pages
 ```
 
-## 🧪 Tests
+## Tests
 
 ```bash
 npm test
@@ -79,7 +79,7 @@ Ejecuta:
 - `sprites.test.mjs` — sprites 64×64, coherencia color/pelaje, rasgos únicos
 - `audio.test.mjs` — síntesis de tonos con OfflineAudioContext mock
 
-## 📚 Curriculum (20 casos)
+## Curriculum (20 casos)
 
 | Dificultad | Casos | Conceptos |
 |------------|-------|-----------|
@@ -88,33 +88,33 @@ Ejecuta:
 | **Avanzado** | 11–15 | `JOIN`, `HAVING`, `CASE`, subconsultas, `AVG` |
 | **Experto** | 16–20 | `WITH` (CTE), `UNION`, `ROW_NUMBER() OVER`, caso final combinado |
 
-## 🎨 Arte y audio — 100% propio
+## Arte y audio — 100% propio
 
 - **Pixel art**: 10 gatos únicos 64×64 generados por `sprites.js` (paleta por color, rasgos únicos, collar si adoptado). Sin archivos de imagen.
 - **Música**: Ambient 8-bit (~70 BPM, pentatónica, acordes lentos, variaciones) sintetizada con Web Audio API en `audio.js`.
 - **Efectos**: Click, éxito (arpejo), error (bloop), pista, desbloqueo — todos sintéticos.
 - **Fuentes**: Sistema (`system-ui`), sin Google Fonts ni descargas.
 
-## ⚖️ Licencias
+## Licencias
 
 - **Código del juego**: MIT (ver `LICENSE`)
 - **sql.js** (vendor/): MIT (ver `vendor/sql.js.LICENSE` y `THIRD_PARTY_NOTICES.md`)
 - **Datos, sprites, audio, textos**: Creados íntegramente para este proyecto, sin copyright de terceros.
 
-## 📦 Deploy a GitHub Pages
+## Deploy a GitHub Pages
 
 1. Sube a un repo **público** (Pages gratis requiere repo público).
 2. En Settings → Pages: **Source = "Deploy from a branch"**, **Branch = "main"**, **Folder = "/ (root)"**.
 3. La URL será: `https://<usuario>.github.io/<repo>/`
 4. El archivo `.nojekyll` evita que Jekyll ignore carpetas que empiezan por `_`.
 
-## 🤝 Contribuir
+## Contribuir
 
 1. Fork → rama → PR.
 2. Añade tests para nuevos niveles (`tests/levels.test.mjs`).
 3. Ejecuta `npm test` y `npm run check-assets` antes de PR.
 4. Respeta la regla de oro: **ningún recurso externo en runtime**.
 
-## 🗺️ Mapa de funcionalidades
+## Mapa de funcionalidades
 
 Ver `MAPA.md` para correspondencia archivo ↔ feature.

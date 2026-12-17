@@ -4,7 +4,7 @@
 
 ---
 
-## 🎮 Flujo principal de juego
+## Flujo principal de juego
 
 | Feature | Archivo(s) | Función clave |
 |---------|------------|---------------|
@@ -17,7 +17,7 @@
 
 ---
 
-## 📝 Casos (niveles)
+## Casos (niveles)
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
@@ -31,7 +31,7 @@
 
 ---
 
-## 🗄️ Base de datos
+## Base de datos
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
@@ -41,7 +41,7 @@
 
 ---
 
-## 🎨 Pixel art (sprites)
+## Pixel art (sprites)
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
@@ -56,7 +56,7 @@
 
 ---
 
-## 🔊 Audio (Web Audio API)
+## Audio (Web Audio API)
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
@@ -70,7 +70,7 @@
 
 ---
 
-## 🖥️ Interfaz de usuario
+## Interfaz de usuario
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
@@ -84,7 +84,7 @@
 
 ---
 
-## 🧪 Tests
+## Tests
 
 | Feature | Archivo | Qué verifica |
 |---------|---------|--------------|
@@ -95,7 +95,7 @@
 
 ---
 
-## 📦 Scripts y utilidades
+## Scripts y utilidades
 
 | Script | Propósito |
 |--------|-----------|
@@ -105,7 +105,7 @@
 
 ---
 
-## 📄 Documentación y legal
+## Documentación y legal
 
 | Archivo | Contenido |
 |---------|-----------|
@@ -118,7 +118,7 @@
 
 ---
 
-## 🔗 Dependencias externas (solo build)
+## Dependencias externas (solo build)
 
 | Paquete | Versión | Uso | Licencia |
 |---------|---------|-----|----------|
@@ -128,7 +128,7 @@
 
 ---
 
-## 🚀 Deploy GitHub Pages
+## Deploy GitHub Pages
 
 1. Repo **público** → Settings → Pages → Source: "Deploy from a branch", Branch: `main`, Folder: `/ (root)`.
 2. `.nojekyll` evita que Jekyll ignore `_vendor` etc.

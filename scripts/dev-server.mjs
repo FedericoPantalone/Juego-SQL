@@ -64,6 +64,6 @@ const server = createServer(async (req, res) => {
 
 const PORT = process.env.PORT || 5173;
 server.listen(PORT, () => {
-    console.log(`🚀 Dev server en http://localhost:${PORT}`);
+    console.log(`Dev server en http://localhost:${PORT}`);
     console.log(`   Sirviendo desde: ${ROOT}`);
 });

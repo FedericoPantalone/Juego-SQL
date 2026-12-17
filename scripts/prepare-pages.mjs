@@ -13,11 +13,11 @@ const __dirname = dirname(__filename);
 const ROOT = join(__dirname, '..');
 
 async function main() {
-    console.log('📦 Preparando para GitHub Pages...\n');
+    console.log(' Preparando para GitHub Pages...\n');
 
     // 1. Crear .nojekyll
     await writeFile(join(ROOT, '.nojekyll'), '');
-    console.log('✅ .nojekyll creado');
+    console.log('OK .nojekyll creado');
 
     // 2. Verificar archivos esenciales
     const essential = [
@@ -30,8 +30,12 @@ async function main() {
         'src/progress.js',
         'src/sprites.js',
         'src/audio.js',
+        'src/scene.js',
+        'src/icons.js',
         'vendor/sql-wasm.js',
         'vendor/sql-wasm.wasm',
+        'vendor/sql-wasm-browser.js',
+        'vendor/sql-wasm-browser.wasm',
         'vendor/sql.js.LICENSE',
         'LICENSE',
         'THIRD_PARTY_NOTICES.md',
@@ -42,21 +46,21 @@ async function main() {
     for (const f of essential) {
         try {
             await readFile(join(ROOT, f));
-            console.log(`✅ ${f}`);
+            console.log(`OK ${f}`);
         } catch {
-            console.log(`❌ FALTA: ${f}`);
+            console.log(`ERROR FALTA: ${f}`);
         }
     }
 
     // 3. Verificar que index.html no tiene referencias a node_modules
     const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
     if (html.includes('node_modules')) {
-        console.log('⚠️  index.html referencia node_modules (debería usar vendor/)');
+        console.log('AVISO  index.html referencia node_modules (debería usar vendor/)');
     } else {
-        console.log('✅ index.html usa rutas correctas');
+        console.log('OK index.html usa rutas correctas');
     }
 
-    console.log('\n📋 Para deploy en GitHub Pages:');
+    console.log('\n Para deploy en GitHub Pages:');
     console.log('   1. Haz push a main');
     console.log('   2. En Settings > Pages: Source = "Deploy from a branch", Branch = "main", Folder = "/ (root)"');
     console.log('   3. URL: https://federicopantalone.github.io/Juego-SQL/');

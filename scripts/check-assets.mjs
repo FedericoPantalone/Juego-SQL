@@ -77,7 +77,7 @@ async function walkDir(dir, files = []) {
 }
 
 async function main() {
-    console.log('🔍 Verificando regla de oro: sin recursos de terceros...\n');
+    console.log(' Verificando regla de oro: sin recursos de terceros...\n');
 
     const files = await walkDir(ROOT);
     let totalViolations = 0;
@@ -85,7 +85,7 @@ async function main() {
     for (const file of files) {
         const violations = await scanFile(file);
         if (violations.length > 0) {
-            console.log(`❌ ${file.replace(ROOT + '/', '')}`);
+            console.log(`ERROR ${file.replace(ROOT + '/', '')}`);
             for (const v of violations) {
                 console.log(`   Línea ${v.line}: ${v.match}`);
             }
@@ -94,13 +94,13 @@ async function main() {
     }
 
     // Verificar que sql.js está en vendor y su licencia
-    const vendorFiles = ['vendor/sql-wasm.js', 'vendor/sql-wasm.wasm', 'vendor/sql.js.LICENSE'];
+    const vendorFiles = ['vendor/sql-wasm.js', 'vendor/sql-wasm.wasm', 'vendor/sql-wasm-browser.js', 'vendor/sql-wasm-browser.wasm', 'vendor/sql.js.LICENSE'];
     for (const f of vendorFiles) {
         try {
             await readFile(join(ROOT, f));
-            console.log(`✅ ${f} presente`);
+            console.log(`OK ${f} presente`);
         } catch {
-            console.log(`⚠️  ${f} NO ENCONTRADO`);
+            console.log(`AVISO  ${f} NO ENCONTRADO`);
         }
     }
 
@@ -108,13 +108,13 @@ async function main() {
     for (const f of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) {
         try {
             await readFile(join(ROOT, f));
-            console.log(`✅ ${f} presente`);
+            console.log(`OK ${f} presente`);
         } catch {
-            console.log(`⚠️  ${f} NO ENCONTRADO`);
+            console.log(`AVISO  ${f} NO ENCONTRADO`);
         }
     }
 
-    console.log(`\n${totalViolations === 0 ? '✅' : '❌'} Total violaciones: ${totalViolations}`);
+    console.log(`\n${totalViolations === 0 ? 'OK' : 'ERROR'} Total violaciones: ${totalViolations}`);
 
     if (totalViolations > 0) {
         process.exit(1);
