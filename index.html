@@ -86,12 +86,6 @@
                 <div class="learning-step-box hidden" id="practice-box" aria-labelledby="practice-title">
                     <h3 id="practice-title">A practicar</h3>
                     
-                    <!-- ESCENA PIXEL ART DEL MOSTRADOR -->
-                    <div class="scene-container" id="scene-container">
-                        <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena del mostrador del refugio"></canvas>
-                        <div class="scene-overlay" id="scene-overlay"></div>
-                    </div>
-
                     <div class="editor-wrap" id="editor-wrap">
                         <div class="prompt-box" id="prompt-box" aria-label="Consigna">
                             <p id="prompt-text"></p>
@@ -116,6 +110,13 @@
 
                         <button id="next-level-btn" class="btn primary hidden" style="margin-top: 1rem;"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
                     </div>
+                </div>
+
+                <!-- ESCENA PIXEL ART DEL MOSTRADOR (fuera del paso de práctica para que
+                     se vea también durante la historia, con el cliente entrando) -->
+                <div class="scene-container" id="scene-container">
+                    <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena del mostrador del refugio"></canvas>
+                    <div class="scene-overlay" id="scene-overlay"></div>
                 </div>
             </section>
         </main>
