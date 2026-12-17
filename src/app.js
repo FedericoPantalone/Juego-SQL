@@ -7,7 +7,7 @@
 import { initEngine, runQuery, friendlyError, compareResults } from './engine.js';
 import { LEVELS, getLevel, getLevelsByDifficulty, validateLevel } from './levels.js';
 import { loadProgress, saveProgress, markSolved, isSolved, getNextUnsolved, getDifficultyStats, setAudioPrefs } from './progress.js';
-import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache } from './sprites.js';
+import { generateCatSprite, getCatSpriteDataURL, generateDuenoSprite, generateAdoptionSprite, warmupSpriteCache, drawCatSprite } from './sprites.js';
 import { initAudio, onUserInteraction, setMusicEnabled, setSfxEnabled, getAudioPrefs, playClick, playSuccess, playError, playHint, playUnlock } from './audio.js';
 import { generateIcon, getIconDataURL, injectIcons } from './icons.js';
 
