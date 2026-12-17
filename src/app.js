@@ -555,3 +555,6 @@ function bindEvents() {
 // ============================================
 
 export { currentLevel, currentDifficulty, selectLevel, runUserQuery, validateLevel };
+
+// Arrancar la app cuando el DOM esté listo (type=module ya hace defer)
+initApp().catch(err => console.error('Error iniciando app:', err));
