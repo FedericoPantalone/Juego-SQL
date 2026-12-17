@@ -231,6 +231,8 @@ function renderCurrentStep() {
         $.lessonContent.innerHTML = formatLesson(currentLevel.lesson);
     } else if (learningStep === 'story' && $.storyContent) {
         $.storyContent.innerHTML = formatStory(currentLevel.story);
+    } else if (learningStep === 'practice' && $.promptText) {
+        $.promptText.innerHTML = formatTask(currentLevel.task);
     }
 }
 
@@ -245,6 +247,11 @@ function nextLearningStep() {
             // El cliente ya entró con selectLevel
         }
     }
+}
+
+/** Formatea la tarea con las mismas reglas que la lección. */
+function formatTask(text) {
+    return formatLesson(text);
 }
 
 /** Formatea la lección con markdown simple. */

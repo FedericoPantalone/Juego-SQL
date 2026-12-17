@@ -6,6 +6,8 @@
  * @module scene
  */
 
+import { playClientEnter, playClientExit } from './audio.js';
+
 // ============================================
 // PALETA DE COLORES DE LA ESCENA
 // ============================================
