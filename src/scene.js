@@ -632,7 +632,8 @@ export function initScene(canvas) {
     canvas.height = displayH * dpr;
     canvas.style.width = displayW + 'px';
     canvas.style.height = displayH + 'px';
-    sceneCtx.scale(dpr, dpr);
+    // La escena se dibuja en un espacio de 2x el logico (pixel art) para llenar el canvas
+    sceneCtx.scale(dpr * 2, dpr * 2);
 
     // Iniciar bucle de animación
     lastFrameTime = performance.now();
