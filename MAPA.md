@@ -68,11 +68,11 @@
 | Computadora / monitor ampliado | `src/scene.js` | `drawComputer()`: cuerpo `(70,3,236,130)` y pantalla `(78,12,220,112)`; el editor real es el overlay DOM `#monitor-ui` sobre esa pantalla |
 | Periféricos | `src/scene.js` | `drawKeyboard()` (carcasa trapezoidal, filas de teclas, barra espaciadora y bloque numérico), `drawMouse()` (ovalado por filas, rueda y botones), `drawPeripherals()` entre monitor y carpeta |
 | Carpeta dibujada y hotspot | `src/scene.js` + `src/app.js` + `styles.css` | `drawFolder()` en el escritorio (`x≈278,y≈133`), `pulseFolder()`, `#folder-hotspot` (`left:86.9%; top:73.9%`) |
-| Clientes que llegan al mostrador | `src/scene.js` | `startClientEntrance(character, { story, task })`, `startClientExit()`, `CLIENT_DATA` |
-| Burbuja interactiva del cliente | `src/scene.js` | `bubbleMode` (`alert` `!` → `story` → `task` → `closed`/`reaction`), `advanceClientBubble()`, `closeClientBubble()`, X dibujada y `getScenePoint()` para hit-testing; en práctica se limita a la zona izquierda (`maxBubbleW ≈ 62`), en historia/éxito `≈ 134` |
+| Clientes que llegan al mostrador | `src/scene.js` | `startClientEntrance(character, { story, task })`, `startClientExit()`, `CLIENT_DATA`; `drawClient()` los dibuja grandes y detallados (peinado, ropa, accesorio y reacción) |
+| Burbuja interactiva del cliente | `src/scene.js` | `bubbleMode` (`alert` `!` → `story` → `task` → `closed`/`reaction`), `advanceClientBubble()`, `closeClientBubble()`, X dibujada y `getScenePoint()` para hit-testing; `!` y «¡Gracias!» arriba a la izquierda (`maxBubbleW=110`), historia y tarea ancladas abajo sobre el escritorio (`bottomAligned`, `bottomY=175`, `maxBubbleW=220`) |
 | Interacción con ratón en la escena | `src/scene.js` | `handleSceneClick()`, `handleSceneMove()` (cursor pointer sobre cliente/X), listeners en `initScene()` |
 | Reacción de éxito | `src/scene.js` | `startClientReaction()` (corazoncitos + burbuja "¡Gracias!") |
-| Burbuja de diálogo | `src/scene.js` | `drawSpeechBubble()`, `drawClientBubble()`, `cleanDialogue()`, `wrapLines()` (se dibuja por delante del monitor) |
+| Burbuja de diálogo | `src/scene.js` | `drawSpeechBubble()`, `drawClientBubble()`, `cleanDialogue()`, `wrapLines()` (se dibuja por delante del monitor; `bottomAligned`/`bottomY` la anclan abajo con cola superior izquierda) |
 | Modos de escena | `src/scene.js` | `setSceneMode('idle'\|'story'\|'practice'\|'success')`, `getSceneMode()` |
 | Ciclo de vida | `src/scene.js` | `clearClient()`, `stopScene()`, `getSceneCanvas()`, `resetScene()` |
 

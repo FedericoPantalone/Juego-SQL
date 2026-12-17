@@ -62,7 +62,7 @@ const C = {
     white: '#FFFDF8',
 
     skin: ['#F2C9A0', '#D9A47A', '#B87E5A'],
-    hair: ['#4A3A34', '#8A5A3C', '#C9A88F', '#6B6480', '#2E2B3A'],
+    hair: ['#4A3A34', '#8A5A3C', '#C97B5A', '#6B6480', '#2E2B3A'],
     shirts: ['#F7B7C9', '#A8D8EA', '#C9B6E4', '#B8E6D2', '#FFD9A0'],
     pants: '#4A4358',
 
@@ -751,20 +751,29 @@ function drawFolder(ctx) {
 // CLIENTES
 // ============================================
 
+/**
+ * Dibuja al cliente que pide ayuda, grande y con rasgos propios:
+ * pelo, ropa, accesorio, parpadeo y reacción de éxito.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {{ name: string, shirt: number, hair: number, skin: number, accessory: string }} client
+ * @param {number} progress
+ * @param {'entering'|'idle'|'exiting'|'reacting'} state
+ */
 function drawClient(ctx, client, progress, state) {
-    const homeX = 10;
-    const clientX = -56 + (homeX + 56) * progress;
+    const homeX = 1;
+    const clientX = -64 + (homeX + 64) * progress;
+    const L = clientX;
     const bob = state === 'entering' || state === 'exiting'
         ? Math.sin(performance.now() / 110) * 1.5
         : 0;
     const reactionBounce = state === 'reacting'
         ? Math.sin(reactionTimer / 60) * 2
         : 0;
-    const baseY = 96 + bob + reactionBounce;
+    const baseY = 98 + bob + reactionBounce;
 
     // Zona clickeable del cliente (coordenadas lógicas de la escena)
     if (state === 'idle' || state === 'reacting') {
-        clientHitRect = { x: clientX + 2, y: baseY - 16, w: 32, h: 44 };
+        clientHitRect = { x: clientX, y: baseY - 42, w: 48, h: 70 };
     } else {
         clientHitRect = null;
     }
@@ -772,92 +781,264 @@ function drawClient(ctx, client, progress, state) {
     const shirt = C.shirts[client.shirt % C.shirts.length];
     const hair = C.hair[client.hair % C.hair.length];
     const skin = C.skin[client.skin % C.skin.length];
+    const skinShade = 'rgba(92, 58, 40, 0.22)';
+    const faceShade = 'rgba(92, 58, 40, 0.10)';
+    const clothShade = 'rgba(46, 43, 58, 0.18)';
+    const clothLight = 'rgba(255, 253, 248, 0.35)';
+    const hairShade = 'rgba(46, 43, 58, 0.18)';
+    const hairShine = 'rgba(255, 253, 248, 0.24)';
 
     // Piernas (quedan ocultas por el mostrador)
-    px(ctx, clientX + 9, baseY + 30, 7, 24, C.pants);
-    px(ctx, clientX + 20, baseY + 30, 7, 24, C.pants);
-    px(ctx, clientX + 7, baseY + 52, 11, 3, C.ink);
-    px(ctx, clientX + 19, baseY + 52, 11, 3, C.ink);
+    px(ctx, L + 14, baseY + 30, 8, 24, C.pants);
+    px(ctx, L + 26, baseY + 30, 8, 24, C.pants);
 
-    // Torso
-    px(ctx, clientX + 5, baseY + 10, 26, 22, shirt);
-    px(ctx, clientX + 5, baseY + 10, 26, 2, C.paperDim);
-    px(ctx, clientX + 7, baseY + 13, 22, 1, C.shadowSoft);
+    // Torso con hombros redondeados
+    px(ctx, L + 10, baseY + 2, 28, 42, shirt);
+    px(ctx, L + 7, baseY + 4, 34, 40, shirt);
+    px(ctx, L + 6, baseY + 7, 36, 37, shirt);
+    // Volumen de la camiseta
+    px(ctx, L + 38, baseY + 8, 4, 20, clothShade);
+    px(ctx, L + 6, baseY + 10, 2, 18, clothShade);
+    px(ctx, L + 11, baseY + 4, 7, 2, clothLight);
+    px(ctx, L + 12, baseY + 6, 3, 1, clothLight);
 
-    // Cuello y cabeza
-    px(ctx, clientX + 11, baseY + 7, 14, 4, skin);
-    px(ctx, clientX + 6, baseY - 14, 24, 22, skin);
-    px(ctx, clientX + 6, baseY - 14, 24, 2, C.shadowSoft);
+    // Cuello de la camiseta y cuello
+    px(ctx, L + 17, baseY + 2, 14, 3, clothShade);
+    px(ctx, L + 19, baseY - 2, 10, 7, skin);
+    px(ctx, L + 19, baseY - 2, 10, 3, skinShade);
+    px(ctx, L + 18, baseY + 5, 12, 1, clothShade);
+    px(ctx, L + 20, baseY + 6, 8, 1, clothLight);
 
-    // Pelo
-    px(ctx, clientX + 5, baseY - 16, 26, 7, hair);
-    px(ctx, clientX + 5, baseY - 16, 3, 13, hair);
-    px(ctx, clientX + 28, baseY - 16, 3, 13, hair);
+    // Botones de la camisa
+    px(ctx, L + 23, baseY + 10, 2, 2, clothShade);
+    px(ctx, L + 23, baseY + 16, 2, 2, clothShade);
+    px(ctx, L + 23, baseY + 22, 2, 2, clothShade);
+
+    // Mangas
+    px(ctx, L + 1, baseY + 8, 6, 17, shirt);
+    px(ctx, L + 41, baseY + 8, 6, 17, shirt);
+    px(ctx, L + 1, baseY + 8, 6, 2, clothLight);
+    px(ctx, L + 41, baseY + 8, 6, 2, clothLight);
+    px(ctx, L + 1, baseY + 21, 6, 4, clothShade);
+    px(ctx, L + 41, baseY + 21, 6, 4, clothShade);
+
+    // Manos apoyadas en el mostrador
+    px(ctx, L + 2, baseY + 23, 4, 5, skin);
+    px(ctx, L + 42, baseY + 23, 4, 5, skin);
+    px(ctx, L + 3, baseY + 26, 2, 1, skinShade);
+    px(ctx, L + 43, baseY + 26, 2, 1, skinShade);
+
+    // Pelo trasero
+    px(ctx, L + 8, baseY - 36, 32, 20, hair);
+    px(ctx, L + 6, baseY - 32, 36, 24, hair);
     if (client.hair === 2) {
-        px(ctx, clientX + 3, baseY - 12, 3, 17, hair);
-        px(ctx, clientX + 30, baseY - 12, 3, 17, hair);
-    }
-    if (client.hair === 4) {
-        px(ctx, clientX + 4, baseY - 18, 28, 4, hair);
-        px(ctx, clientX + 3, baseY - 15, 3, 6, hair);
+        // Melena larga cayendo sobre los hombros
+        px(ctx, L + 4, baseY - 28, 7, 34, hair);
+        px(ctx, L + 37, baseY - 28, 7, 34, hair);
+        px(ctx, L + 5, baseY + 6, 5, 5, hair);
+        px(ctx, L + 38, baseY + 6, 5, 5, hair);
+        px(ctx, L + 4, baseY, 2, 10, hairShade);
+        px(ctx, L + 42, baseY, 2, 10, hairShade);
     }
 
-    // Ojos
-    if (clientBlinking) {
-        px(ctx, clientX + 11, baseY - 5, 3, 1, C.ink);
-        px(ctx, clientX + 20, baseY - 5, 3, 1, C.ink);
+    // Orejas
+    px(ctx, L + 7, baseY - 21, 3, 8, skin);
+    px(ctx, L + 38, baseY - 21, 3, 8, skin);
+    px(ctx, L + 8, baseY - 19, 1, 4, skinShade);
+    px(ctx, L + 39, baseY - 19, 1, 4, skinShade);
+
+    // Cara redondeada
+    px(ctx, L + 12, baseY - 31, 24, 31, skin);
+    px(ctx, L + 10, baseY - 28, 28, 25, skin);
+    px(ctx, L + 12, baseY - 4, 24, 4, skin);
+    px(ctx, L + 35, baseY - 26, 3, 20, faceShade);
+    px(ctx, L + 13, baseY - 3, 22, 3, faceShade);
+
+    // Pelo: corona común y brillo
+    px(ctx, L + 12, baseY - 37, 24, 2, hair);
+    px(ctx, L + 9, baseY - 36, 30, 4, hair);
+    px(ctx, L + 8, baseY - 33, 32, 6, hair);
+    px(ctx, L + 12, baseY - 35, 8, 1, hairShine);
+    px(ctx, L + 10, baseY - 33, 4, 1, hairShine);
+    px(ctx, L + 37, baseY - 30, 3, 2, hairShade);
+
+    // Estilos de flequillo y patillas
+    if (client.hair === 0) {
+        // Bob con flequillo y pinza
+        px(ctx, L + 8, baseY - 29, 3, 21, hair);
+        px(ctx, L + 37, baseY - 29, 3, 21, hair);
+        px(ctx, L + 10, baseY - 29, 28, 3, hair);
+        px(ctx, L + 21, baseY - 27, 6, 2, skin);
+        px(ctx, L + 30, baseY - 30, 4, 2, C.mint);
+        px(ctx, L + 31, baseY - 30, 1, 1, C.white);
+        px(ctx, L + 8, baseY - 9, 3, 1, hairShade);
+        px(ctx, L + 37, baseY - 9, 3, 1, hairShade);
+    } else if (client.hair === 1) {
+        // Pelo corto despeinado
+        px(ctx, L + 13, baseY - 40, 4, 4, hair);
+        px(ctx, L + 20, baseY - 41, 5, 5, hair);
+        px(ctx, L + 28, baseY - 39, 4, 4, hair);
+        px(ctx, L + 34, baseY - 37, 3, 3, hair);
+        px(ctx, L + 8, baseY - 31, 3, 8, hair);
+        px(ctx, L + 37, baseY - 31, 3, 8, hair);
+        px(ctx, L + 10, baseY - 28, 6, 4, hair);
+        px(ctx, L + 19, baseY - 28, 5, 3, hair);
+        px(ctx, L + 27, baseY - 28, 7, 4, hair);
+        px(ctx, L + 34, baseY - 28, 4, 3, hair);
+    } else if (client.hair === 2) {
+        // Melena larga con raya lateral
+        px(ctx, L + 6, baseY - 31, 5, 17, hair);
+        px(ctx, L + 37, baseY - 31, 5, 17, hair);
+        px(ctx, L + 11, baseY - 28, 17, 4, hair);
+        px(ctx, L + 10, baseY - 27, 5, 3, hair);
+        px(ctx, L + 27, baseY - 29, 7, 3, hair);
+        px(ctx, L + 33, baseY - 28, 5, 3, hair);
+        px(ctx, L + 11, baseY - 29, 4, 2, C.rose);
+        px(ctx, L + 12, baseY - 29, 1, 1, C.white);
+        px(ctx, L + 6, baseY + 2, 5, 2, hairShade);
+        px(ctx, L + 37, baseY + 2, 5, 2, hairShade);
+    } else if (client.hair === 3) {
+        // Peinado engominado con raya
+        px(ctx, L + 8, baseY - 31, 3, 10, hair);
+        px(ctx, L + 37, baseY - 31, 3, 9, hair);
+        px(ctx, L + 10, baseY - 28, 10, 4, hair);
+        px(ctx, L + 25, baseY - 27, 13, 3, hair);
+        px(ctx, L + 20, baseY - 27, 5, 2, skin);
     } else {
-        px(ctx, clientX + 11, baseY - 6, 3, 3, C.ink);
-        px(ctx, clientX + 20, baseY - 6, 3, 3, C.ink);
-        px(ctx, clientX + 12, baseY - 6, 1, 1, C.white);
-        px(ctx, clientX + 21, baseY - 6, 1, 1, C.white);
+        // Rizos cortos
+        px(ctx, L + 10, baseY - 40, 8, 4, hair);
+        px(ctx, L + 17, baseY - 42, 10, 5, hair);
+        px(ctx, L + 27, baseY - 40, 9, 4, hair);
+        px(ctx, L + 8, baseY - 32, 3, 10, hair);
+        px(ctx, L + 37, baseY - 32, 3, 10, hair);
+        px(ctx, L + 10, baseY - 28, 5, 3, hair);
+        px(ctx, L + 17, baseY - 28, 6, 3, hair);
+        px(ctx, L + 25, baseY - 28, 6, 3, hair);
+        px(ctx, L + 33, baseY - 28, 5, 3, hair);
     }
 
-    // Mejillas y boca
-    px(ctx, clientX + 8, baseY - 1, 3, 2, C.rose);
-    px(ctx, clientX + 25, baseY - 1, 3, 2, C.rose);
-    px(ctx, clientX + 15, baseY + 1, 6, 1, C.inkSoft);
-    px(ctx, clientX + 17, baseY + 2, 2, 1, C.roseDark);
+    // Cejas
+    px(ctx, L + 15, baseY - 24, 5, 1, C.inkSoft);
+    px(ctx, L + 28, baseY - 24, 5, 1, C.inkSoft);
 
-    // Brazos
-    px(ctx, clientX + 2, baseY + 13, 5, 17, skin);
-    px(ctx, clientX + 29, baseY + 13, 5, 17, skin);
-    px(ctx, clientX + 2, baseY + 28, 5, 3, skin);
-    px(ctx, clientX + 29, baseY + 28, 5, 3, skin);
+    // Ojos grandes con brillo
+    if (clientBlinking) {
+        px(ctx, L + 15, baseY - 18, 5, 1, C.ink);
+        px(ctx, L + 28, baseY - 18, 5, 1, C.ink);
+    } else {
+        px(ctx, L + 15, baseY - 20, 5, 6, C.ink);
+        px(ctx, L + 28, baseY - 20, 5, 6, C.ink);
+        px(ctx, L + 16, baseY - 19, 2, 2, C.white);
+        px(ctx, L + 29, baseY - 19, 2, 2, C.white);
+        px(ctx, L + 18, baseY - 16, 1, 1, '#8E88A0');
+        px(ctx, L + 31, baseY - 16, 1, 1, '#8E88A0');
+    }
 
-    // Accesorios
-    if (client.accessory === 'clipboard') {
-        px(ctx, clientX + 1, baseY + 18, 10, 14, C.paper);
-        px(ctx, clientX + 1, baseY + 18, 10, 1, C.ink);
-        px(ctx, clientX + 1, baseY + 31, 10, 1, C.ink);
-        px(ctx, clientX + 1, baseY + 18, 1, 14, C.ink);
-        px(ctx, clientX + 10, baseY + 18, 1, 14, C.ink);
-        px(ctx, clientX + 3, baseY + 21, 6, 1, C.blueDark);
-        px(ctx, clientX + 3, baseY + 24, 5, 1, C.inkSoft);
-        px(ctx, clientX + 3, baseY + 27, 6, 1, C.inkSoft);
+    // Nariz, mejillas y sonrisa
+    px(ctx, L + 23, baseY - 13, 3, 2, skinShade);
+    px(ctx, L + 12, baseY - 11, 4, 2, C.rose);
+    px(ctx, L + 32, baseY - 11, 4, 2, C.rose);
+    px(ctx, L + 20, baseY - 8, 2, 1, C.inkSoft);
+    px(ctx, L + 26, baseY - 8, 2, 1, C.inkSoft);
+    px(ctx, L + 21, baseY - 7, 6, 1, C.inkSoft);
+    px(ctx, L + 22, baseY - 6, 4, 1, C.rose);
+
+    // Detalles propios de cada personaje
+    if (client.accessory === 'tie') {
+        // Gafas del director
+        const gy = baseY - 22;
+        px(ctx, L + 13, gy, 9, 1, C.ink);
+        px(ctx, L + 13, gy + 9, 9, 1, C.ink);
+        px(ctx, L + 13, gy, 1, 10, C.ink);
+        px(ctx, L + 21, gy, 1, 10, C.ink);
+        px(ctx, L + 26, gy, 9, 1, C.ink);
+        px(ctx, L + 26, gy + 9, 9, 1, C.ink);
+        px(ctx, L + 26, gy, 1, 10, C.ink);
+        px(ctx, L + 34, gy, 1, 10, C.ink);
+        px(ctx, L + 22, gy + 3, 4, 1, C.ink);
+        px(ctx, L + 9, gy + 2, 4, 1, C.ink);
+        px(ctx, L + 35, gy + 2, 4, 1, C.ink);
+        px(ctx, L + 15, gy + 2, 1, 3, 'rgba(255, 255, 255, 0.45)');
+        px(ctx, L + 28, gy + 2, 1, 3, 'rgba(255, 255, 255, 0.45)');
     } else if (client.accessory === 'folder') {
-        px(ctx, clientX + 1, baseY + 20, 11, 11, C.gold);
-        px(ctx, clientX + 1, baseY + 20, 11, 1, C.ink);
-        px(ctx, clientX + 1, baseY + 30, 11, 1, C.ink);
-        px(ctx, clientX + 1, baseY + 20, 1, 11, C.ink);
-        px(ctx, clientX + 11, baseY + 20, 1, 11, C.ink);
-        px(ctx, clientX + 3, baseY + 23, 7, 1, C.roseDark);
+        // Pendientes dorados
+        px(ctx, L + 7, baseY - 13, 2, 2, C.gold);
+        px(ctx, L + 39, baseY - 13, 2, 2, C.gold);
+        px(ctx, L + 7, baseY - 13, 1, 1, C.white);
+        px(ctx, L + 39, baseY - 13, 1, 1, C.white);
+    }
+
+    // Accesorios en primer plano
+    if (client.accessory === 'clipboard') {
+        // Tabla de madera con hoja y pinza
+        px(ctx, L + 9, baseY + 6, 22, 30, C.ink);
+        px(ctx, L + 10, baseY + 7, 20, 28, C.counterLight);
+        px(ctx, L + 10, baseY + 7, 20, 1, C.paperDim);
+        px(ctx, L + 12, baseY + 12, 16, 22, C.paper);
+        px(ctx, L + 12, baseY + 12, 16, 1, C.paperDim);
+        px(ctx, L + 15, baseY + 3, 10, 6, C.ink);
+        px(ctx, L + 16, baseY + 4, 8, 4, C.inkFaint);
+        px(ctx, L + 17, baseY + 4, 6, 1, C.paperDim);
+        // Tildes y renglones
+        px(ctx, L + 14, baseY + 15, 3, 1, C.mintDark);
+        px(ctx, L + 14, baseY + 16, 1, 2, C.mintDark);
+        px(ctx, L + 18, baseY + 17, 8, 1, C.inkSoft);
+        px(ctx, L + 14, baseY + 20, 3, 1, C.mintDark);
+        px(ctx, L + 14, baseY + 21, 1, 2, C.mintDark);
+        px(ctx, L + 18, baseY + 22, 7, 1, C.inkSoft);
+        px(ctx, L + 14, baseY + 25, 3, 1, C.roseDark);
+        px(ctx, L + 18, baseY + 26, 8, 1, C.inkSoft);
+        // Mano sujetando la tabla
+        px(ctx, L + 5, baseY + 18, 6, 6, skin);
+        px(ctx, L + 6, baseY + 17, 4, 2, skin);
+        px(ctx, L + 5, baseY + 21, 7, 1, skinShade);
+    } else if (client.accessory === 'folder') {
+        // Carpeta dorada con pestaña
+        px(ctx, L + 8, baseY + 8, 22, 21, C.ink);
+        px(ctx, L + 9, baseY + 9, 20, 19, C.gold);
+        px(ctx, L + 9, baseY + 9, 20, 1, '#FFE9BF');
+        px(ctx, L + 14, baseY + 6, 12, 4, C.ink);
+        px(ctx, L + 15, baseY + 7, 10, 2, C.goldDark);
+        px(ctx, L + 9, baseY + 12, 20, 2, C.goldDark);
+        px(ctx, L + 11, baseY + 16, 12, 2, C.rose);
+        px(ctx, L + 11, baseY + 20, 14, 1, C.inkSoft);
+        px(ctx, L + 11, baseY + 23, 9, 1, C.inkSoft);
+        px(ctx, L + 5, baseY + 18, 6, 6, skin);
+        px(ctx, L + 6, baseY + 17, 4, 2, skin);
+        px(ctx, L + 5, baseY + 21, 7, 1, skinShade);
     } else if (client.accessory === 'tie') {
-        px(ctx, clientX + 15, baseY + 11, 5, 12, C.roseDark);
-        px(ctx, clientX + 16, baseY + 10, 3, 3, C.rose);
-        px(ctx, clientX + 16, baseY + 22, 3, 2, C.roseDark);
+        // Corbata con franjas
+        px(ctx, L + 20, baseY + 4, 8, 4, C.roseDark);
+        px(ctx, L + 22, baseY + 4, 4, 2, C.rose);
+        px(ctx, L + 19, baseY + 8, 10, 4, C.roseDark);
+        px(ctx, L + 20, baseY + 12, 8, 10, C.roseDark);
+        px(ctx, L + 21, baseY + 22, 6, 4, C.roseDark);
+        px(ctx, L + 23, baseY + 26, 2, 2, C.roseDark);
+        px(ctx, L + 20, baseY + 14, 4, 2, C.rose);
+        px(ctx, L + 23, baseY + 16, 5, 2, C.rose);
+        px(ctx, L + 21, baseY + 20, 4, 2, C.rose);
     } else if (client.accessory === 'badge') {
-        px(ctx, clientX + 21, baseY + 14, 7, 5, C.paper);
-        px(ctx, clientX + 22, baseY + 15, 5, 1, C.blueDark);
-        px(ctx, clientX + 22, baseY + 17, 3, 1, C.inkSoft);
+        // Cordón e identificación
+        px(ctx, L + 19, baseY + 5, 1, 3, C.blueDark);
+        px(ctx, L + 20, baseY + 8, 1, 3, C.blueDark);
+        px(ctx, L + 21, baseY + 11, 1, 2, C.blueDark);
+        px(ctx, L + 28, baseY + 5, 1, 3, C.blueDark);
+        px(ctx, L + 27, baseY + 8, 1, 3, C.blueDark);
+        px(ctx, L + 26, baseY + 11, 1, 2, C.blueDark);
+        px(ctx, L + 19, baseY + 13, 14, 10, C.ink);
+        px(ctx, L + 20, baseY + 14, 12, 8, C.paper);
+        px(ctx, L + 20, baseY + 14, 12, 3, C.blue);
+        px(ctx, L + 22, baseY + 18, 3, 3, C.mintDark);
+        px(ctx, L + 26, baseY + 18, 4, 1, C.inkSoft);
+        px(ctx, L + 26, baseY + 20, 3, 1, C.inkSoft);
     }
 
     // Reacción: corazoncitos
     if (state === 'reacting' && reactionTimer > 0) {
-        const heartY = baseY - 28 - Math.floor((1200 - reactionTimer) / 90);
-        drawHeart(ctx, clientX + 4, heartY, C.rose);
-        drawHeart(ctx, clientX + 30, heartY + 8, C.roseDark);
-        drawHeart(ctx, clientX + 18, heartY - 8, C.gold);
+        const heartY = baseY - 48 - Math.floor((1200 - reactionTimer) / 90);
+        drawHeart(ctx, L + 0, heartY, C.rose);
+        drawHeart(ctx, L + 37, heartY + 8, C.roseDark);
+        drawHeart(ctx, L + 19, heartY - 8, C.gold);
     }
 }
 
@@ -876,7 +1057,8 @@ function cleanDialogue(value) {
 /**
  * Dibuja la burbuja de diálogo por delante del mostrador y del monitor.
  * Se llama después de dibujar la computadora para que nunca quede tapada.
- * En modo práctica se limita al área libre a la izquierda del monitor.
+ * El aviso "!" y el "¡Gracias!" van arriba; la historia y la tarea van abajo,
+ * sobre el escritorio, para no taparle la cara al cliente.
  * @param {CanvasRenderingContext2D} ctx
  */
 function drawClientBubble(ctx) {
@@ -885,17 +1067,21 @@ function drawClientBubble(ctx) {
     if (clientAnimState !== 'idle' && clientAnimState !== 'reacting') return;
     if (bubbleMode === 'none' || bubbleMode === 'closed') return;
 
-    const maxBubbleW = sceneMode === 'practice' ? 62 : 134;
-    const x = 4;
-    const y = 12;
+    const x = 6;
+    const topY = 12;
 
     if (bubbleMode === 'alert') {
-        drawSpeechBubble(ctx, x, y, '!', currentClient.name, { maxBubbleW, closable: false });
+        drawSpeechBubble(ctx, x, topY, '!', currentClient.name, { maxBubbleW: 110, closable: false });
     } else if (bubbleMode === 'reaction') {
-        drawSpeechBubble(ctx, x, y, '¡Gracias!', currentClient.name, { maxBubbleW, closable: false });
+        drawSpeechBubble(ctx, x, topY, '¡Gracias!', currentClient.name, { maxBubbleW: 110, closable: false });
     } else {
         const value = bubbleMode === 'story' ? clientStory : clientTask;
-        drawSpeechBubble(ctx, x, y, value, currentClient.name, { maxBubbleW, closable: true });
+        drawSpeechBubble(ctx, x, topY, value, currentClient.name, {
+            maxBubbleW: 220,
+            closable: true,
+            bottomAligned: true,
+            bottomY: 175
+        });
     }
 }
 
@@ -916,13 +1102,14 @@ function drawHeart(ctx, x, y, color) {
  * @param {number} y
  * @param {string} value
  * @param {string} name
- * @param {{maxBubbleW?: number, closable?: boolean}} [options]
+ * @param {{maxBubbleW?: number, closable?: boolean, bottomAligned?: boolean, bottomY?: number}} [options]
  */
 function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
     const font = '6px monospace';
     const lineH = 8;
     const maxBubbleW = options.maxBubbleW || 158;
     const closable = Boolean(options.closable);
+    const bottomAligned = Boolean(options.bottomAligned);
     const maxTextWidth = maxBubbleW - (closable ? 22 : 14);
     const lines = wrapLines(ctx, value, maxTextWidth, font, 16);
     ctx.font = font;
@@ -930,14 +1117,20 @@ function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
     const bubbleW = Math.min(Math.max(Math.ceil(textWidth) + (closable ? 22 : 14), 34), maxBubbleW);
     const bubbleH = lines.length * lineH + 8;
 
-    // Etiqueta con el nombre
+    // Si va abajo, se ancla al borde inferior y crece hacia arriba.
+    if (bottomAligned) {
+        y = (options.bottomY ?? 175) - bubbleH;
+    }
+
+    // Etiqueta con el nombre (a la derecha de la cola si la burbuja va abajo)
     const nameWidth = Math.max(28, name.length * 5 + 8);
-    px(ctx, x + 3, y - 9, nameWidth, 8, C.roseDark);
-    px(ctx, x + 3, y - 9, nameWidth, 1, C.ink);
-    px(ctx, x + 3, y - 2, nameWidth, 1, C.ink);
-    px(ctx, x + 3, y - 9, 1, 8, C.ink);
-    px(ctx, x + nameWidth + 2, y - 9, 1, 8, C.ink);
-    text(ctx, name, x + 7, y - 3, C.ink, 'bold 5px monospace');
+    const tagX = bottomAligned ? x + 22 : x + 3;
+    px(ctx, tagX, y - 9, nameWidth, 8, C.roseDark);
+    px(ctx, tagX, y - 9, nameWidth, 1, C.ink);
+    px(ctx, tagX, y - 2, nameWidth, 1, C.ink);
+    px(ctx, tagX, y - 9, 1, 8, C.ink);
+    px(ctx, tagX + nameWidth - 1, y - 9, 1, 8, C.ink);
+    text(ctx, name, tagX + 4, y - 3, C.ink, 'bold 5px monospace');
 
     // Sombra
     px(ctx, x + 2, y + 2, bubbleW, bubbleH, C.shadowSoft);
@@ -948,10 +1141,21 @@ function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
     px(ctx, x + 2, y + 2, bubbleW - 4, 2, C.white);
 
     // Cola
-    px(ctx, x + 10, y + bubbleH, 8, 2, C.ink);
-    px(ctx, x + 12, y + bubbleH + 2, 5, 2, C.ink);
-    px(ctx, x + 14, y + bubbleH + 4, 2, 2, C.ink);
-    px(ctx, x + 12, y + bubbleH, 5, 1, C.paper);
+    if (bottomAligned) {
+        // Cola superior izquierda apuntando al cliente
+        px(ctx, x + 2, y - 10, 4, 2, C.ink);
+        px(ctx, x + 4, y - 8, 4, 2, C.ink);
+        px(ctx, x + 6, y - 6, 5, 2, C.ink);
+        px(ctx, x + 8, y - 4, 6, 2, C.ink);
+        px(ctx, x + 10, y - 2, 7, 2, C.ink);
+        px(ctx, x + 11, y, 8, 1, C.ink);
+        px(ctx, x + 12, y, 6, 2, C.paper);
+    } else {
+        px(ctx, x + 10, y + bubbleH, 8, 2, C.ink);
+        px(ctx, x + 12, y + bubbleH + 2, 5, 2, C.ink);
+        px(ctx, x + 14, y + bubbleH + 4, 2, 2, C.ink);
+        px(ctx, x + 12, y + bubbleH, 5, 1, C.paper);
+    }
 
     // Texto
     for (let i = 0; i < lines.length; i++) {
