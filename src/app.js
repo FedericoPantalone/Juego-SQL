@@ -187,7 +187,8 @@ function selectLevel(levelId) {
     renderLevelList();
 
     // Mostrar personaje
-    $.caseCharacter.textContent = level.character;
+    const caseCharacterEl = document.getElementById('case-character');
+    if (caseCharacterEl) caseCharacterEl.textContent = level.character;
 
     // Mostrar consigna
     $.promptText.innerHTML = formatPrompt(level);
