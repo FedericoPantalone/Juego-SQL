@@ -427,26 +427,6 @@ a {
     flex: 0 0 auto;
 }
 
-.folder-btn {
-    padding: 4px 8px;
-    background: var(--amber);
-    font-size: 0.66rem;
-    white-space: nowrap;
-}
-
-.folder-count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 16px;
-    padding: 0 3px;
-    border: 1px solid var(--ink);
-    background: var(--paper);
-    font-size: 0.6rem;
-    line-height: 1;
-}
-
 .audio-controls {
     display: flex;
     align-items: center;
@@ -2597,10 +2577,6 @@ a {
         flex: 0 0 auto;
     }
 
-    .folder-btn span:not(.folder-count) {
-        display: none;
-    }
-
     .audio-controls {
         gap: 5px;
     }
@@ -2851,10 +2827,6 @@ a {
 
     .diff-tab img {
         display: none;
-    }
-
-    .folder-btn {
-        padding: 3px 6px;
     }
 
     .toggle-icon {

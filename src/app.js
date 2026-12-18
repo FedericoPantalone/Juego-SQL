@@ -107,9 +107,6 @@ function cacheDom() {
     $.musicIcon = document.getElementById('music-icon');
     $.sfxIcon = document.getElementById('sfx-icon');
 
-    $.folderBtn = document.getElementById('folder-btn');
-    $.folderIcon = document.getElementById('folder-icon');
-    $.folderCount = document.getElementById('folder-count');
     $.folderHotspot = document.getElementById('folder-hotspot');
     $.folderOverlay = document.getElementById('folder-overlay');
     $.folderCards = document.getElementById('folder-cards');
@@ -222,7 +219,6 @@ export async function initApp() {
 
 function setButtonIcons() {
     $.brandIcon.src = getIconDataURL('shelter-logo', 24);
-    $.folderIcon.src = getIconDataURL('folder', 16);
     $.musicIcon.src = getIconDataURL('note', 18);
     $.sfxIcon.src = getIconDataURL('speaker-on', 18);
     $.runIcon.src = getIconDataURL('play', 16);
@@ -703,7 +699,6 @@ function updateFolderCounts() {
     const cards = counts.lesson + counts.hint;
     const parts = [];
 
-    $.folderCount.textContent = String(counts.total);
     $.folderLessonCount.textContent = String(counts.lesson);
     $.folderHintCount.textContent = String(counts.hint);
     $.folderNoteCount.textContent = String(counts.note);
@@ -1090,7 +1085,6 @@ function bindEvents() {
     $.lessonNextBtn.addEventListener('click', nextLearningStep);
     $.lessonFolderBtn.addEventListener('click', () => openFolder('lesson'));
 
-    $.folderBtn.addEventListener('click', () => openFolder('lesson'));
     $.folderHotspot.addEventListener('click', event => {
         event.stopPropagation();
         openFolder('lesson');

@@ -178,36 +178,37 @@ export function generateIcon(name, size = 24) {
         }
         case 'shelter-logo': {
             // Logo: base de datos con forma de gato
-            // (cilindro de discos apilados con orejas, ojos, hocico y bigotes)
+            // (gato sentado sobre discos apilados de base de datos)
             const logoPalette = {
                 k: '#231F20', // contorno tinta
-                c: '#F4EBD9', // crema (disco superior)
+                p: '#3A2E2B', // panel oscuro (cabeza del gato)
+                c: '#F4EBD9', // crema (ojos y disco superior)
                 d: '#DFD0B8', // crema oscuro (disco medio)
-                t: '#D96B43'  // terracota (orejas y disco inferior)
+                t: '#D96B43'  // terracota (orejas, hocico y disco inferior)
             };
             const logoRows = [
                 '........................',
                 '.....kk..........kk.....',
                 '....kttk........kttk....',
-                '...kttttk......kttttk...',
-                '.......kkkkkkkkkk.......',
-                '.....kcccccccccccck.....',
-                '....kccckkcccckkccck....',
-                '...kcccckkcccckkcccck...',
-                '...kckkccccttcccckkck...',
-                '.....kcccccccccccck.....',
-                '...kkkkkkkkkkkkkkkkkk...',
+                '....ktttkkkkkkkktttk....',
+                '....kppppppppppppppk....',
+                '....kppppccppccppppk....',
+                '....kppppccppccppppk....',
+                '....kppppppttppppppk....',
+                '.....kppppppppppppk.....',
+                '......kppppppppppk......',
+                '.....kkkkkkkkkkkkkk.....',
+                '...kcccccccccccccccck...',
+                '...kcccccccccccccccck...',
+                '....kcccccccccccccck....',
+                '.....kkkkkkkkkkkkkk.....',
                 '...kddddddddddddddddk...',
                 '...kddddddddddddddddk...',
                 '....kddddddddddddddk....',
-                '.....kddddddddddddk.....',
-                '...kkkkkkkkkkkkkkkkkk...',
-                '...kttttttttttttttttk...',
-                '...kttttttttttttttttk...',
+                '.....kkkkkkkkkkkkkk.....',
                 '...kttttttttttttttttk...',
                 '....kttttttttttttttk....',
-                '.....kttttttttttttk.....',
-                '........kkkkkkkk........',
+                '.......kkkkkkkkkk.......',
                 '........................',
                 '........................'
             ];

@@ -54,6 +54,7 @@ describe('Estilo pixel art pastel', () => {
 
         assert.ok(html.includes('class="brand-sql"'), 'SQL debe tener estilo propio de logotipo');
         assert.ok(html.includes('class="brand-shelter"'), 'Shelter debe tener estilo propio de logotipo');
+        assert.equal(html.includes('id="folder-btn"'), false, 'La cabecera no debe tener el botón de cuaderno (ya está el fichero en escena)');
         assert.ok(icons.includes("case 'shelter-logo'"), 'Falta el icono shelter-logo');
         assert.ok(icons.includes('base de datos con forma de gato'), 'El logo debe describirse como base de datos con forma de gato');
         assert.ok(app.includes("getIconDataURL('shelter-logo'"), 'La cabecera debe usar el logo de base de datos con gato');
