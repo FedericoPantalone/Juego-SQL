@@ -169,6 +169,21 @@ describe('Sprites - Orejas y cola', () => {
         assert.ok(rowWidth(4) < rowWidth(12), 'Las orejas deben ser más anchas en la base');
     });
 
+    it('los bigotes son 3 líneas horizontales separadas a cada lado', () => {
+        const canvas = generateCatSprite({ id: 1, color: 'negro', adoptado: 0 });
+        for (const y of [23, 26, 29]) {
+            for (const x of [18, 19, 20, 43, 44, 45]) {
+                assert.ok(alphaAt(canvas, x, y) > 0, `Falta bigote en (${x}, ${y})`);
+            }
+        }
+        // Entre línea y línea debe haber aire (no un rectángulo lleno)
+        for (const y of [24, 25, 27, 28]) {
+            for (const x of [18, 19, 20, 43, 44, 45]) {
+                assert.equal(alphaAt(canvas, x, y), 0, `Los bigotes no deben rellenar (${x}, ${y})`);
+            }
+        }
+    });
+
     it('la cola sale pegada del cuerpo, se curva y tiene grosor visible', () => {
         const tips = {
             1: [45, 36], // up

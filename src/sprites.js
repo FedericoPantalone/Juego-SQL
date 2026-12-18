@@ -167,17 +167,17 @@ export function generateCatSprite(cat, size = 64) {
     // Hocico / nariz
     px(31, 24, '#ffb6c1'); px(32, 24, '#ffb6c1');
     px(31, 25, dark); px(32, 25, dark);
-    // Bigotes
-    const whiskerY = [26, 27, 28];
-    for (const wy of whiskerY) {
-        if (traits.whiskerStyle !== 'short') {
-            // Izquierda
-            px(18, wy, dark); px(19, wy, dark); px(20, wy, dark);
-            // Derecha
-            px(43, wy, dark); px(44, wy, dark); px(45, wy, dark);
-        } else {
-            px(20, wy, dark); px(43, wy, dark);
-        }
+    // Bigotes: 3 líneas horizontales separadas a cada lado de la cara
+    // (nunca un bloque lleno), con 2 px de aire entre línea y línea.
+    const whiskerRows = [23, 26, 29];
+    const whiskerLen = traits.whiskerStyle === 'short' ? 2 : 3;
+    for (const wy of whiskerRows) {
+        const curvedMid = traits.whiskerStyle === 'curved' && wy === 26;
+        // En los curvados la línea central se desplaza un píxel hacia fuera
+        const leftX = curvedMid ? 17 : 18;
+        const rightX = curvedMid ? 44 : 43;
+        px(leftX, wy, dark, whiskerLen, 1);
+        px(rightX, wy, dark, whiskerLen, 1);
     }
 
     // ===== COLA ===== (gruesa y pegada al cuerpo, con contorno)
