@@ -1,5 +1,5 @@
 /**
- * SQL Quest: El Refugio - Aplicación principal.
+ * SQL Shelter - Aplicación principal.
  *
  * Conecta el motor SQL, los niveles, el progreso, la escena pixel art,
  * el editor dentro del monitor y la carpeta persistente de tarjetas.
@@ -275,15 +275,14 @@ function selectLevel(levelId) {
 /**
  * Muestra una vista dentro de la pantalla del monitor.
  * En el paso de lección solo se abre el monitor si hay una vista interna
- * (BD, pista o carpeta); al volver al editor se oculta.
- * @param {'editor'|'db'|'hint'|'folder'} view
+ * (BD o pista); al volver al editor se oculta.
+ * @param {'editor'|'db'|'hint'} view
  */
 function showMonitorView(view) {
     const views = {
         editor: $.practiceBox,
         db: $.dbViewer,
-        hint: $.hintCard,
-        folder: $.folderOverlay
+        hint: $.hintCard
     };
     const next = Object.prototype.hasOwnProperty.call(views, view) ? view : 'editor';
     monitorView = next;
@@ -295,6 +294,24 @@ function showMonitorView(view) {
     }
     $.monitorUi?.classList.toggle('hidden', !showMonitor);
     $.lessonBox?.classList.toggle('hidden', learningStep !== 'lesson' || showMonitor);
+}
+
+/**
+ * Abre el cuaderno de tarjetas (objeto físico en la escena, fuera del monitor).
+ * @param {'lesson'|'hint'|'note'} tab
+ */
+function openFolder(tab = 'lesson') {
+    currentFolderTab = tab === 'hint' || tab === 'note' ? tab : 'lesson';
+    renderFolder();
+    $.folderOverlay?.classList.remove('hidden');
+    $.folderCloseBtn?.focus({ preventScroll: true });
+    playClick();
+}
+
+/** Cierra el cuaderno de tarjetas. */
+function closeFolder(playSound = true) {
+    $.folderOverlay?.classList.add('hidden');
+    if (playSound) playClick();
 }
 
 /**
@@ -349,7 +366,7 @@ function ensureLessonCardSaved() {
 
     if (!existed) {
         pulseFolder();
-        showToast('Tarjeta de lección guardada en tu carpeta', 'gold');
+        showToast('Tarjeta de lección guardada en tu cuaderno', 'gold');
         playUnlock();
     }
 
@@ -483,7 +500,7 @@ function renderCaseHeader() {
         return `<span class="progress-pip ${state}" title="Caso ${lvl.id}"></span>`;
     }).join('');
 
-    document.title = `Caso ${currentLevel.id}: ${currentLevel.title} · SQL Quest`;
+    document.title = `Caso ${currentLevel.id}: ${currentLevel.title} · SQL Shelter`;
 }
 
 function getColorSwatch(color) {
@@ -647,7 +664,7 @@ function showHintCard(card, hintNumber) {
     $.hintCardExample.textContent = card.example || '(sin ejemplo)';
     $.hintCardIndex.textContent = `Pista ${hintNumber}/${currentLevel.hints.length}`;
     $.hintSavedBadge.textContent = isCardSaved(card.id)
-        ? 'Guardada en la carpeta'
+        ? 'Guardada en el cuaderno'
         : 'Sin guardar';
     showMonitorView('hint');
     $.hintCloseBtn.focus({ preventScroll: true });
@@ -694,25 +711,6 @@ function updateFolderCounts() {
     if (cards > 0) parts.push(`${cards} ${cards === 1 ? 'tarjeta' : 'tarjetas'}`);
     if (counts.note > 0) parts.push(`${counts.note} ${counts.note === 1 ? 'apunte' : 'apuntes'}`);
     $.folderTotal.textContent = parts.length ? parts.join(' · ') : '0 tarjetas';
-}
-
-/**
- * Abre la carpeta en la pestaña indicada.
- * @param {'lesson'|'hint'|'note'} tab
- */
-function openFolder(tab = 'lesson') {
-    currentFolderTab = tab === 'hint' || tab === 'note' ? tab : 'lesson';
-    renderFolder();
-    showMonitorView('folder');
-    $.folderCloseBtn.focus({ preventScroll: true });
-    playClick();
-}
-
-/** Cierra la carpeta y vuelve al editor. */
-function closeFolder(playSound = true) {
-    if (monitorView !== 'folder') return;
-    showMonitorView('editor');
-    if (playSound) playClick();
 }
 
 /** Textos del estado vacío según la pestaña de la carpeta. */
@@ -819,7 +817,7 @@ function deleteCard(cardId) {
     removeCard(cardId);
     renderFolder();
     updateFolderCounts();
-    showToast('Tarjeta eliminada de la carpeta.', 'rose');
+    showToast('Tarjeta eliminada del cuaderno.', 'rose');
     playClick();
 }
 
@@ -1093,7 +1091,10 @@ function bindEvents() {
     $.lessonFolderBtn.addEventListener('click', () => openFolder('lesson'));
 
     $.folderBtn.addEventListener('click', () => openFolder('lesson'));
-    $.folderHotspot.addEventListener('click', () => openFolder('lesson'));
+    $.folderHotspot.addEventListener('click', event => {
+        event.stopPropagation();
+        openFolder('lesson');
+    });
     $.folderTabLesson.addEventListener('click', () => {
         currentFolderTab = 'lesson';
         renderFolder();
@@ -1128,6 +1129,17 @@ function bindEvents() {
     $.folderOverlay.addEventListener('click', event => {
         if (event.target === $.folderOverlay) closeFolder();
     });
+
+    // Cerrar cuaderno al clicar fuera de la ventana (en el stage)
+    $.stage.addEventListener('click', event => {
+        if (!$.folderOverlay.classList.contains('hidden')) {
+            const folderWindow = $.folderOverlay.querySelector('.folder-window');
+            if (folderWindow && !folderWindow.contains(event.target)) {
+                closeFolder();
+            }
+        }
+    });
+
     $.folderCards.addEventListener('click', event => {
         const deleteButton = event.target.closest('[data-delete-card]');
         if (!deleteButton) return;
@@ -1166,7 +1178,7 @@ function bindEvents() {
 
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
-        if (monitorView === 'folder') {
+        if (!$.folderOverlay?.classList.contains('hidden')) {
             closeFolder(false);
             return;
         }

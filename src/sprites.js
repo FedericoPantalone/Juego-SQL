@@ -124,7 +124,7 @@ export function generateCatSprite(cat, size = 64) {
         }
     }
 
-    // Orejas
+    // Orejas (pegadas a la cabeza)
     // Izquierda
     for (let h = 0; h < 10; h++) {
         const w = 6 - h;
@@ -185,7 +185,7 @@ export function generateCatSprite(cat, size = 64) {
         }
     }
 
-    // ===== COLA =====
+    // ===== COLA ===== (pegada al cuerpo)
     const tailX = traits.tailCurve === 'up' ? 46 : (traits.tailCurve === 'down' ? 46 : 48);
     let ty = 40;
     for (let i = 0; i < 14; i++) {
@@ -326,6 +326,8 @@ export function generateAdoptionSprite(size = 32) {
  * @param {number[]} [sizes=[64, 128]]
  */
 export function warmupSpriteCache(cats, sizes = [64, 128]) {
+    // Limpiar cache primero para forzar regeneración con nuevos cambios
+    spriteCache.clear();
     for (const cat of cats) {
         for (const size of sizes) {
             generateCatSprite(cat, size);

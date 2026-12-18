@@ -66,18 +66,27 @@ describe('Estilo pixel art pastel', () => {
         assert.equal(stageHtml.includes('id="story-box"'), false, 'La tarjeta de historia ya no debe existir');
     });
 
-    it('el monitor contiene el editor, la pista, la carpeta y la base de datos', async () => {
+    it('el monitor contiene el editor, la pista y la base de datos (la carpeta está en la escena)', async () => {
         const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
         const { document } = new JSDOM(html).window;
         const monitorUi = document.getElementById('monitor-ui');
         assert.ok(monitorUi, 'Falta el contenedor del monitor');
 
-        for (const id of ['practice-box', 'hint-card', 'folder-overlay', 'db-viewer']) {
+        // Editor, pista y BD siguen dentro del monitor
+        for (const id of ['practice-box', 'hint-card', 'db-viewer']) {
             const view = document.getElementById(id);
             assert.ok(view, `Falta la vista ${id}`);
             assert.equal(monitorUi.contains(view), true, `${id} debe estar dentro de #monitor-ui`);
             assert.ok(view.classList.contains('monitor-view'), `${id} debe ser una vista del monitor`);
         }
+
+        // La carpeta ahora está FUERA del monitor, en la escena (stage)
+        const folderOverlay = document.getElementById('folder-overlay');
+        assert.ok(folderOverlay, 'Falta la carpeta de tarjetas');
+        assert.equal(monitorUi.contains(folderOverlay), false, 'La carpeta NO debe estar dentro de #monitor-ui');
+        assert.ok(!folderOverlay.classList.contains('monitor-view'), 'La carpeta no es una vista del monitor');
+        const stage = document.getElementById('stage');
+        assert.ok(stage?.contains(folderOverlay), 'La carpeta debe estar dentro del escenario (#stage)');
     });
 
     it('las tarjetas no usan scroll interno ni recortan su contenido', async () => {
@@ -120,9 +129,10 @@ describe('Estilo pixel art pastel', () => {
         assert.ok(monitor[1].includes('height: 62.2%'));
     });
 
-    it('la hoja de estilos usa la paleta pastel y animaciones por pasos', async () => {
+    it('la hoja de estilos usa la paleta Refugio Cálido y animaciones por pasos', async () => {
         const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
-        for (const color of ['#2E2B3A', '#3B374D', '#FFF6E9', '#F7B7C9', '#A8D8EA', '#C9B6E4', '#B8E6D2']) {
+        // Paleta Refugio Cálido: madera oscura, pizarra, pergamino, terracota, salvia, ámbar, azul suave, lila
+        for (const color of ['#231F20', '#3A2E2B', '#F4EBD9', '#D96B43', '#5F8D68', '#E3A84B', '#A8D8EA', '#C9B6E4']) {
             assert.ok(css.toUpperCase().includes(color.toUpperCase()), `Falta el color ${color}`);
         }
         assert.ok(css.includes('steps('), 'Las animaciones deben usar steps()');
