@@ -59,7 +59,7 @@ INSERT INTO duenos (id, nombre, ciudad, telefono) VALUES
 (2, 'Carlos Ruiz',   'Barcelona',  '611222333'),
 (3, 'Elena Martín',  'Valencia',   '622333444'),
 (4, 'Javier García', 'Sevilla',    '633444555'),
-(5, 'Marta Sánchez', 'Zaragoza',   '644555666'),
+(5, 'Rocío Sánchez', 'Zaragoza',   '644555666'),
 (6, 'Pedro Jiménez', 'Málaga',     '655666777');
 
 INSERT INTO adopciones (id, gato_id, dueno_id, fecha) VALUES
@@ -67,7 +67,7 @@ INSERT INTO adopciones (id, gato_id, dueno_id, fecha) VALUES
 (2, 2, 2, '2025-05-20'),   -- Milo -> Carlos (Barcelona)
 (3, 5, 3, '2025-02-15'),   -- Pelusa -> Elena (Valencia)
 (4, 6, 4, '2025-05-01'),   -- Rayo -> Javier (Sevilla)
-(5, 9, 5, '2025-03-10'),   -- Vainilla -> Marta (Zaragoza)
+(5, 9, 5, '2025-03-10'),   -- Vainilla -> Rocío (Zaragoza)
 (6, 1, 6, '2025-07-01'),   -- Luna (otra adopción?) -> Pedro (Málaga) - dato para caso experto
 (7, 3, 1, '2025-12-01'),   -- Nube -> Ana (Madrid)
 (8, 4, 2, '2025-09-15');   -- Oreo -> Carlos (Barcelona)

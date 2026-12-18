@@ -13,61 +13,74 @@
 import { playClick, playClientEnter, playClientExit } from './audio.js';
 
 // ============================================
-// PALETA PASTEL DE LA ESCENA
+// PALETA: REFUGIO CÁLIDO (madera, pizarra, pergamino, terracota, salvia, ámbar)
 // ============================================
 
 /** @type {Record<string, string>} */
 const C = {
-    wall: '#E9DFF2',
-    wallDark: '#D8C9E8',
-    wallLight: '#F4ECF8',
-    wainscot: '#DCCDE9',
-    wainscotDark: '#CBB8DE',
+    // Paredes - tonos pergamino cálidos
+    wall: '#F4EBD9',
+    wallDark: '#DFD0B8',
+    wallLight: '#FAF3E8',
+    wainscot: '#E8DCC8',
+    wainscotDark: '#DCC9B5',
 
-    floor: '#D9C4B2',
-    floorAlt: '#CDB6A3',
-    floorLine: '#BFA693',
+    // Suelo - madera
+    floor: '#C9A88F',
+    floorAlt: '#B8957A',
+    floorLine: '#A68368',
 
+    // Mostrador - madera
     counter: '#B08D78',
     counterDark: '#8A6A58',
     counterLight: '#C9A88F',
-    counterTop: '#E3C8B2',
+    counterTop: '#E3D5C4',
     counterShadow: '#6F5446',
 
-    monitor: '#3B374D',
-    monitorDark: '#2E2B3A',
-    monitorLight: '#4A4560',
-    monitorEdge: '#15121F',
-    screen: '#24212F',
-    screenDeep: '#1E1B28',
-    screenLine: '#4A4560',
+    // Monitor - pizarra oscura
+    monitor: '#3A2E2B',
+    monitorDark: '#2D2420',
+    monitorLight: '#4A3E35',
+    monitorEdge: '#141012',
+    screen: '#1D1A1C',
+    screenDeep: '#181517',
+    screenLine: '#3A2E2B',
 
-    rose: '#F7B7C9',
-    roseDark: '#D98CA6',
-    blue: '#A8D8EA',
-    blueDark: '#6FAFC9',
+    // Acentos principales
+    terracotta: '#D96B43',
+    terracottaDark: '#B85436',
+    sage: '#5F8D68',
+    sageDark: '#4A7052',
+    amber: '#E3A84B',
+    amberDark: '#C48D3A',
+
+    // Acentos secundarios
+    sky: '#A8D8EA',
+    skyDark: '#7AB8D0',
     lilac: '#C9B6E4',
     lilacDark: '#9B83C4',
-    mint: '#B8E6D2',
-    mintDark: '#7FC3A8',
-    gold: '#FFD9A0',
-    goldDark: '#D9A85C',
-    error: '#E88B8B',
 
-    ink: '#2E2B3A',
-    inkSoft: '#4A4358',
-    inkFaint: '#6B6480',
-    paper: '#FFF6E9',
-    paperDim: '#F3E6D7',
-    white: '#FFFDF8',
+    // Error - arcilla
+    error: '#C85A53',
+    errorDark: '#A04842',
 
-    skin: ['#F2C9A0', '#D9A47A', '#B87E5A'],
-    hair: ['#4A3A34', '#8A5A3C', '#C97B5A', '#6B6480', '#2E2B3A'],
-    shirts: ['#F7B7C9', '#A8D8EA', '#C9B6E4', '#B8E6D2', '#FFD9A0'],
-    pants: '#4A4358',
+    // Texto y papel
+    ink: '#231F20',
+    inkSoft: '#3A2E2B',
+    inkFaint: '#5A4D45',
+    paper: '#F4EBD9',
+    paperDim: '#DFD0B8',
+    white: '#FAF3E8',
 
-    shadow: 'rgba(28, 25, 38, 0.28)',
-    shadowSoft: 'rgba(28, 25, 38, 0.14)'
+    // Personajes
+    skin: ['#E8C8A0', '#D4B088', '#C49670'],
+    hair: ['#3D2F2A', '#6B4E3A', '#A87858', '#5A4D45', '#2D2420'],
+    shirts: ['#D96B43', '#A8D8EA', '#C9B6E4', '#5F8D68', '#E3A84B'],
+    pants: '#3A2E2B',
+
+    // Sombras con tinte cálido
+    shadow: 'rgba(20, 16, 18, 0.28)',
+    shadowSoft: 'rgba(20, 16, 18, 0.14)'
 };
 
 // ============================================
@@ -158,8 +171,8 @@ let ambientTimer = 0;
 
 /** @type {Record<string, { name: string, shirt: number, hair: number, skin: number, accessory: string }>} */
 const CLIENT_DATA = {
-    'Marta (cuidadora)': {
-        name: 'Marta',
+    'Rocío (cuidadora)': {
+        name: 'Rocío',
         shirt: 2,
         hair: 0,
         skin: 0,
@@ -317,7 +330,7 @@ function drawRoom(ctx) {
 
     // Vetas verticales suaves de la pared
     for (let x = 16; x < SCENE_W; x += 32) {
-        px(ctx, x, 4, 1, 108, C.wallDark);
+        px(ctx, x, 4, 1, 108, C.wainscotDark);
     }
 
     drawWindow(ctx, 8, 22);
@@ -333,29 +346,29 @@ function drawWindow(ctx, x, y) {
     // Marco exterior
     box(ctx, x, y, 60, 46, C.paper, C.ink, 2);
     // Cielo
-    px(ctx, x + 3, y + 3, 54, 40, C.blue);
-    px(ctx, x + 3, y + 3, 54, 8, '#C7E8F3');
+    px(ctx, x + 3, y + 3, 54, 40, C.sky);
+    px(ctx, x + 3, y + 3, 54, 8, '#D8E8F0');
     // Sol
-    px(ctx, x + 44, y + 6, 8, 8, C.gold);
-    px(ctx, x + 46, y + 8, 4, 4, '#FFE9BF');
+    px(ctx, x + 44, y + 6, 8, 8, C.amber);
+    px(ctx, x + 46, y + 8, 4, 4, '#F5E0B8');
     // Nubes
     px(ctx, x + 9, y + 15, 14, 4, C.white);
     px(ctx, x + 12, y + 12, 8, 3, C.white);
     px(ctx, x + 36, y + 25, 12, 3, C.white);
     px(ctx, x + 39, y + 22, 7, 3, C.white);
     // Colinas
-    px(ctx, x + 3, y + 34, 54, 9, C.mint);
-    px(ctx, x + 3, y + 38, 54, 5, C.mintDark);
-    px(ctx, x + 14, y + 32, 12, 4, C.mint);
-    px(ctx, x + 38, y + 30, 16, 6, C.mint);
+    px(ctx, x + 3, y + 34, 54, 9, C.sage);
+    px(ctx, x + 3, y + 38, 54, 5, C.sageDark);
+    px(ctx, x + 14, y + 32, 12, 4, C.sage);
+    px(ctx, x + 38, y + 30, 16, 6, C.sage);
     // Cruces de la ventana
     px(ctx, x + 29, y + 3, 2, 40, C.paper);
     px(ctx, x + 3, y + 23, 54, 2, C.paper);
     // Cortinas
-    px(ctx, x - 3, y - 2, 8, 50, C.rose);
-    px(ctx, x - 3, y - 2, 3, 50, C.roseDark);
-    px(ctx, x + 55, y - 2, 8, 50, C.rose);
-    px(ctx, x + 60, y - 2, 3, 50, C.roseDark);
+    px(ctx, x - 3, y - 2, 8, 50, C.terracotta);
+    px(ctx, x - 3, y - 2, 3, 50, C.terracottaDark);
+    px(ctx, x + 55, y - 2, 8, 50, C.terracotta);
+    px(ctx, x + 60, y - 2, 3, 50, C.terracottaDark);
     // Alféizar
     px(ctx, x - 5, y + 44, 70, 4, C.counterLight);
     px(ctx, x - 5, y + 48, 70, 2, C.counterDark);
@@ -369,13 +382,13 @@ function drawShelves(ctx, x, y) {
 
     // Libros
     const books = [
-        { x: 4, w: 5, h: 14, color: C.rose },
-        { x: 10, w: 4, h: 12, color: C.blue },
+        { x: 4, w: 5, h: 14, color: C.terracotta },
+        { x: 10, w: 4, h: 12, color: C.sky },
         { x: 15, w: 6, h: 16, color: C.lilac },
-        { x: 22, w: 4, h: 11, color: C.mint },
-        { x: 27, w: 5, h: 15, color: C.gold },
-        { x: 34, w: 4, h: 13, color: C.roseDark },
-        { x: 39, w: 6, h: 10, color: C.blueDark }
+        { x: 22, w: 4, h: 11, color: C.sage },
+        { x: 27, w: 5, h: 15, color: C.amber },
+        { x: 34, w: 4, h: 13, color: C.terracottaDark },
+        { x: 39, w: 6, h: 10, color: C.skyDark }
     ];
     for (const book of books) {
         px(ctx, x + book.x, y - book.h, book.w, book.h, book.color);
@@ -384,12 +397,12 @@ function drawShelves(ctx, x, y) {
     }
 
     // Macetita
-    px(ctx, x + 49, y - 8, 9, 8, C.goldDark);
+    px(ctx, x + 49, y - 8, 9, 8, C.amberDark);
     px(ctx, x + 50, y - 10, 7, 2, C.counterDark);
-    px(ctx, x + 50, y - 15, 3, 5, C.mintDark);
-    px(ctx, x + 53, y - 17, 3, 7, C.mintDark);
-    px(ctx, x + 47, y - 14, 3, 5, C.mint);
-    px(ctx, x + 55, y - 13, 3, 4, C.mint);
+    px(ctx, x + 50, y - 15, 3, 5, C.sageDark);
+    px(ctx, x + 53, y - 17, 3, 7, C.sageDark);
+    px(ctx, x + 47, y - 14, 3, 5, C.sage);
+    px(ctx, x + 55, y - 13, 3, 4, C.sage);
 }
 
 function drawSign(ctx, x, y) {
@@ -397,19 +410,19 @@ function drawSign(ctx, x, y) {
     px(ctx, x + 8, y - 3, 1, 4, C.inkSoft);
     px(ctx, x + 49, y - 3, 1, 4, C.inkSoft);
     // Tabla
-    box(ctx, x, y, 58, 14, C.gold, C.ink, 1);
-    px(ctx, x + 2, y + 2, 54, 2, '#FFE9BF');
+    box(ctx, x, y, 58, 14, C.amber, C.ink, 1);
+    px(ctx, x + 2, y + 2, 54, 2, '#F5E0B8');
     text(ctx, 'REFUGIO', x + 29, y + 10, C.ink, 'bold 6px monospace', 'center');
     // Huellita
-    px(ctx, x + 3, y + 9, 2, 2, C.roseDark);
-    px(ctx, x + 1, y + 7, 1, 1, C.roseDark);
-    px(ctx, x + 4, y + 6, 1, 1, C.roseDark);
-    px(ctx, x + 6, y + 7, 1, 1, C.roseDark);
+    px(ctx, x + 3, y + 9, 2, 2, C.terracottaDark);
+    px(ctx, x + 1, y + 7, 1, 1, C.terracottaDark);
+    px(ctx, x + 4, y + 6, 1, 1, C.terracottaDark);
+    px(ctx, x + 6, y + 7, 1, 1, C.terracottaDark);
 }
 
 function drawStringLights(ctx) {
     px(ctx, 0, 1, SCENE_W, 1, C.inkSoft);
-    const colors = [C.gold, C.rose, C.blue, C.mint, C.lilac];
+    const colors = [C.amber, C.terracotta, C.sky, C.sage, C.lilac];
     for (let i = 0; i < 12; i++) {
         const x = 10 + i * 26;
         const color = colors[i % colors.length];
@@ -465,8 +478,8 @@ function drawCounter(ctx) {
     px(ctx, 47, 116, 6, 4, C.inkSoft);
     px(ctx, 57, 116, 6, 4, C.inkSoft);
     px(ctx, 46, 119, 18, 6, C.ink);
-    px(ctx, 50, 121, 2, 1, C.gold);
-    px(ctx, 58, 121, 2, 1, C.gold);
+    px(ctx, 50, 121, 2, 1, C.amber);
+    px(ctx, 58, 121, 2, 1, C.amber);
     px(ctx, 53, 124, 4, 1, C.paper);
     px(ctx, 63, 122, 6, 2, C.ink);
     px(ctx, 67, 120, 2, 2, C.ink);
@@ -475,6 +488,7 @@ function drawCounter(ctx) {
 /**
  * Teclado grande con carcasa trapezoidal, filas de teclas, barra
  * espaciadora y bloque numérico.
+ * Las teclas se ajustan dentro del perfil de la carcasa.
  * @param {CanvasRenderingContext2D} ctx
  */
 function drawKeyboard(ctx) {
@@ -515,32 +529,68 @@ function drawKeyboard(ctx) {
         px(ctx, x, y + h - 1, w, 1, C.monitorDark);
     };
 
-    // Fila de función
+    // Calcular límites internos de la carcasa para cada fila
+    const getRowBounds = (y) => {
+        const t = (y - topY) / (bottomY - topY);
+        const left = Math.round(topX + (bottomX - topX) * t) + 2;
+        const right = left + Math.round(topW + (bottomW - topW) * t) - 4;
+        return { left, right };
+    };
+
+    // Fila de función (y=136) - 15 teclas, ajustadas al interior
+    const fBounds = getRowBounds(136);
+    const fKeyW = 5;
+    const fGap = 1;
+    const fTotalW = 15 * fKeyW + 14 * fGap;
+    const fStartX = fBounds.left + Math.max(0, Math.floor((fBounds.right - fBounds.left - fTotalW) / 2));
     for (let col = 0; col < 15; col++) {
-        const color = col === 0 ? C.rose : (col % 4 === 0 ? C.gold : C.paperDim);
-        key(124 + col * 6, 136, 5, 3, color);
+        const color = col === 0 ? C.terracotta : (col % 4 === 0 ? C.amber : C.paperDim);
+        key(fStartX + col * (fKeyW + fGap), 136, fKeyW, 3, color);
     }
 
-    // Filas principales
-    for (let col = 0; col < 12; col++) {
-        key(118 + col * 8, 140, 7, 3, col % 4 === 0 ? C.lilac : C.paper);
-        key(118 + col * 8, 144, 7, 3, col % 5 === 0 ? C.blue : C.paperDim);
+    // Filas principales (y=140, 144) - 12 teclas
+    for (const rowY of [140, 144]) {
+        const bounds = getRowBounds(rowY);
+        const keyW = 7;
+        const gap = 1;
+        const totalW = 12 * keyW + 11 * gap;
+        const startX = bounds.left + Math.max(0, Math.floor((bounds.right - bounds.left - totalW) / 2));
+        for (let col = 0; col < 12; col++) {
+            const x = startX + col * (keyW + gap);
+            if (rowY === 140) {
+                key(x, rowY, keyW, 3, col % 4 === 0 ? C.lilac : C.paper);
+            } else {
+                key(x, rowY, keyW, 3, col % 5 === 0 ? C.sky : C.paperDim);
+            }
+        }
     }
 
-    // Fila inferior con modificadores y barra espaciadora
-    key(114, 148, 13, 4, C.lilac);
-    key(129, 148, 10, 4, C.paperDim);
-    key(141, 148, 46, 4, C.blue);
-    key(189, 148, 10, 4, C.paperDim);
-    key(201, 148, 11, 4, C.lilac);
+    // Fila inferior con modificadores y barra espaciadora (y=148)
+    const bBounds = getRowBounds(148);
+    const modKeyW = 7;
+    const spaceKeyW = 46;
+    const modGap = 1;
+    // Layout: Shift(13) + key(10) + Space(46) + key(10) + Shift(11) = 90 + 4 gaps = 94
+    const bottomTotalW = 13 + 10 + 46 + 10 + 11 + 4 * modGap;
+    const bottomStartX = bBounds.left + Math.max(0, Math.floor((bBounds.right - bBounds.left - bottomTotalW) / 2));
+    let bx = bottomStartX;
+    key(bx, 148, 13, 4, C.lilac); bx += 13 + modGap;      // Shift izq
+    key(bx, 148, 10, 4, C.paperDim); bx += 10 + modGap;   // Ctrl/Win
+    key(bx, 148, 46, 4, C.sky); bx += 46 + modGap;        // Space
+    key(bx, 148, 10, 4, C.paperDim); bx += 10 + modGap;   // Alt/Menu
+    key(bx, 148, 11, 4, C.lilac);                          // Shift der
 
-    // Bloque numérico a la derecha
+    // Bloque numérico a la derecha (y=136, 140, 144, 148)
+    const numX = 224;
     for (let row = 0; row < 4; row++) {
+        const y = 136 + row * 4;
+        const h = row === 3 ? 4 : 3;
+        const bounds = getRowBounds(y);
+        // Asegurar que el bloque numérico no se salga
+        const maxNumX = Math.min(numX, bounds.right - 4 * 6);
         for (let col = 0; col < 4; col++) {
-            const y = 136 + row * 4;
-            const h = row === 3 ? 4 : 3;
-            const color = col === 3 ? C.gold : (row === 0 && col < 3 ? C.blue : C.paper);
-            key(224 + col * 6, y, 5, h, color);
+            const color = col === 3 ? C.amber : (row === 0 && col < 3 ? C.sky : C.paper);
+            key(maxNumX + col * 6, y, 5, h, color);
         }
     }
 }
@@ -578,7 +628,7 @@ function drawMouse(ctx) {
 
     // Rueda central
     px(ctx, 263, 138, 6, 5, C.monitorEdge);
-    px(ctx, 264, 139, 4, 3, C.mint);
+    px(ctx, 264, 139, 4, 3, C.sage);
     px(ctx, 265, 139, 2, 1, C.white);
 }
 
@@ -614,7 +664,7 @@ function drawComputer(ctx) {
     px(ctx, 300, 7, 2, 2, C.monitorLight);
     px(ctx, 74, 127, 2, 2, C.monitorDark);
     px(ctx, 300, 127, 2, 2, C.monitorDark);
-    px(ctx, 286, 128, 4, 2, C.mint);
+    px(ctx, 286, 128, 4, 2, C.sage);
     px(ctx, 287, 128, 2, 1, C.white);
 
     // Rejillas del lateral
@@ -640,22 +690,22 @@ function drawScreenContent(ctx) {
 
     // Fondo y barra superior
     px(ctx, x, y, 220, 112, C.screen);
-    px(ctx, x, y, 220, 9, '#302B40');
-    px(ctx, x + 4, y + 3, 2, 2, C.rose);
-    px(ctx, x + 8, y + 3, 2, 2, C.gold);
-    px(ctx, x + 12, y + 3, 2, 2, C.mint);
+    px(ctx, x, y, 220, 9, '#2D2420');
+    px(ctx, x + 4, y + 3, 2, 2, C.terracotta);
+    px(ctx, x + 8, y + 3, 2, 2, C.amber);
+    px(ctx, x + 12, y + 3, 2, 2, C.sage);
 
     // Ventana de terminal
     box(ctx, x + 8, y + 14, 196, 90, C.screenDeep, C.screenLine, 1);
     px(ctx, x + 9, y + 15, 194, 8, C.lilac);
-    text(ctx, 'sql_quest.exe', x + 13, y + 22, C.ink, 'bold 5px monospace');
+    text(ctx, 'sql_shelter.exe', x + 13, y + 22, C.ink, 'bold 5px monospace');
 
-    // Renglones de código
+    // Renglones de código - paleta armónica (terracota, salvia, ámbar, azul, lila)
     const lines = [
-        { color: C.rose, width: 26, y: 31 },
-        { color: C.blue, width: 50, y: 39 },
-        { color: C.mint, width: 40, y: 47 },
-        { color: C.gold, width: 58, y: 55 },
+        { color: C.terracotta, width: 26, y: 31 },
+        { color: C.sky, width: 50, y: 39 },
+        { color: C.sage, width: 40, y: 47 },
+        { color: C.amber, width: 58, y: 55 },
         { color: C.lilac, width: 33, y: 63 }
     ];
     for (const line of lines) {
@@ -668,18 +718,18 @@ function drawScreenContent(ctx) {
     px(ctx, x + 163, y + 40, 7, 6, C.inkSoft);
     px(ctx, x + 177, y + 40, 7, 6, C.inkSoft);
     px(ctx, x + 162, y + 46, 26, 18, C.ink);
-    px(ctx, x + 166, y + 51, 3, 3, C.gold);
-    px(ctx, x + 178, y + 51, 3, 3, C.gold);
+    px(ctx, x + 166, y + 51, 3, 3, C.amber);
+    px(ctx, x + 178, y + 51, 3, 3, C.amber);
     px(ctx, x + 172, y + 57, 5, 1, C.paper);
-    px(ctx, x + 169, y + 49, 2, 2, C.rose);
-    px(ctx, x + 180, y + 49, 2, 2, C.rose);
+    px(ctx, x + 169, y + 49, 2, 2, C.terracotta);
+    px(ctx, x + 180, y + 49, 2, 2, C.terracotta);
     // Cola
     px(ctx, x + 188, y + 59, 7, 2, C.ink);
     px(ctx, x + 194, y + 55, 2, 5, C.ink);
 
     // Cursor parpadeante
     if (cursorVisible) {
-        px(ctx, x + 14, y + 70, 6, 2, C.mint);
+        px(ctx, x + 14, y + 70, 6, 2, C.sage);
     }
 
     // Brillo de pantalla
@@ -694,8 +744,8 @@ function drawMonitorCat(ctx) {
     px(ctx, cx + 2, -5, 6, 4, C.inkSoft);
     px(ctx, cx + 20, -5, 6, 4, C.inkSoft);
     px(ctx, cx + 1, -2, 28, 6, C.ink);
-    px(ctx, cx + 5, -1, 2, 1, C.gold);
-    px(ctx, cx + 14, -1, 2, 1, C.gold);
+    px(ctx, cx + 5, -1, 2, 1, C.amber);
+    px(ctx, cx + 14, -1, 2, 1, C.amber);
     px(ctx, cx + 9, 1, 4, 1, C.paper);
     // Cola colgando
     px(ctx, cx + 28, 0, 3, 2, C.ink);
@@ -714,35 +764,76 @@ function drawFolder(ctx) {
     const x = 278;
     const y = 133;
 
-    // Sombra
-    px(ctx, x + 2, y + 4, 30, 23, C.shadow);
+    // Sombra suave bajo la carpeta
+    px(ctx, x + 2, y + 4, 32, 23, C.shadow);
 
-    // Papeles que asoman
-    px(ctx, x + 4, y - 4, 16, 10, C.paper);
-    px(ctx, x + 7, y - 6, 16, 10, C.blue);
-    px(ctx, x + 9, y - 4, 10, 2, C.inkSoft);
+    // === HOJAS FÍSICAS QUE ASOMAN (varias hojas sueltas) ===
+    // Hoja 1 (blanca, un poco doblada en la esquina)
+    px(ctx, x + 4, y - 6, 18, 12, C.paper);
+    px(ctx, x + 20, y - 6, 2, 2, C.paperDim); // esquina doblada
+    // Hoja 2 (pergamino, más vieja)
+    px(ctx, x + 7, y - 8, 16, 10, C.paperDim);
+    px(ctx, x + 8, y - 8, 14, 1, C.paper); // borde iluminado
+    // Hoja 3 (blanca, detrás)
+    px(ctx, x + 10, y - 4, 14, 8, C.paper);
+    // Hoja 4 (amarillenta, nota)
+    px(ctx, x + 13, y - 10, 12, 6, C.amberDark);
+    px(ctx, x + 14, y - 10, 10, 1, C.paper); // borde
 
-    // Carpeta
-    px(ctx, x, y + 2, 30, 23, C.goldDark);
-    px(ctx, x + 1, y + 3, 28, 21, C.gold);
-    px(ctx, x + 2, y, 12, 4, C.goldDark);
-    px(ctx, x + 3, y + 1, 10, 3, C.gold);
+    // === CARPETA DE CARTÓN/KRAFT (textura física) ===
+    // Cuerpo principal - cartón kraft
+    px(ctx, x, y + 2, 32, 25, C.woodDark);     // borde oscuro
+    px(ctx, x + 1, y + 3, 30, 23, C.wood);     // cartón base
+    px(ctx, x + 2, y + 4, 28, 21, C.woodLight); // interior más claro
 
-    // Detalles
-    px(ctx, x + 5, y + 9, 16, 2, C.rose);
-    px(ctx, x + 5, y + 14, 20, 1, C.inkSoft);
-    px(ctx, x + 5, y + 18, 14, 1, C.inkSoft);
-    px(ctx, x + 22, y + 16, 4, 4, C.roseDark);
-    px(ctx, x + 23, y + 17, 2, 2, C.rose);
+    // Textura de cartón (líneas horizontales sutiles)
+    for (let i = 0; i < 5; i++) {
+        px(ctx, x + 3, y + 6 + i * 4, 26, 1, C.woodDark);
+    }
 
-    // Brillo de tarjeta nueva
+    // Solapa superior (la pestaña de la carpeta)
+    px(ctx, x + 2, y, 16, 4, C.woodDark);
+    px(ctx, x + 3, y + 1, 14, 2, C.wood);
+
+    // Esquina superior derecha doblada (detalle realista)
+    px(ctx, x + 28, y + 3, 4, 4, C.woodDark);
+    px(ctx, x + 29, y + 4, 2, 2, C.wood);
+
+    // === DETALLES FÍSICOS ===
+    // Clips/pinzas metálicas (2 pinzas)
+    // Pinza izquierda
+    px(ctx, x + 5, y + 7, 8, 2, C.inkSoft);
+    px(ctx, x + 5, y + 8, 2, 1, C.white); // brillo
+    px(ctx, x + 11, y + 7, 2, 2, C.inkSoft);
+    // Pinza derecha
+    px(ctx, x + 20, y + 7, 8, 2, C.inkSoft);
+    px(ctx, x + 20, y + 8, 2, 1, C.white);
+    px(ctx, x + 26, y + 7, 2, 2, C.inkSoft);
+
+    // Líneas de papel (simulan hojas dentro)
+    px(ctx, x + 5, y + 12, 22, 1, C.paperDim);
+    px(ctx, x + 5, y + 16, 20, 1, C.paperDim);
+    px(ctx, x + 5, y + 20, 18, 1, C.paperDim);
+
+    // Etiqueta manuscrita "AYUDA" en la solapa
+    px(ctx, x + 8, y + 1, 2, 1, C.ink);  // A
+    px(ctx, x + 10, y + 1, 2, 1, C.ink); // Y
+    px(ctx, x + 12, y + 1, 2, 1, C.ink); // U
+    px(ctx, x + 14, y + 1, 2, 1, C.ink); // D
+    px(ctx, x + 16, y + 1, 2, 1, C.ink); // A
+
+    // Desgaste en bordes (esquinas redondeadas por uso)
+    px(ctx, x, y + 25, 1, 1, C.shadow);
+    px(ctx, x + 31, y + 25, 1, 1, C.shadow);
+
+    // Brillo de tarjeta nueva (partículas de polvo dorado)
     if (folderPulse > 0) {
         const blink = Math.floor(folderPulse / 120) % 2 === 0;
         if (blink) {
-            px(ctx, x - 4, y + 2, 3, 3, C.white);
-            px(ctx, x + 31, y + 8, 2, 2, C.white);
-            px(ctx, x + 6, y - 10, 2, 2, C.white);
-            px(ctx, x + 20, y + 27, 3, 2, C.white);
+            px(ctx, x - 4, y + 2, 3, 3, C.amber);
+            px(ctx, x + 33, y + 8, 2, 2, C.amber);
+            px(ctx, x + 6, y - 10, 2, 2, C.amber);
+            px(ctx, x + 20, y + 27, 3, 2, C.amber);
         }
     }
 }
@@ -847,12 +938,14 @@ function drawClient(ctx, client, progress, state) {
     px(ctx, L + 8, baseY - 19, 1, 4, skinShade);
     px(ctx, L + 39, baseY - 19, 1, 4, skinShade);
 
-    // Cara redondeada
-    px(ctx, L + 12, baseY - 31, 24, 31, skin);
-    px(ctx, L + 10, baseY - 28, 28, 25, skin);
-    px(ctx, L + 12, baseY - 4, 24, 4, skin);
-    px(ctx, L + 35, baseY - 26, 3, 20, faceShade);
-    px(ctx, L + 13, baseY - 3, 22, 3, faceShade);
+    // Cara ovalada natural (menos redonda, más alargada)
+    px(ctx, L + 12, baseY - 30, 24, 2, skin);   // frente
+    px(ctx, L + 11, baseY - 28, 26, 4, skin);   // sienes
+    px(ctx, L + 10, baseY - 24, 28, 5, skin);   // ojos
+    px(ctx, L + 10, baseY - 19, 28, 6, skin);   // mejillas (menos anchas: 28px no 32)
+    px(ctx, L + 11, baseY - 13, 26, 5, skin);   // mandíbula estrecha
+    px(ctx, L + 13, baseY - 8, 22, 4, skin);    // barbilla puntiaguda
+    px(ctx, L + 14, baseY - 4, 20, 3, faceShade); // sombra barbilla
 
     // Pelo: corona común y brillo
     px(ctx, L + 12, baseY - 37, 24, 2, hair);
@@ -869,7 +962,7 @@ function drawClient(ctx, client, progress, state) {
         px(ctx, L + 37, baseY - 29, 3, 21, hair);
         px(ctx, L + 10, baseY - 29, 28, 3, hair);
         px(ctx, L + 21, baseY - 27, 6, 2, skin);
-        px(ctx, L + 30, baseY - 30, 4, 2, C.mint);
+        px(ctx, L + 30, baseY - 30, 4, 2, C.sage);
         px(ctx, L + 31, baseY - 30, 1, 1, C.white);
         px(ctx, L + 8, baseY - 9, 3, 1, hairShade);
         px(ctx, L + 37, baseY - 9, 3, 1, hairShade);
@@ -936,12 +1029,12 @@ function drawClient(ctx, client, progress, state) {
 
     // Nariz, mejillas y sonrisa
     px(ctx, L + 23, baseY - 13, 3, 2, skinShade);
-    px(ctx, L + 12, baseY - 11, 4, 2, C.rose);
-    px(ctx, L + 32, baseY - 11, 4, 2, C.rose);
+    px(ctx, L + 12, baseY - 11, 4, 2, C.terracotta);
+    px(ctx, L + 32, baseY - 11, 4, 2, C.terracotta);
     px(ctx, L + 20, baseY - 8, 2, 1, C.inkSoft);
     px(ctx, L + 26, baseY - 8, 2, 1, C.inkSoft);
     px(ctx, L + 21, baseY - 7, 6, 1, C.inkSoft);
-    px(ctx, L + 22, baseY - 6, 4, 1, C.rose);
+    px(ctx, L + 22, baseY - 6, 4, 1, C.terracotta);
 
     // Detalles propios de cada personaje
     if (client.accessory === 'tie') {
@@ -962,8 +1055,8 @@ function drawClient(ctx, client, progress, state) {
         px(ctx, L + 28, gy + 2, 1, 3, 'rgba(255, 255, 255, 0.45)');
     } else if (client.accessory === 'folder') {
         // Pendientes dorados
-        px(ctx, L + 7, baseY - 13, 2, 2, C.gold);
-        px(ctx, L + 39, baseY - 13, 2, 2, C.gold);
+        px(ctx, L + 7, baseY - 13, 2, 2, C.amber);
+        px(ctx, L + 39, baseY - 13, 2, 2, C.amber);
         px(ctx, L + 7, baseY - 13, 1, 1, C.white);
         px(ctx, L + 39, baseY - 13, 1, 1, C.white);
     }
@@ -980,13 +1073,13 @@ function drawClient(ctx, client, progress, state) {
         px(ctx, L + 16, baseY + 4, 8, 4, C.inkFaint);
         px(ctx, L + 17, baseY + 4, 6, 1, C.paperDim);
         // Tildes y renglones
-        px(ctx, L + 14, baseY + 15, 3, 1, C.mintDark);
-        px(ctx, L + 14, baseY + 16, 1, 2, C.mintDark);
+        px(ctx, L + 14, baseY + 15, 3, 1, C.sageDark);
+        px(ctx, L + 14, baseY + 16, 1, 2, C.sageDark);
         px(ctx, L + 18, baseY + 17, 8, 1, C.inkSoft);
-        px(ctx, L + 14, baseY + 20, 3, 1, C.mintDark);
-        px(ctx, L + 14, baseY + 21, 1, 2, C.mintDark);
+        px(ctx, L + 14, baseY + 20, 3, 1, C.sageDark);
+        px(ctx, L + 14, baseY + 21, 1, 2, C.sageDark);
         px(ctx, L + 18, baseY + 22, 7, 1, C.inkSoft);
-        px(ctx, L + 14, baseY + 25, 3, 1, C.roseDark);
+        px(ctx, L + 14, baseY + 25, 3, 1, C.terracottaDark);
         px(ctx, L + 18, baseY + 26, 8, 1, C.inkSoft);
         // Mano sujetando la tabla
         px(ctx, L + 5, baseY + 18, 6, 6, skin);
@@ -995,12 +1088,12 @@ function drawClient(ctx, client, progress, state) {
     } else if (client.accessory === 'folder') {
         // Carpeta dorada con pestaña
         px(ctx, L + 8, baseY + 8, 22, 21, C.ink);
-        px(ctx, L + 9, baseY + 9, 20, 19, C.gold);
-        px(ctx, L + 9, baseY + 9, 20, 1, '#FFE9BF');
+        px(ctx, L + 9, baseY + 9, 20, 19, C.amber);
+        px(ctx, L + 9, baseY + 9, 20, 1, '#F5E0B8');
         px(ctx, L + 14, baseY + 6, 12, 4, C.ink);
-        px(ctx, L + 15, baseY + 7, 10, 2, C.goldDark);
-        px(ctx, L + 9, baseY + 12, 20, 2, C.goldDark);
-        px(ctx, L + 11, baseY + 16, 12, 2, C.rose);
+        px(ctx, L + 15, baseY + 7, 10, 2, C.amberDark);
+        px(ctx, L + 9, baseY + 12, 20, 2, C.amberDark);
+        px(ctx, L + 11, baseY + 16, 12, 2, C.terracotta);
         px(ctx, L + 11, baseY + 20, 14, 1, C.inkSoft);
         px(ctx, L + 11, baseY + 23, 9, 1, C.inkSoft);
         px(ctx, L + 5, baseY + 18, 6, 6, skin);
@@ -1008,27 +1101,27 @@ function drawClient(ctx, client, progress, state) {
         px(ctx, L + 5, baseY + 21, 7, 1, skinShade);
     } else if (client.accessory === 'tie') {
         // Corbata con franjas
-        px(ctx, L + 20, baseY + 4, 8, 4, C.roseDark);
-        px(ctx, L + 22, baseY + 4, 4, 2, C.rose);
-        px(ctx, L + 19, baseY + 8, 10, 4, C.roseDark);
-        px(ctx, L + 20, baseY + 12, 8, 10, C.roseDark);
-        px(ctx, L + 21, baseY + 22, 6, 4, C.roseDark);
-        px(ctx, L + 23, baseY + 26, 2, 2, C.roseDark);
-        px(ctx, L + 20, baseY + 14, 4, 2, C.rose);
-        px(ctx, L + 23, baseY + 16, 5, 2, C.rose);
-        px(ctx, L + 21, baseY + 20, 4, 2, C.rose);
+        px(ctx, L + 20, baseY + 4, 8, 4, C.terracottaDark);
+        px(ctx, L + 22, baseY + 4, 4, 2, C.terracotta);
+        px(ctx, L + 19, baseY + 8, 10, 4, C.terracottaDark);
+        px(ctx, L + 20, baseY + 12, 8, 10, C.terracottaDark);
+        px(ctx, L + 21, baseY + 22, 6, 4, C.terracottaDark);
+        px(ctx, L + 23, baseY + 26, 2, 2, C.terracottaDark);
+        px(ctx, L + 20, baseY + 14, 4, 2, C.terracotta);
+        px(ctx, L + 23, baseY + 16, 5, 2, C.terracotta);
+        px(ctx, L + 21, baseY + 20, 4, 2, C.terracotta);
     } else if (client.accessory === 'badge') {
         // Cordón e identificación
-        px(ctx, L + 19, baseY + 5, 1, 3, C.blueDark);
-        px(ctx, L + 20, baseY + 8, 1, 3, C.blueDark);
-        px(ctx, L + 21, baseY + 11, 1, 2, C.blueDark);
-        px(ctx, L + 28, baseY + 5, 1, 3, C.blueDark);
-        px(ctx, L + 27, baseY + 8, 1, 3, C.blueDark);
-        px(ctx, L + 26, baseY + 11, 1, 2, C.blueDark);
+        px(ctx, L + 19, baseY + 5, 1, 3, C.skyDark);
+        px(ctx, L + 20, baseY + 8, 1, 3, C.skyDark);
+        px(ctx, L + 21, baseY + 11, 1, 2, C.skyDark);
+        px(ctx, L + 28, baseY + 5, 1, 3, C.skyDark);
+        px(ctx, L + 27, baseY + 8, 1, 3, C.skyDark);
+        px(ctx, L + 26, baseY + 11, 1, 2, C.skyDark);
         px(ctx, L + 19, baseY + 13, 14, 10, C.ink);
         px(ctx, L + 20, baseY + 14, 12, 8, C.paper);
-        px(ctx, L + 20, baseY + 14, 12, 3, C.blue);
-        px(ctx, L + 22, baseY + 18, 3, 3, C.mintDark);
+        px(ctx, L + 20, baseY + 14, 12, 3, C.sky);
+        px(ctx, L + 22, baseY + 18, 3, 3, C.sageDark);
         px(ctx, L + 26, baseY + 18, 4, 1, C.inkSoft);
         px(ctx, L + 26, baseY + 20, 3, 1, C.inkSoft);
     }
@@ -1036,9 +1129,9 @@ function drawClient(ctx, client, progress, state) {
     // Reacción: corazoncitos
     if (state === 'reacting' && reactionTimer > 0) {
         const heartY = baseY - 48 - Math.floor((1200 - reactionTimer) / 90);
-        drawHeart(ctx, L + 0, heartY, C.rose);
-        drawHeart(ctx, L + 37, heartY + 8, C.roseDark);
-        drawHeart(ctx, L + 19, heartY - 8, C.gold);
+        drawHeart(ctx, L + 0, heartY, C.terracotta);
+        drawHeart(ctx, L + 37, heartY + 8, C.terracottaDark);
+        drawHeart(ctx, L + 19, heartY - 8, C.amber);
     }
 }
 
@@ -1125,7 +1218,7 @@ function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
     // Etiqueta con el nombre (a la derecha de la cola si la burbuja va abajo)
     const nameWidth = Math.max(28, name.length * 5 + 8);
     const tagX = bottomAligned ? x + 22 : x + 3;
-    px(ctx, tagX, y - 9, nameWidth, 8, C.roseDark);
+    px(ctx, tagX, y - 9, nameWidth, 8, C.terracottaDark);
     px(ctx, tagX, y - 9, nameWidth, 1, C.ink);
     px(ctx, tagX, y - 2, nameWidth, 1, C.ink);
     px(ctx, tagX, y - 9, 1, 8, C.ink);
@@ -1167,7 +1260,7 @@ function drawSpeechBubble(ctx, x, y, value, name, options = {}) {
         const bx = Math.floor(x + bubbleW - 11);
         const by = Math.floor(y + 2);
         px(ctx, bx, by, 9, 9, C.ink);
-        px(ctx, bx + 1, by + 1, 7, 7, C.rose);
+        px(ctx, bx + 1, by + 1, 7, 7, C.terracotta);
 
         const xPattern = [
             1, 0, 0, 0, 1,
@@ -1198,11 +1291,12 @@ function drawPracticeGlow(ctx) {
 
     const pulse = (Math.sin(performance.now() / 320) + 1) / 2;
     const alpha = 0.35 + pulse * 0.3;
-    ctx.strokeStyle = `rgba(168, 216, 234, ${alpha})`;
+    // Terracota y salvia para el glow del modo práctica
+    ctx.strokeStyle = `rgba(217, 107, 67, ${alpha})`;  // terracotta
     ctx.lineWidth = 2;
     ctx.strokeRect(74, 8, 228, 120);
 
-    ctx.strokeStyle = `rgba(201, 182, 228, ${alpha * 0.7})`;
+    ctx.strokeStyle = `rgba(95, 141, 104, ${alpha * 0.7})`;  // sage
     ctx.lineWidth = 1;
     ctx.strokeRect(70, 4, 236, 128);
 
@@ -1277,6 +1371,11 @@ function animate(timestamp) {
 
     drawRoom(ctx);
 
+    // Desaturar/bajar contraste del fondo en modo práctica para que destaque el editor
+    if (sceneMode === 'practice') {
+        drawPracticeOverlay(ctx);
+    }
+
     if (currentClient) {
         const progress = Math.min(clientAnimProgress, 1);
         drawClient(ctx, currentClient, progress, clientAnimState);
@@ -1291,6 +1390,32 @@ function animate(timestamp) {
     drawAmbient(ctx);
 
     animationFrameId = requestAnimationFrame(animate);
+}
+
+/**
+ * Overlay para modo práctica: desatura y baja el contraste de la habitación
+ * para que el editor SQL destaque visualmente.
+ * @param {CanvasRenderingContext2D} ctx
+ */
+function drawPracticeOverlay(ctx) {
+    // Capa semi-transparente cálida que reduce saturación y contraste
+    ctx.fillStyle = 'rgba(29, 26, 28, 0.35)';  // Tinte cálido oscuro
+    ctx.fillRect(0, 0, SCENE_W, 132);  // Solo la pared, no el mostrador
+    
+    // Vignette sutil en los bordes de la pantalla del monitor
+    const monitorX = 76;
+    const monitorY = 10;
+    const monitorW = 224;
+    const monitorH = 116;
+    const gradient = ctx.createRadialGradient(
+        monitorX + monitorW / 2, monitorY + monitorH / 2, 0,
+        monitorX + monitorW / 2, monitorY + monitorH / 2, Math.max(monitorW, monitorH) / 1.5
+    );
+    gradient.addColorStop(0, 'rgba(0,0,0,0)');
+    gradient.addColorStop(0.7, 'rgba(20, 16, 18, 0.15)');
+    gradient.addColorStop(1, 'rgba(20, 16, 18, 0.35)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(monitorX, monitorY, monitorW, monitorH);
 }
 
 // ============================================
@@ -1420,7 +1545,7 @@ function handleSceneMove(event) {
  * @param {{story?: string, task?: string}} [messages]
  */
 export function startClientEntrance(character, messages = {}) {
-    const data = CLIENT_DATA[character] || CLIENT_DATA['Marta (cuidadora)'];
+    const data = CLIENT_DATA[character] || CLIENT_DATA['Rocío (cuidadora)'];
     currentClient = { ...data, character };
     clientStory = cleanDialogue(messages.story);
     clientTask = cleanDialogue(messages.task);

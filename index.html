@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#2E2B3A">
-    <title>SQL Quest: El Refugio</title>
+    <meta name="theme-color" content="#231F20">
+    <title>SQL Shelter</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232E2B3A'/><rect x='12' y='12' width='76' height='76' fill='%233B374D'/><rect x='22' y='28' width='56' height='44' fill='%23A8D8EA'/><rect x='28' y='34' width='6' height='6' fill='%232E2B3A'/><rect x='42' y='34' width='6' height='6' fill='%232E2B3A'/><rect x='30' y='50' width='24' height='4' fill='%23F7B7C9'/><rect x='58' y='50' width='14' height='4' fill='%23B8E6D2'/><rect x='18' y='76' width='64' height='6' fill='%23FFD9A0'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23231F20'/><rect x='12' y='12' width='76' height='76' fill='%233A2E2B'/><rect x='22' y='28' width='56' height='44' fill='%23F4EBD9'/><rect x='28' y='34' width='6' height='6' fill='%23231F20'/><rect x='42' y='34' width='6' height='6' fill='%23231F20'/><rect x='30' y='50' width='24' height='4' fill='%23D96B43'/><rect x='58' y='50' width='14' height='4' fill='%235F8D68'/><rect x='18' y='76' width='64' height='6' fill='%23E3A84B'/></svg>">
 </head>
 <body>
     <div class="app">
@@ -15,17 +15,17 @@
             <div class="brand">
                 <img id="brand-icon" class="brand-icon" src="" alt="" aria-hidden="true">
                 <div class="brand-copy">
-                    <h1 class="brand-title">SQL Quest</h1>
-                    <p class="brand-subtitle">El Refugio</p>
+                    <h1 class="brand-title">SQL Shelter</h1>
+                    <p class="brand-subtitle"></p>
                 </div>
             </div>
 
             <nav class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></nav>
 
             <div class="topbar-actions">
-                <button class="btn folder-btn" id="folder-btn" type="button" title="Abrir carpeta de tarjetas de ayuda">
+                <button class="btn folder-btn" id="folder-btn" type="button" title="Abrir el cuaderno de ayuda">
                     <img id="folder-icon" src="" alt="" aria-hidden="true">
-                    <span>Carpeta</span>
+                    <span>Cuaderno</span>
                     <span class="folder-count" id="folder-count" aria-label="Tarjetas guardadas">0</span>
                 </button>
 
@@ -87,7 +87,7 @@
                     <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena pixel art del mostrador del refugio"></canvas>
 
                     <!-- Zona clickeable sobre la carpeta dibujada en la escena -->
-                    <button class="folder-hotspot" id="folder-hotspot" type="button" title="Abrir la carpeta de tarjetas" aria-label="Abrir la carpeta de tarjetas de ayuda"></button>
+                    <button class="folder-hotspot" id="folder-hotspot" type="button" title="Abrir el cuaderno de ayuda" aria-label="Abrir el cuaderno de ayuda"></button>
 
                     <!-- TARJETA DE LECCIÓN -->
                     <div class="learning-card lesson-card hidden" id="lesson-box" aria-labelledby="lesson-title">
@@ -98,7 +98,7 @@
                         </div>
                         <div class="card-scroll" id="lesson-content"></div>
                         <div class="card-actions">
-                            <button class="btn small" id="lesson-folder-btn" type="button">Ver en carpeta</button>
+                            <button class="btn small" id="lesson-folder-btn" type="button">Ver en el cuaderno</button>
                             <button class="btn primary" id="lesson-next-btn" type="button">A practicar →</button>
                         </div>
                     </div>
@@ -141,7 +141,7 @@
 
                         <!-- TARJETA DE PISTA (vista dentro de la pantalla) -->
                         <div class="monitor-view hint-card hidden" id="hint-card" role="dialog" aria-modal="false" aria-labelledby="hint-card-title">
-                            <div class="card-ribbon ribbon-lilac">Pista guardada en tu carpeta</div>
+                            <div class="card-ribbon ribbon-lilac">Pista guardada en tu cuaderno</div>
                             <div class="card-heading">
                                 <h2 id="hint-card-title">Pista</h2>
                                 <button class="btn mini close-btn" id="hint-close-btn" type="button" aria-label="Cerrar pista">×</button>
@@ -152,37 +152,8 @@
                                 <code id="hint-card-example"></code>
                             </div>
                             <div class="hint-card-footer">
-                                <span class="saved-badge" id="hint-saved-badge">Guardada en la carpeta</span>
+                                <span class="saved-badge" id="hint-saved-badge">Guardada en el cuaderno</span>
                                 <span class="hint-counter" id="hint-card-index"></span>
-                            </div>
-                        </div>
-
-                        <!-- CARPETA DE TARJETAS (vista dentro de la pantalla) -->
-                        <div class="monitor-view folder-overlay hidden" id="folder-overlay" role="dialog" aria-modal="false" aria-labelledby="folder-title">
-                            <div class="folder-window">
-                                <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
-                                    <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
-                                    <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
-                                    <button class="folder-tab" id="folder-tab-note" data-folder-tab="note" type="button" role="tab" aria-selected="false">Mis apuntes <span id="folder-note-count">0</span></button>
-                                    <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar carpeta">×</button>
-                                </div>
-                                <div class="folder-window-body">
-                                    <div class="folder-spine" aria-hidden="true">
-                                        <span class="spine-label">ARCHIVO</span>
-                                    </div>
-                                    <div class="folder-content">
-                                        <div class="folder-heading">
-                                            <h2 id="folder-title">Carpeta de ayuda</h2>
-                                            <span id="folder-total">0 tarjetas</span>
-                                        </div>
-                                        <div class="folder-cards" id="folder-cards"></div>
-                                        <div class="folder-empty hidden" id="folder-empty">
-                                            <div class="empty-folder-art" aria-hidden="true"></div>
-                                            <p id="folder-empty-title">Todavía no hay tarjetas aquí.</p>
-                                            <span id="folder-empty-text">Abre una lección o pide una pista para guardarlas.</span>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
@@ -200,6 +171,36 @@
                                 </div>
                                 <div class="db-meta" id="db-meta"></div>
                                 <div class="db-table-wrap" id="db-table-wrap"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CUADERNO DE AYUDA (objeto físico fuera del monitor, en la escena) -->
+                    <div class="folder-overlay hidden" id="folder-overlay" role="dialog" aria-modal="false" aria-labelledby="folder-title">
+                        <div class="folder-window notebook">
+                            <div class="notebook-rings" aria-hidden="true"></div>
+                            <div class="folder-tabs" role="tablist" aria-label="Tipos de tarjeta">
+                                <button class="folder-tab active" id="folder-tab-lesson" data-folder-tab="lesson" type="button" role="tab" aria-selected="true">Lecciones <span id="folder-lesson-count">0</span></button>
+                                <button class="folder-tab" id="folder-tab-hint" data-folder-tab="hint" type="button" role="tab" aria-selected="false">Pistas <span id="folder-hint-count">0</span></button>
+                                <button class="folder-tab" id="folder-tab-note" data-folder-tab="note" type="button" role="tab" aria-selected="false">Mis apuntes <span id="folder-note-count">0</span></button>
+                                <button class="btn mini close-btn folder-close" id="folder-close-btn" type="button" aria-label="Cerrar cuaderno">×</button>
+                            </div>
+                            <div class="folder-window-body">
+                                <div class="folder-spine" aria-hidden="true">
+                                    <span class="spine-label">CUADERNO</span>
+                                </div>
+                                <div class="folder-content">
+                                    <div class="folder-heading">
+                                        <h2 id="folder-title">Cuaderno del refugio</h2>
+                                        <span id="folder-total">0 tarjetas</span>
+                                    </div>
+                                    <div class="folder-cards" id="folder-cards"></div>
+                                    <div class="folder-empty hidden" id="folder-empty">
+                                        <div class="empty-folder-art" aria-hidden="true"></div>
+                                        <p id="folder-empty-title">Todavía no hay tarjetas aquí.</p>
+                                        <span id="folder-empty-text">Abre una lección o pide una pista para guardarlas.</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
