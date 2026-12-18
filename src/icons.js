@@ -177,44 +177,59 @@ export function generateIcon(name, size = 24) {
             break;
         }
         case 'speaker-on': {
-            // Altavoz encendido
-            // cono
-            px(ctx, 4, 8, 2, 8, dark, scale);
-            px(ctx, 5, 9, 1, 6, mid, scale);
-            px(ctx, 6, 7, 1, 10, dark, scale);
-            px(ctx, 7, 6, 1, 12, mid, scale);
-            px(ctx, 8, 5, 1, 14, dark, scale);
-            // ondas
-            for (let r = 1; r <= 3; r++) {
-                for (let y = 12 - r; y <= 12 + r; y++) {
-                    px(ctx, 10 + r, y, 1, 1, mid, scale);
-                }
-            }
+            // Bocina encendida (altavoz con ondas de sonido)
+            const cream = '#F4EBD9';
+            const amber = '#E3A84B';
+            // Cuerpo de la bocina
+            px(ctx, 3, 9, 4, 6, cream, scale);
+            px(ctx, 7, 8, 1, 8, cream, scale);
+            px(ctx, 8, 7, 1, 10, cream, scale);
+            px(ctx, 9, 6, 1, 12, cream, scale);
+            px(ctx, 10, 5, 1, 14, cream, scale);
+            px(ctx, 11, 4, 2, 16, amber, scale);
+            // Ondas de sonido
+            px(ctx, 14, 10, 1, 5, amber, scale);
+            px(ctx, 15, 9, 1, 1, amber, scale);
+            px(ctx, 15, 15, 1, 1, amber, scale);
+            px(ctx, 17, 8, 1, 9, amber, scale);
+            px(ctx, 18, 7, 1, 1, amber, scale);
+            px(ctx, 18, 17, 1, 1, amber, scale);
             break;
         }
         case 'speaker-off': {
-            // Altavoz apagado
-            px(ctx, 4, 8, 2, 8, dark, scale);
-            px(ctx, 5, 9, 1, 6, mid, scale);
-            px(ctx, 6, 7, 1, 10, dark, scale);
-            px(ctx, 7, 6, 1, 12, mid, scale);
-            px(ctx, 8, 5, 1, 14, dark, scale);
-            // tachado
-            for (let i = 0; i < 8; i++) {
-                px(ctx, 9 + i, 16 - i, 1, 1, dark, scale);
+            // Bocina apagada (altavoz con una X)
+            const cream = '#F4EBD9';
+            const amber = '#E3A84B';
+            const off = '#D96B43';
+            px(ctx, 3, 9, 4, 6, cream, scale);
+            px(ctx, 7, 8, 1, 8, cream, scale);
+            px(ctx, 8, 7, 1, 10, cream, scale);
+            px(ctx, 9, 6, 1, 12, cream, scale);
+            px(ctx, 10, 5, 1, 14, cream, scale);
+            px(ctx, 11, 4, 2, 16, amber, scale);
+            // X de apagado
+            for (let i = 0; i < 6; i++) {
+                px(ctx, 15 + i, 9 + i, 1, 1, off, scale);
+                px(ctx, 20 - i, 9 + i, 1, 1, off, scale);
             }
             break;
         }
         case 'note': {
-            // Nota musical
-            px(ctx, 14, 4, 2, 12, dark, scale);
-            px(ctx, 13, 15, 4, 1, dark, scale);
-            px(ctx, 11, 14, 2, 1, dark, scale);
-            px(ctx, 10, 13, 1, 1, dark, scale);
-            px(ctx, 9, 12, 1, 1, dark, scale);
-            px(ctx, 8, 11, 1, 1, dark, scale);
-            px(ctx, 14, 4, 4, 6, mid, scale);
-            px(ctx, 15, 10, 3, 1, dark, scale);
+            // Nota musical (corchea)
+            const cream = '#F4EBD9';
+            const amber = '#E3A84B';
+            // Asta vertical
+            px(ctx, 13, 4, 2, 11, cream, scale);
+            // Bandera curvada arriba a la derecha
+            px(ctx, 15, 4, 4, 2, amber, scale);
+            px(ctx, 18, 6, 2, 2, amber, scale);
+            px(ctx, 17, 8, 2, 2, amber, scale);
+            // Cabeza de la nota (óvalo abajo a la izquierda)
+            px(ctx, 9, 13, 4, 1, cream, scale);
+            px(ctx, 7, 14, 7, 4, cream, scale);
+            px(ctx, 8, 18, 5, 1, cream, scale);
+            // Brillo en la cabeza
+            px(ctx, 9, 14, 2, 1, amber, scale);
             break;
         }
         case 'play': {

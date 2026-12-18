@@ -473,10 +473,16 @@ a {
     background: var(--ink);
 }
 
+.toggle-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
 .toggle-icon img {
     display: block;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
 }
 
 .sound-btn {
@@ -924,13 +930,13 @@ a {
     z-index: 10;
 }
 
-/* Zona clickeable sobre la carpeta dibujada en el canvas */
+/* Zona clickeable sobre el fichero dibujado en el canvas */
 .folder-hotspot {
     position: absolute;
-    left: 86.9%;
-    top: 73.9%;
-    width: 9.4%;
-    height: 12.8%;
+    left: 86.6%;
+    top: 68.5%;
+    width: 10.4%;
+    height: 19.5%;
     padding: 0;
     border: 2px dashed transparent;
     background: transparent;

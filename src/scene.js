@@ -46,6 +46,12 @@ const C = {
     screenDeep: '#181517',
     screenLine: '#3A2E2B',
 
+    // Carpeta / fichero de manila (mostrador)
+    folder: '#E3B458',
+    folderLight: '#F2D48C',
+    folderDark: '#B8862F',
+    folderDeep: '#7C5620',
+
     // Acentos principales
     terracotta: '#D96B43',
     terracottaDark: '#B85436',
@@ -781,67 +787,52 @@ function drawFolder(ctx) {
     const x = 278;
     const y = 133;
 
-    // Sombra suave bajo la carpeta
-    px(ctx, x + 2, y + 4, 32, 23, C.shadow);
+    // Sombra suave bajo el fichero
+    px(ctx, x + 2, y + 5, 32, 22, C.shadow);
 
-    // === HOJAS FÍSICAS QUE ASOMAN (varias hojas sueltas) ===
-    // Hoja 1 (blanca, un poco doblada en la esquina)
-    px(ctx, x + 4, y - 6, 18, 12, C.paper);
-    px(ctx, x + 20, y - 6, 2, 2, C.paperDim); // esquina doblada
-    // Hoja 2 (pergamino, más vieja)
-    px(ctx, x + 7, y - 8, 16, 10, C.paperDim);
-    px(ctx, x + 8, y - 8, 14, 1, C.paper); // borde iluminado
-    // Hoja 3 (blanca, detrás)
-    px(ctx, x + 10, y - 4, 14, 8, C.paper);
-    // Hoja 4 (amarillenta, nota)
-    px(ctx, x + 13, y - 10, 12, 6, C.amberDark);
-    px(ctx, x + 14, y - 10, 10, 1, C.paper); // borde
+    // === HOJAS QUE ASOMAN POR ARRIBA ===
+    // Hoja trasera (pergamino)
+    px(ctx, x + 8, y - 7, 18, 12, C.paperDim);
+    px(ctx, x + 9, y - 7, 16, 1, C.paper);
+    // Hoja delantera (blanca) con esquina doblada
+    px(ctx, x + 11, y - 9, 14, 12, C.paper);
+    px(ctx, x + 23, y - 9, 2, 2, C.paperDim);
+    // Renglones de las hojas
+    px(ctx, x + 13, y - 5, 10, 1, C.paperDim);
+    px(ctx, x + 13, y - 3, 8, 1, C.paperDim);
+    px(ctx, x + 10, y - 4, 1, 1, C.inkFaint);
 
-    // === CARPETA DE CARTÓN/KRAFT (textura física) ===
-    // Cuerpo principal - cartón kraft
-    px(ctx, x, y + 2, 32, 25, C.woodDark);     // borde oscuro
-    px(ctx, x + 1, y + 3, 30, 23, C.wood);     // cartón base
-    px(ctx, x + 2, y + 4, 28, 21, C.woodLight); // interior más claro
+    // === FICHERO DE MANILA ===
+    // Panel trasero con contorno
+    px(ctx, x, y + 1, 32, 25, C.folderDeep);
+    px(ctx, x + 1, y + 2, 30, 23, C.folder);
 
-    // Textura de cartón (líneas horizontales sutiles)
-    for (let i = 0; i < 5; i++) {
-        px(ctx, x + 3, y + 6 + i * 4, 26, 1, C.woodDark);
-    }
+    // Pestaña superior izquierda (con etiqueta)
+    px(ctx, x + 2, y - 3, 13, 6, C.folderDeep);
+    px(ctx, x + 3, y - 2, 11, 5, C.folder);
+    px(ctx, x + 1, y - 1, 2, 3, C.folderDeep);
+    // Etiqueta de papel en la pestaña
+    px(ctx, x + 4, y - 1, 9, 3, C.paper);
+    px(ctx, x + 5, y, 7, 1, C.inkSoft);
+    px(ctx, x + 5, y + 1, 4, 1, C.paperDim);
 
-    // Solapa superior (la pestaña de la carpeta)
-    px(ctx, x + 2, y, 16, 4, C.woodDark);
-    px(ctx, x + 3, y + 1, 14, 2, C.wood);
+    // Solapa frontal (más clara, tapa la parte baja de las hojas)
+    px(ctx, x, y + 8, 32, 18, C.folderDeep);
+    px(ctx, x + 1, y + 9, 30, 16, C.folderLight);
+    // Borde superior iluminado de la solapa
+    px(ctx, x + 1, y + 9, 30, 1, '#F7E2A8');
+    // Pliegue y sombra del borde derecho
+    px(ctx, x + 2, y + 11, 28, 1, C.folderDark);
+    px(ctx, x + 29, y + 10, 2, 15, C.folderDark);
+    // Sombra inferior y desgaste en esquinas
+    px(ctx, x + 2, y + 24, 28, 1, C.folderDark);
+    px(ctx, x + 1, y + 23, 2, 2, C.folderDeep);
+    px(ctx, x + 29, y + 23, 2, 2, C.folderDeep);
 
-    // Esquina superior derecha doblada (detalle realista)
-    px(ctx, x + 28, y + 3, 4, 4, C.woodDark);
-    px(ctx, x + 29, y + 4, 2, 2, C.wood);
-
-    // === DETALLES FÍSICOS ===
-    // Clips/pinzas metálicas (2 pinzas)
-    // Pinza izquierda
-    px(ctx, x + 5, y + 7, 8, 2, C.inkSoft);
-    px(ctx, x + 5, y + 8, 2, 1, C.white); // brillo
-    px(ctx, x + 11, y + 7, 2, 2, C.inkSoft);
-    // Pinza derecha
-    px(ctx, x + 20, y + 7, 8, 2, C.inkSoft);
-    px(ctx, x + 20, y + 8, 2, 1, C.white);
-    px(ctx, x + 26, y + 7, 2, 2, C.inkSoft);
-
-    // Líneas de papel (simulan hojas dentro)
-    px(ctx, x + 5, y + 12, 22, 1, C.paperDim);
-    px(ctx, x + 5, y + 16, 20, 1, C.paperDim);
-    px(ctx, x + 5, y + 20, 18, 1, C.paperDim);
-
-    // Etiqueta manuscrita "AYUDA" en la solapa
-    px(ctx, x + 8, y + 1, 2, 1, C.ink);  // A
-    px(ctx, x + 10, y + 1, 2, 1, C.ink); // Y
-    px(ctx, x + 12, y + 1, 2, 1, C.ink); // U
-    px(ctx, x + 14, y + 1, 2, 1, C.ink); // D
-    px(ctx, x + 16, y + 1, 2, 1, C.ink); // A
-
-    // Desgaste en bordes (esquinas redondeadas por uso)
-    px(ctx, x, y + 25, 1, 1, C.shadow);
-    px(ctx, x + 31, y + 25, 1, 1, C.shadow);
+    // Pequeña pinza metálica en la solapa
+    px(ctx, x + 24, y + 5, 4, 7, C.monitorEdge);
+    px(ctx, x + 25, y + 6, 2, 5, C.inkFaint);
+    px(ctx, x + 25, y + 6, 2, 1, C.white);
 
     // Brillo de tarjeta nueva (partículas de polvo dorado)
     if (folderPulse > 0) {
@@ -849,7 +840,7 @@ function drawFolder(ctx) {
         if (blink) {
             px(ctx, x - 4, y + 2, 3, 3, C.amber);
             px(ctx, x + 33, y + 8, 2, 2, C.amber);
-            px(ctx, x + 6, y - 10, 2, 2, C.amber);
+            px(ctx, x + 6, y - 11, 2, 2, C.amber);
             px(ctx, x + 20, y + 27, 3, 2, C.amber);
         }
     }
