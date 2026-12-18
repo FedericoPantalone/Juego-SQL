@@ -537,24 +537,41 @@ function drawKeyboard(ctx) {
         return { left, right };
     };
 
-    // Fila de función (y=136) - 15 teclas, ajustadas al interior
+    // Centra un bloque de teclas dentro del interior de la carcasa
+    const centerStart = (bounds, totalW) =>
+        bounds.left + Math.max(0, Math.floor((bounds.right - bounds.left - totalW) / 2));
+
+    // Bloque numérico: 4 teclas de 5px con 1px de separación (23px en total)
+    const NUM_W = 4 * 5 + 3 * 1;
+    const BLOCK_GAP = 3;
+    const drawNumpad = (x, y, h) => {
+        for (let col = 0; col < 4; col++) {
+            const color = col === 3 ? C.amber : (y === 136 && col < 3 ? C.sky : C.paper);
+            key(x + col * 6, y, 5, h, color);
+        }
+    };
+
+    // Fila de función (y=136): 15 teclas + bloque numérico, todo centrado
     const fBounds = getRowBounds(136);
     const fKeyW = 5;
     const fGap = 1;
-    const fTotalW = 15 * fKeyW + 14 * fGap;
-    const fStartX = fBounds.left + Math.max(0, Math.floor((fBounds.right - fBounds.left - fTotalW) / 2));
+    const fMainW = 15 * fKeyW + 14 * fGap; // 89
+    const fTotalW = fMainW + BLOCK_GAP + NUM_W;
+    const fStartX = centerStart(fBounds, fTotalW);
     for (let col = 0; col < 15; col++) {
         const color = col === 0 ? C.terracotta : (col % 4 === 0 ? C.amber : C.paperDim);
         key(fStartX + col * (fKeyW + fGap), 136, fKeyW, 3, color);
     }
+    drawNumpad(fStartX + fMainW + BLOCK_GAP, 136, 3);
 
-    // Filas principales (y=140, 144) - 12 teclas
+    // Filas principales (y=140, 144): 12 teclas + bloque numérico, centrados
     for (const rowY of [140, 144]) {
         const bounds = getRowBounds(rowY);
         const keyW = 7;
         const gap = 1;
-        const totalW = 12 * keyW + 11 * gap;
-        const startX = bounds.left + Math.max(0, Math.floor((bounds.right - bounds.left - totalW) / 2));
+        const mainW = 12 * keyW + 11 * gap; // 95
+        const totalW = mainW + BLOCK_GAP + NUM_W;
+        const startX = centerStart(bounds, totalW);
         for (let col = 0; col < 12; col++) {
             const x = startX + col * (keyW + gap);
             if (rowY === 140) {
@@ -563,73 +580,67 @@ function drawKeyboard(ctx) {
                 key(x, rowY, keyW, 3, col % 5 === 0 ? C.sky : C.paperDim);
             }
         }
+        drawNumpad(startX + mainW + BLOCK_GAP, rowY, 3);
     }
 
-    // Fila inferior con modificadores y barra espaciadora (y=148)
+    // Fila inferior (y=148): modificadores + barra espaciadora + bloque numérico
     const bBounds = getRowBounds(148);
-    const modKeyW = 7;
-    const spaceKeyW = 46;
     const modGap = 1;
-    // Layout: Shift(13) + key(10) + Space(46) + key(10) + Shift(11) = 90 + 4 gaps = 94
-    const bottomTotalW = 13 + 10 + 46 + 10 + 11 + 4 * modGap;
-    const bottomStartX = bBounds.left + Math.max(0, Math.floor((bBounds.right - bBounds.left - bottomTotalW) / 2));
+    const bottomMainW = 13 + 10 + 46 + 10 + 11 + 4 * modGap; // 94
+    const bottomTotalW = bottomMainW + BLOCK_GAP + NUM_W;
+    const bottomStartX = centerStart(bBounds, bottomTotalW);
     let bx = bottomStartX;
     key(bx, 148, 13, 4, C.lilac); bx += 13 + modGap;      // Shift izq
     key(bx, 148, 10, 4, C.paperDim); bx += 10 + modGap;   // Ctrl/Win
     key(bx, 148, 46, 4, C.sky); bx += 46 + modGap;        // Space
     key(bx, 148, 10, 4, C.paperDim); bx += 10 + modGap;   // Alt/Menu
     key(bx, 148, 11, 4, C.lilac);                          // Shift der
-
-    // Bloque numérico a la derecha (y=136, 140, 144, 148)
-    const numX = 224;
-    for (let row = 0; row < 4; row++) {
-        const y = 136 + row * 4;
-        const h = row === 3 ? 4 : 3;
-        const bounds = getRowBounds(y);
-        // Asegurar que el bloque numérico no se salga
-        const maxNumX = Math.min(numX, bounds.right - 4 * 6);
-        for (let col = 0; col < 4; col++) {
-            const color = col === 3 ? C.amber : (row === 0 && col < 3 ? C.sky : C.paper);
-            key(maxNumX + col * 6, y, 5, h, color);
-        }
-    }
+    drawNumpad(bottomStartX + bottomMainW + BLOCK_GAP, 148, 4);
 }
 
 /**
- * Ratón ovalado dibujado por filas de píxeles, con rueda y botones.
+ * Ratón con la misma perspectiva que el teclado: más estrecho arriba
+ * (lado lejano) y más ancho abajo (lado cercano), con rueda y botones.
  * @param {CanvasRenderingContext2D} ctx
  */
 function drawMouse(ctx) {
-    const x = 256;
+    const x = 258;
     const y = 134;
-    const widths = [8, 12, 14, 18, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 18, 16, 14, 10, 6];
+    const maxW = 22;
+    // Ancho por fila: crece de arriba hacia abajo con la misma inclinación
+    // que los laterales del teclado (más ancho cuanto más cerca).
+    const widths = [9, 10, 11, 12, 12, 13, 14, 14, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22];
+    const rows = widths.length;
+    const rowX = (w) => x + Math.floor((maxW - w) / 2);
 
-    // Contorno ovalado
-    for (let i = 0; i < widths.length; i++) {
-        const w = widths[i];
-        const rowX = x + Math.floor((20 - w) / 2);
-        px(ctx, rowX, y + i, w, 1, C.monitorEdge);
+    // Contorno trapezoidal
+    for (let i = 0; i < rows; i++) {
+        px(ctx, rowX(widths[i]), y + i, widths[i], 1, C.monitorEdge);
     }
 
     // Relleno y volumen
-    for (let i = 1; i < widths.length - 1; i++) {
+    for (let i = 1; i < rows - 1; i++) {
         const w = widths[i] - 2;
-        const rowX = x + Math.floor((20 - widths[i]) / 2) + 1;
-        px(ctx, rowX, y + i, w, 1, C.lilac);
-        if (i >= 4 && i <= 15) {
-            px(ctx, rowX + 1, y + i, 1, 1, '#E2D8F0');
-            px(ctx, rowX + w - 2, y + i, 1, 1, C.lilacDark);
+        const rx = rowX(widths[i]) + 1;
+        px(ctx, rx, y + i, w, 1, C.lilac);
+        if (i >= 3 && i <= 15) {
+            px(ctx, rx, y + i, 1, 1, '#E2D8F0');
+            px(ctx, rx + w - 1, y + i, 1, 1, C.lilacDark);
         }
     }
 
-    // Separación de botones y zona de la palma
-    px(ctx, 265, 138, 2, 10, C.monitorEdge);
-    px(ctx, 258, 147, 16, 1, C.monitorEdge);
+    // Separación de botones: línea central en la zona superior
+    px(ctx, x + 11, y + 1, 1, 9, C.monitorEdge);
 
-    // Rueda central
-    px(ctx, 263, 138, 6, 5, C.monitorEdge);
-    px(ctx, 264, 139, 4, 3, C.sage);
-    px(ctx, 265, 139, 2, 1, C.white);
+    // Línea horizontal que separa botones de la zona de la palma
+    const sepRow = 10;
+    const sepW = widths[sepRow] - 4;
+    px(ctx, rowX(widths[sepRow]) + 2, y + sepRow, sepW, 1, C.monitorEdge);
+
+    // Rueda central (más pequeña por estar en la parte lejana)
+    px(ctx, x + 9, y + 3, 4, 5, C.monitorEdge);
+    px(ctx, x + 10, y + 4, 2, 3, C.sage);
+    px(ctx, x + 10, y + 4, 2, 1, C.white);
 }
 
 /**
