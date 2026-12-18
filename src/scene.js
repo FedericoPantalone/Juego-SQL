@@ -599,21 +599,27 @@ function drawKeyboard(ctx) {
 }
 
 /**
- * Ratón con la misma perspectiva que el teclado: más estrecho arriba
- * (lado lejano) y más ancho abajo (lado cercano), con rueda y botones.
+ * Ratón de ordenador con silueta redondeada y algo de perspectiva:
+ * la parte superior (más lejana) es más estrecha y la zona de la palma
+ * (más cercana) es más ancha, pero sin forma de cono.
  * @param {CanvasRenderingContext2D} ctx
  */
 function drawMouse(ctx) {
     const x = 258;
     const y = 134;
     const maxW = 22;
-    // Ancho por fila: crece de arriba hacia abajo con la misma inclinación
-    // que los laterales del teclado (más ancho cuanto más cerca).
-    const widths = [9, 10, 11, 12, 12, 13, 14, 14, 15, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22];
+    // Silueta de ratón: arriba redondeado y estrecho, se ensancha hacia la
+    // parte baja (perspectiva) y termina también redondeado.
+    const widths = [8, 11, 13, 15, 17, 18, 19, 20, 21, 22, 22, 22, 22, 22, 22, 22, 22, 21, 21, 19, 16, 12];
     const rows = widths.length;
     const rowX = (w) => x + Math.floor((maxW - w) / 2);
 
-    // Contorno trapezoidal
+    // Sombra de contacto sobre el escritorio
+    for (let i = 4; i < rows; i++) {
+        px(ctx, rowX(widths[i]) + 2, y + i + 1, widths[i], 1, 'rgba(35, 31, 33, 0.22)');
+    }
+
+    // Contorno redondeado
     for (let i = 0; i < rows; i++) {
         px(ctx, rowX(widths[i]), y + i, widths[i], 1, C.monitorEdge);
     }
@@ -623,9 +629,9 @@ function drawMouse(ctx) {
         const w = widths[i] - 2;
         const rx = rowX(widths[i]) + 1;
         px(ctx, rx, y + i, w, 1, C.lilac);
-        if (i >= 3 && i <= 15) {
-            px(ctx, rx, y + i, 1, 1, '#E2D8F0');
-            px(ctx, rx + w - 1, y + i, 1, 1, C.lilacDark);
+        if (i >= 3 && i <= 16) {
+            px(ctx, rx, y + i, 1, 1, '#E2D8F0');          // brillo izquierdo
+            px(ctx, rx + w - 2, y + i, 2, 1, C.lilacDark); // sombra derecha (volumen)
         }
     }
 
@@ -634,10 +640,10 @@ function drawMouse(ctx) {
 
     // Línea horizontal que separa botones de la zona de la palma
     const sepRow = 10;
-    const sepW = widths[sepRow] - 4;
-    px(ctx, rowX(widths[sepRow]) + 2, y + sepRow, sepW, 1, C.monitorEdge);
+    const sepW = widths[sepRow] - 6;
+    px(ctx, rowX(widths[sepRow]) + 3, y + sepRow, sepW, 1, C.monitorEdge);
 
-    // Rueda central (más pequeña por estar en la parte lejana)
+    // Rueda central en la zona superior
     px(ctx, x + 9, y + 3, 4, 5, C.monitorEdge);
     px(ctx, x + 10, y + 4, 2, 3, C.sage);
     px(ctx, x + 10, y + 4, 2, 1, C.white);
