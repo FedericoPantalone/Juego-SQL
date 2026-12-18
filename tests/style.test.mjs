@@ -47,6 +47,18 @@ describe('Estilo pixel art pastel', () => {
         assert.equal(/fonts\.googleapis\.com|cdn\.|unpkg\.com/i.test(html), false);
     });
 
+    it('la cabecera usa el logo de base de datos con forma de gato y el logotipo SQL Shelter', async () => {
+        const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
+        const icons = await readFile(join(ROOT, 'src/icons.js'), 'utf-8');
+        const app = await readFile(join(ROOT, 'src/app.js'), 'utf-8');
+
+        assert.ok(html.includes('class="brand-sql"'), 'SQL debe tener estilo propio de logotipo');
+        assert.ok(html.includes('class="brand-shelter"'), 'Shelter debe tener estilo propio de logotipo');
+        assert.ok(icons.includes("case 'shelter-logo'"), 'Falta el icono shelter-logo');
+        assert.ok(icons.includes('base de datos con forma de gato'), 'El logo debe describirse como base de datos con forma de gato');
+        assert.ok(app.includes("getIconDataURL('shelter-logo'"), 'La cabecera debe usar el logo de base de datos con gato');
+    });
+
     it('la escena incluye el editor dentro del escenario y la carpeta de tarjetas', async () => {
         const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
         const sceneStart = html.indexOf('id="stage"');

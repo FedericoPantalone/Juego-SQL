@@ -176,6 +176,50 @@ export function generateIcon(name, size = 24) {
             }
             break;
         }
+        case 'shelter-logo': {
+            // Logo: base de datos con forma de gato
+            // (cilindro de discos apilados con orejas, ojos, hocico y bigotes)
+            const logoPalette = {
+                k: '#231F20', // contorno tinta
+                c: '#F4EBD9', // crema (disco superior)
+                d: '#DFD0B8', // crema oscuro (disco medio)
+                t: '#D96B43'  // terracota (orejas y disco inferior)
+            };
+            const logoRows = [
+                '........................',
+                '.....kk..........kk.....',
+                '....kttk........kttk....',
+                '...kttttk......kttttk...',
+                '.......kkkkkkkkkk.......',
+                '.....kcccccccccccck.....',
+                '....kccckkcccckkccck....',
+                '...kcccckkcccckkcccck...',
+                '...kckkccccttcccckkck...',
+                '.....kcccccccccccck.....',
+                '...kkkkkkkkkkkkkkkkkk...',
+                '...kddddddddddddddddk...',
+                '...kddddddddddddddddk...',
+                '....kddddddddddddddk....',
+                '.....kddddddddddddk.....',
+                '...kkkkkkkkkkkkkkkkkk...',
+                '...kttttttttttttttttk...',
+                '...kttttttttttttttttk...',
+                '...kttttttttttttttttk...',
+                '....kttttttttttttttk....',
+                '.....kttttttttttttk.....',
+                '........kkkkkkkk........',
+                '........................',
+                '........................'
+            ];
+            for (let y = 0; y < logoRows.length; y++) {
+                const row = logoRows[y];
+                for (let x = 0; x < row.length; x++) {
+                    const col = logoPalette[row[x]];
+                    if (col) px(ctx, x, y, 1, 1, col, scale);
+                }
+            }
+            break;
+        }
         case 'speaker-on': {
             // Bocina encendida (altavoz con ondas de sonido)
             const cream = '#F4EBD9';
@@ -429,7 +473,7 @@ export function getIconDataURL(name, size = 24) {
  */
 export function injectIcons() {
     const iconNames = [
-        'cat', 'cat-filled', 'book', 'lock', 'bulb', 'eye',
+        'cat', 'cat-filled', 'shelter-logo', 'book', 'lock', 'bulb', 'eye',
         'check', 'cross', 'speaker-on', 'speaker-off', 'note',
         'play', 'trash', 'home', 'trophy', 'close', 'arrow-right',
         'database', 'paw', 'folder', 'card', 'save', 'sparkle'

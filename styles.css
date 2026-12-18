@@ -283,28 +283,29 @@ a {
     z-index: 60;
     display: flex;
     align-items: center;
-    gap: 18px;
-    padding: 10px 18px;
+    gap: 10px;
+    padding: 5px 12px;
     background: var(--panel);
-    border-bottom: 4px solid var(--shadow);
-    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
+    border-bottom: 3px solid var(--shadow);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     flex: 0 0 auto;
-    min-width: 180px;
+    min-width: 0;
 }
 
 .brand-icon {
-    width: 42px;
-    height: 42px;
-    padding: 4px;
+    width: 32px;
+    height: 32px;
+    padding: 2px;
     border: 2px solid var(--shadow);
     background: var(--amber);
-    box-shadow: 3px 3px 0 var(--shadow);
+    box-shadow: 2px 2px 0 var(--shadow);
+    image-rendering: pixelated;
 }
 
 .brand-copy {
@@ -314,17 +315,38 @@ a {
 }
 
 .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     color: var(--paper);
-    font-size: 1.12rem;
+    font-size: 0.98rem;
     font-weight: 700;
     line-height: 1;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+}
+
+.brand-sql {
+    display: inline-block;
+    padding: 2px 4px 1px;
+    border: 2px solid var(--shadow);
+    background: var(--terracotta);
+    color: var(--paper);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    box-shadow: 2px 2px 0 var(--shadow);
+    text-shadow: 1px 1px 0 var(--shadow);
+}
+
+.brand-shelter {
+    color: var(--paper);
+    letter-spacing: 0.13em;
+    text-shadow: 2px 2px 0 var(--shadow);
 }
 
 .brand-subtitle {
     color: var(--rose);
-    font-size: 0.68rem;
+    font-size: 0.56rem;
     font-weight: 700;
     letter-spacing: 0.24em;
     line-height: 1.1;
@@ -335,26 +357,26 @@ a {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     flex: 1 1 auto;
     min-width: 0;
     overflow-x: auto;
-    padding: 4px 2px;
+    padding: 1px 2px;
 }
 
 .diff-tab {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex: 0 0 auto;
-    padding: 7px 10px;
+    padding: 4px 7px;
     border: 2px solid var(--shadow);
     background: var(--panel-light);
     color: var(--paper);
-    box-shadow: 3px 3px 0 var(--shadow);
+    box-shadow: 2px 2px 0 var(--shadow);
     cursor: pointer;
     font-family: var(--font);
-    font-size: 0.72rem;
+    font-size: 0.64rem;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -372,8 +394,8 @@ a {
 .diff-tab.active {
     background: var(--tab-color, var(--amber));
     color: var(--ink);
-    transform: translateY(-2px);
-    box-shadow: 4px 4px 0 var(--shadow);
+    transform: translateY(-1px);
+    box-shadow: 3px 3px 0 var(--shadow);
 }
 
 .diff-tab[data-diff="basico"] {
@@ -393,19 +415,22 @@ a {
 }
 
 .diff-tab img {
-    width: 16px;
-    height: 16px;
+    width: 13px;
+    height: 13px;
+    image-rendering: pixelated;
 }
 
 .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 7px;
     flex: 0 0 auto;
 }
 
 .folder-btn {
+    padding: 4px 8px;
     background: var(--amber);
+    font-size: 0.66rem;
     white-space: nowrap;
 }
 
@@ -413,19 +438,19 @@ a {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 22px;
-    height: 20px;
-    padding: 0 4px;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 3px;
     border: 1px solid var(--ink);
     background: var(--paper);
-    font-size: 0.68rem;
+    font-size: 0.6rem;
     line-height: 1;
 }
 
 .audio-controls {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .toggle {
@@ -446,8 +471,8 @@ a {
 .toggle-slider {
     position: relative;
     display: inline-block;
-    width: 30px;
-    height: 16px;
+    width: 26px;
+    height: 14px;
     border: 2px solid var(--shadow);
     background: var(--panel-deep);
     transition: background-color 120ms steps(2, end);
@@ -458,8 +483,8 @@ a {
     position: absolute;
     top: 2px;
     left: 2px;
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     background: var(--ink-faint);
     transition: transform var(--transition-step), background-color 120ms steps(2, end);
 }
@@ -469,7 +494,7 @@ a {
 }
 
 .toggle input:checked + .toggle-slider::after {
-    transform: translateX(14px);
+    transform: translateX(12px);
     background: var(--ink);
 }
 
@@ -480,12 +505,14 @@ a {
 
 .toggle-icon img {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 15px;
+    height: 15px;
     image-rendering: pixelated;
 }
 
-.sound-btn {
+.btn.sound-btn {
+    padding: 3px 6px;
+    font-size: 0.64rem;
     white-space: nowrap;
 }
 
@@ -2452,26 +2479,26 @@ a {
     }
 
     .topbar {
-        gap: 10px;
-        padding: 8px 14px;
+        gap: 8px;
+        padding: 5px 10px;
     }
 
     .brand {
-        min-width: 156px;
+        min-width: 0;
     }
 
     .brand-title {
-        font-size: 1rem;
+        font-size: 0.88rem;
     }
 
     .diff-tab {
-        padding: 6px 8px;
-        font-size: 0.66rem;
+        padding: 4px 6px;
+        font-size: 0.6rem;
     }
 
     .diff-tab img {
-        width: 14px;
-        height: 14px;
+        width: 12px;
+        height: 12px;
     }
 }
 
@@ -2538,8 +2565,8 @@ a {
     }
 
     .topbar {
-        padding: 8px 10px;
-        gap: 8px;
+        padding: 4px 8px;
+        gap: 6px;
     }
 
     .brand {
@@ -2548,16 +2575,22 @@ a {
     }
 
     .brand-icon {
-        width: 36px;
-        height: 36px;
+        width: 28px;
+        height: 28px;
     }
 
     .brand-title {
-        font-size: 0.9rem;
+        font-size: 0.82rem;
+        gap: 4px;
+    }
+
+    .brand-sql {
+        padding: 1px 3px;
+        font-size: 0.52rem;
     }
 
     .brand-subtitle {
-        font-size: 0.58rem;
+        font-size: 0.52rem;
     }
 
     .topbar-actions {
@@ -2812,8 +2845,8 @@ a {
     }
 
     .diff-tab {
-        font-size: 0.6rem;
-        padding: 5px 6px;
+        font-size: 0.56rem;
+        padding: 3px 5px;
     }
 
     .diff-tab img {
@@ -2821,7 +2854,7 @@ a {
     }
 
     .folder-btn {
-        padding: 6px 8px;
+        padding: 3px 6px;
     }
 
     .toggle-icon {

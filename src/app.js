@@ -221,7 +221,7 @@ export async function initApp() {
 }
 
 function setButtonIcons() {
-    $.brandIcon.src = getIconDataURL('cat-filled', 32);
+    $.brandIcon.src = getIconDataURL('shelter-logo', 24);
     $.folderIcon.src = getIconDataURL('folder', 16);
     $.musicIcon.src = getIconDataURL('note', 18);
     $.sfxIcon.src = getIconDataURL('speaker-on', 18);
