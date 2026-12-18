@@ -124,30 +124,25 @@ export function generateCatSprite(cat, size = 64) {
         }
     }
 
-    // Orejas (pegadas a la cabeza)
-    // Izquierda
-    for (let h = 0; h < 10; h++) {
-        const w = 6 - h;
-        const startX = 22 - w / 2;
-        for (let x = 0; x < w; x++) {
-            px(startX + x, 6 + h, x < 1 || x >= w - 1 ? dark : mid);
-        }
-    }
-    // Derecha
-    for (let h = 0; h < 10; h++) {
-        const w = 6 - h;
-        const startX = 40 - w / 2;
-        for (let x = 0; x < w; x++) {
-            px(startX + x, 6 + h, x < 1 || x >= w - 1 ? dark : mid);
-        }
-    }
-    // Orejas internas (rosa)
+    // Orejas (pegadas a la cabeza, con la punta hacia arriba)
     const earPink = '#ffb6c1';
-    px(24, 10, earPink); px(25, 10, earPink);
-    px(39, 10, earPink); px(40, 10, earPink);
+    // Cada oreja es un triángulo: estrecha arriba (y=4) y ancha en la base (y=13)
+    // La base toca la cabeza, que empieza en y=14.
+    for (const earCenter of [26, 38]) {
+        for (let h = 0; h < 10; h++) {
+            const y = 4 + h;
+            const w = 1 + Math.round((h * 5) / 9);
+            const startX = earCenter - w / 2;
+            for (let x = 0; x < w; x++) {
+                const isEdge = x < 1 || x >= w - 1;
+                const isInner = !isEdge && h >= 5 && h <= 8;
+                px(startX + x, y, isEdge ? dark : (isInner ? earPink : mid));
+            }
+        }
+    }
     // Muesca en oreja si corresponde
     if (traits.earNotch) {
-        px(23, 8, dark); // izquierda
+        px(23, 11, dark); // izquierda
     }
 
     // Ojos
@@ -185,15 +180,23 @@ export function generateCatSprite(cat, size = 64) {
         }
     }
 
-    // ===== COLA ===== (pegada al cuerpo)
-    const tailX = traits.tailCurve === 'up' ? 46 : (traits.tailCurve === 'down' ? 46 : 48);
-    let ty = 40;
-    for (let i = 0; i < 14; i++) {
-        let tx = tailX;
-        if (traits.tailCurve === 'up') tx -= Math.floor(i / 3);
-        else if (traits.tailCurve === 'down') tx += Math.floor(i / 3);
-        px(tx, ty + i, i < 4 ? mid : (i < 8 ? light : highlight));
+    // ===== COLA ===== (gruesa y pegada al cuerpo, con contorno)
+    // La base nace dentro del borde derecho del cuerpo y se curva hacia fuera.
+    const tailPaths = {
+        up: [[37, 46], [39, 46], [41, 45], [43, 44], [44, 42], [45, 40], [45, 38], [45, 36], [45, 34], [44, 32], [43, 31]],
+        down: [[37, 47], [39, 48], [41, 49], [43, 50], [44, 52]],
+        straight: [[37, 46], [39, 46], [41, 45], [43, 45], [45, 44], [47, 44], [49, 43]]
+    };
+    const tailPath = tailPaths[traits.tailCurve] || tailPaths.up;
+    // Primero el contorno oscuro (3px), luego el relleno (2px) con degradado
+    for (const [tx, ty] of tailPath) {
+        px(tx - 1, ty - 1, dark, 3, 3);
     }
+    tailPath.forEach(([tx, ty], idx) => {
+        const ratio = idx / (tailPath.length - 1);
+        const color = ratio < 0.4 ? mid : (ratio < 0.8 ? light : highlight);
+        px(tx, ty, color, 2, 2);
+    });
 
     // ===== SOMBRA BAJO EL GATO =====
     for (let x = 24; x <= 40; x++) {

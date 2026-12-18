@@ -147,6 +147,43 @@ describe('Sprites - Rasgos únicos por gato', () => {
     });
 });
 
+describe('Sprites - Orejas y cola', () => {
+    const alphaAt = (canvas, x, y) => canvas.getContext('2d').getImageData(x, y, 1, 1).data[3];
+
+    it('las orejas apuntan hacia arriba y están pegadas a la cabeza', () => {
+        const canvas = generateCatSprite({ id: 1, color: 'negro', adoptado: 0 });
+        // Punta arriba, con la base apoyada en la cabeza (y=13 toca y=14)
+        assert.ok(alphaAt(canvas, 26, 4) > 0, 'Falta la punta de la oreja izquierda');
+        assert.ok(alphaAt(canvas, 38, 4) > 0, 'Falta la punta de la oreja derecha');
+        assert.equal(alphaAt(canvas, 26, 1), 0, 'La oreja izquierda no debe sobresalir por arriba');
+        assert.ok(alphaAt(canvas, 25, 13) > 0, 'La oreja izquierda debe tocar la cabeza');
+        assert.ok(alphaAt(canvas, 39, 13) > 0, 'La oreja derecha debe tocar la cabeza');
+        // El ancho crece de la punta a la base (triángulo hacia arriba)
+        const rowWidth = (y) => {
+            let count = 0;
+            for (let x = 16; x <= 48; x++) {
+                if (alphaAt(canvas, x, y) > 0) count++;
+            }
+            return count;
+        };
+        assert.ok(rowWidth(4) < rowWidth(12), 'Las orejas deben ser más anchas en la base');
+    });
+
+    it('la cola sale pegada del cuerpo, se curva y tiene grosor visible', () => {
+        const tips = {
+            1: [45, 36], // up
+            2: [47, 44], // straight
+            3: [43, 50]  // down
+        };
+        for (const [id, [tx, ty]] of Object.entries(tips)) {
+            const canvas = generateCatSprite({ id: Number(id), color: 'negro', adoptado: 0 });
+            assert.ok(alphaAt(canvas, 37, 46) > 0, `Gato ${id}: la cola debe nacer pegada al cuerpo`);
+            assert.ok(alphaAt(canvas, tx, ty) > 0, `Gato ${id}: falta la curva de la cola`);
+            assert.ok(alphaAt(canvas, tx + 1, ty) > 0, `Gato ${id}: la cola debe tener al menos 2px de grosor`);
+        }
+    });
+});
+
 describe('Sprites - Paletas de color', () => {
     it('Cada color de pelaje tiene 4 tonos', () => {
         for (const [color, tones] of Object.entries(PALETTES)) {
