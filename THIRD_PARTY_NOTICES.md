@@ -1,4 +1,4 @@
-# Avisos de terceros — SQL Quest: El Refugio
+# Avisos de terceros — CODE SHELTER
 
 Este proyecto incluye el siguiente componente de terceros:
 

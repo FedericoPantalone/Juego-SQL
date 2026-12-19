@@ -11,7 +11,10 @@ const STORAGE_KEY = 'sql-quest-progress';
  *  withHelp: number[],         // IDs resueltos con pistas/solución
  *  currentDifficulty: string,  // 'basico'|'intermedio'|'avanzado'|'experto'
  *  soundEnabled: boolean,
- *  musicEnabled: boolean
+ *  musicEnabled: boolean,
+ *  musicVolume: number,        // 0..1
+ *  sfxVolume: number,          // 0..1
+ *  wideView: boolean
  * }} ProgressState */
 
 /** @type {ProgressState} */
@@ -20,7 +23,10 @@ const defaultState = {
     withHelp: [],
     currentDifficulty: 'basico',
     soundEnabled: true,
-    musicEnabled: true
+    musicEnabled: true,
+    musicVolume: 0.7,
+    sfxVolume: 0.7,
+    wideView: false
 };
 
 /**

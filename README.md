@@ -1,8 +1,8 @@
-# SQL Quest: El Refugio
+# CODE SHELTER
 
-> Juego interactivo para aprender SQL desde cero, ambientado en un refugio de gatos.
+> Juego interactivo para aprender SQL desde cero, ambientado en un refugio de mascotas.
 > **Sin dependencias de terceros en runtime** — solo `sql.js` (MIT) servido localmente.
-> Interfaz pixel art pastel dibujada por código: escena en canvas, monitor ampliado con el editor y las vistas internas (BD, pista y carpeta), tarjetas sin scroll y ayuda guardada en el navegador.
+> Interfaz pixel art pastel dibujada por código: pantalla de inicio con la fachada del refugio, escena en canvas y monitor ampliado con pestañas **Editor | Casos | Libros | Gatos | Progreso**, además de tarjetas sin scroll y ayuda guardada en el navegador.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Tests](https://img.shields.io/badge/tests-passing-green.svg)]()
@@ -15,7 +15,8 @@
 
 ## Cómo jugar
 
-1. **Elige dificultad** en las pestañas superiores (Básico → Intermedio → Avanzado → Experto).
+0. **Pantalla de inicio**: verás la fachada pixel art animada del refugio con mascotas en las ventanas. Pulsa **Jugar** para entrar (fundido por pasos) o **Opciones** para abrir el popup de ajustes.
+1. **Elige dificultad**: en las pestañas superiores (Básico → Intermedio → Avanzado → Experto) o desde el popup **Opciones** (botón en la cabecera).
 2. **Sigue el flujo de cada caso**: lee la **tarjeta de lección** (explicación + ejemplo) y pulsa **A practicar →**.
 3. **Habla con el cliente**: cada cliente cuenta su caso en primera persona: al llegar muestra un `!`, haces clic en el cliente para leer su **historia** y otro clic muestra la **tarea** concreta. La burbuja tiene una **X** para cerrarla; si la cierras, al volver a hacer clic en el cliente reaparece la tarea. La historia y la tarea aparecen en una burbuja abajo, sobre el escritorio, para no tapar la cara del cliente; el `!` y el «¡Gracias!» van arriba a la izquierda.
 4. **Programa en la computadora del refugio**: el editor SQL vive dentro de la pantalla del monitor, con el cliente esperando en el mostrador.
@@ -24,26 +25,28 @@
 7. **Ejecuta tu consulta** con **Ejecutar** (o `Ctrl+Enter`).
 8. **Si aciertas**: el cliente reacciona, ves la tabla de resultados, la explicación del concepto y pasas al siguiente caso. Además se anota la función en **Mis apuntes**.
 9. **Si fallas**: recibes un mensaje amable (por ejemplo, "devuelve 7 filas, esperábamos 3") y puedes corregir. Las respuestas de texto valen en mayúsculas o minúsculas (`color`, `fecha_llegada`, `telefono`, `adopciones.fecha` usan `COLLATE NOCASE`); los nombres propios (`gatos.nombre`, `duenos.nombre`, `duenos.ciudad`) sí distinguen mayúsculas.
-10. **Explora los libros del refugio** (panel izquierdo): tablas `gatos`, `dueños`, `adopciones`, sus datos y la galería de gatos.
+10. **Explora la computadora del refugio**: la pantalla del monitor tiene pestañas **Editor | Casos | Libros | Gatos | Progreso**. En **Casos** ves la lista del nivel activo; en **Libros**, las tablas `gatos`, `duenos` y `adopciones` con su esquema y datos; en **Gatos**, la galería; y en **Progreso**, tus estadísticas por dificultad. El escenario ocupa casi todo el ancho (una sola columna).
 11. **Tu carpeta de ayuda**: las tarjetas de lección se guardan solas al verlas, las pistas al pedirlas y cada caso resuelto añade un apunte de solo lectura en **Mis apuntes** (término + resumen breve derivado del concepto, p. ej. `WHERE` / «Filtrar filas»). Ábrela con el botón **Carpeta** (o haciendo clic en la carpeta dibujada en la escena). Todo persiste en `localStorage`.
-12. **Tu progreso se guarda** automáticamente en el navegador, junto con las preferencias de música y efectos.
+12. **Tu progreso se guarda** automáticamente en el navegador (`localStorage`, clave `sql-quest-progress`), junto con las preferencias globales de dificultad, música, efectos y vista amplia.
+13. **Opciones**: el popup (fondo amarillo, botones naranjas y menú lateral **Dificultad | Sonido | Pantalla**) permite cambiar de dificultad, activar/silenciar música y efectos con su volumen (0–100 %) y activar la **Vista amplia** para aprovechar todo el ancho. Se abre desde la pantalla de inicio o desde el botón **Opciones** de la cabecera, y se cierra con `Esc` o **Cerrar**.
 
 ## Arquitectura
 
 ```
-index.html          # Página principal (escena, tarjetas, monitor-editor, carpeta)
+index.html          # Página principal (inicio, escena, monitor con pestañas, tarjetas, carpeta, opciones)
 styles.css          # Pixel art pastel: paleta propia, biseles duros, animaciones steps()
 src/
-  app.js            # Orquestador principal (UI, eventos, flujo lección → práctica, visor BD)
+  app.js            # Orquestador principal (UI, eventos, inicio, opciones, flujo lección → práctica, visor BD)
+  start-screen.js   # Pantalla de inicio pixel art animada: fachada del refugio, mascotas y cartel
   engine.js         # Wrapper sql.js + BD fresca por ejecución + compareResults
   levels.js         # 20 casos definidos (lesson, story, task, solution, hints...)
   database.sql      # Esquema + 10 gatos, 6 dueños, 8 adopciones (COLLATE NOCASE en textos)
-  progress.js       # localStorage: progreso y preferencias de audio
+  progress.js       # localStorage: progreso y preferencias globales (dificultad, audio, vista amplia)
   help-cards.js     # Tarjetas de lección/pista y notas "Mis apuntes": construcción y persistencia
   scene.js          # Escena pixel art 320x180 en canvas: mostrador, monitor, clientes, burbuja, carpeta
-  icons.js          # Iconos pixel art generados por código como data URL
+  icons.js          # Iconos pixel art generados por código como data URL (logo BD con ojos y cola)
   sprites.js        # Sprites de gatos 64x64 generados por código (Canvas)
-  audio.js          # Música ambient 8-bit + SFX sintetizados (Web Audio API)
+  audio.js          # Música ambient 8-bit + SFX sintetizados (Web Audio API) con volúmenes
 vendor/
   sql-wasm.js       # sql.js 1.17.0 (MIT) - runtime SQLite WASM (Node)
   sql-wasm.wasm     # Binario WASM
@@ -89,9 +92,9 @@ Ejecuta:
 - `levels.test.mjs` — las 20 soluciones oficiales pasan validación; `COLLATE NOCASE`, nombres propios sensibles a mayúsculas y textos de historia/tarea en primera persona y compactos
 - `sprites.test.mjs` — sprites 64×64, coherencia color/pelaje, rasgos únicos
 - `audio.test.mjs` — síntesis de tonos con OfflineAudioContext mock
-- `audio-progress.test.mjs` — cambiar música/efectos no borra el progreso
+- `audio-progress.test.mjs` — cambiar música/efectos, volúmenes y vista amplia no borra el progreso
 - `help-cards.test.mjs` — tarjetas de lección/pista, apuntes de solo lectura, carpeta y persistencia
-- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, paleta pastel, tarjetas sin scroll, vistas dentro de `#monitor-ui` y estructura del escenario
+- `style.test.mjs` — sin `border-radius`, sin emojis, sin recursos externos, marca CODE SHELTER, logo con ojos y cola, pantalla de inicio, popup de opciones, pestañas del monitor dentro de `#monitor-ui` y layout de una columna
 
 ## Curriculum (20 casos)
 
@@ -104,9 +107,12 @@ Ejecuta:
 
 ## Arte y audio — 100% propio
 
-- **Estética pixel art pastel**: paleta lila grisáceo, crema, rosa, azul, menta, oro y madera; bordes duros con bisel, sin `border-radius`; animaciones con `steps()`; iconos dibujados por código en `icons.js`.
+- **Estética pixel art pastel**: paleta cálida "Refugio Cálido" (madera `#231F20`, pizarra `#3A2E2B`, pergamino `#F4EBD9`, terracota `#D96B43`, salvia `#5F8D68`, ámbar `#E3A84B`, arcilla `#C85A53`) con acentos pastel; bordes duros con bisel, sin `border-radius`; animaciones con `steps()`; `image-rendering: pixelated`; iconos dibujados por código en `icons.js`.
+- **Logo CODE SHELTER**: símbolo de base de datos de tres discos apilados con ojos grandes, mejillas, sonrisa y una cola curva visible; usado en la cabecera, el favicon y la pantalla de inicio.
+- **Pantalla de inicio**: canvas 320×180 lógicos (escala 4) en `start-screen.js` con fachada de tienda de mascotas vista desde fuera, cielo diurno, sol, nubes en movimiento, tejado de tejas, cartel CODE SHELTER, ventanas con gato, perro, conejo y pájaro que parpadean, macetas, flores, mariposas y chimenea con humo. Se oculta con un fundido por pasos al pulsar Jugar.
+- **Popup de opciones**: fondo amarillo cálido, botones naranjas con sombra dura, texto grueso y centrado, menú lateral **Dificultad | Sonido | Pantalla** con icono y flecha en la sección activa; música y efectos tienen mute y volumen independientes; la vista amplia libera el ancho del escenario. Las preferencias se guardan en `localStorage` junto al progreso, no por partida.
 - **Escena del refugio**: canvas 320×180 lógicos (960×540 internos) en `scene.js`; pared, ventana, estantes, mostrador, monitor ampliado, teclado trapezoidal con teclas y bloque numérico, ratón ovalado, taza, gato dormido, carpeta de ayuda sobre el escritorio, cartel «AYUDA» y clientes que entran a pedir ayuda. Los clientes se dibujan grandes y con rasgos propios (peinado, ropa y accesorio: tabla, carpeta, corbata con gafas o identificación). La burbuja del cliente avanza con clics (`!` → historia → tarea) y se puede cerrar con su X; la historia y la tarea se anclan abajo, sobre el escritorio, para no tapar la cara del cliente.
-- **Escritorio del juego**: el editor SQL, la consola de resultados, la tarjeta de pista, el visor de la base de datos y la carpeta se muestran dentro de la pantalla del monitor ampliado; en móvil el editor pasa a ocupar todo el ancho y la pista, carpeta y BD siguen dentro del monitor (ya no son overlays fijos). Las tarjetas de lección, pista y guardadas no tienen scroll interno; solo la lista de la carpeta hace scroll si acumula muchísimas tarjetas.
+- **Escritorio del juego**: el editor SQL, la consola de resultados, las pestañas Casos/Libros/Gatos/Progreso, la tarjeta de pista, el visor de la base de datos y la carpeta se muestran dentro de la pantalla del monitor ampliado; el escenario ocupa una sola columna ancha (sin sidebar izquierda). En móvil el editor pasa a ocupar todo el ancho y la pista, carpeta y BD siguen dentro del monitor (ya no son overlays fijos). Las tarjetas de lección, pista y guardadas no tienen scroll interno; solo la lista de la carpeta y las vistas de información del monitor hacen scroll si hace falta.
 - **Gatos**: 10 sprites únicos 64×64 generados por `sprites.js` (ojos con forma, bigotes, hocico, orejas triangulares, paletas claras y collar dorado si adoptado). Sin archivos de imagen.
 - **Música**: ambient 8-bit (~70 BPM, pentatónica, acordes lentos) sintetizada con Web Audio API en `audio.js`.
 - **Efectos**: clic, éxito, error, pista, desbloqueo, entrada/salida de clientes — todos sintéticos.
@@ -123,7 +129,7 @@ Ejecuta:
 1. Sube a un repo **público** (Pages gratis requiere repo público).
 2. En Settings → Pages: **Source = "Deploy from a branch"**, **Branch = `master`** (o `main`), **Folder = "/ (root)"**.
 3. La URL será: `https://<usuario>.github.io/<repo>/`
-4. `npm run prepare-pages` verifica todos los archivos necesarios (incluidos `src/scene.js`, `src/icons.js`, `src/help-cards.js` y las variantes de navegador de sql.js) y crea `.nojekyll`.
+4. `npm run prepare-pages` verifica todos los archivos necesarios (incluidos `src/scene.js`, `src/icons.js`, `src/help-cards.js`, `src/start-screen.js` y las variantes de navegador de sql.js) y crea `.nojekyll`.
 
 ## Contribuir
 

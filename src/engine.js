@@ -164,7 +164,7 @@ export function friendlyError(errMsg) {
         return 'Esa tabla no existe. Revisa el nombre (disponibles: gatos, duenos, adopciones).';
     }
     if (msg.includes('no such column')) {
-        return 'Esa columna no existe. Revisa el nombre en el panel "Los libros del refugio".';
+        return 'Esa columna no existe. Revisa el nombre en la pestaña "Libros".';
     }
     if (msg.includes('syntax error')) {
         return 'Error de sintaxis. ¿Falta una coma, un paréntesis o un punto y coma?';

@@ -23,7 +23,8 @@ const OWN_FILES = [
     'src/icons.js',
     'src/levels.js',
     'src/progress.js',
-    'src/audio.js'
+    'src/audio.js',
+    'src/start-screen.js'
 ];
 
 const EMOJI_PATTERN = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u;
@@ -47,17 +48,103 @@ describe('Estilo pixel art pastel', () => {
         assert.equal(/fonts\.googleapis\.com|cdn\.|unpkg\.com/i.test(html), false);
     });
 
-    it('la cabecera usa el logo de base de datos con forma de gato y el logotipo SQL Shelter', async () => {
+    it('la cabecera usa el logo de base de datos con ojos grandes y cola, y el logotipo CODE SHELTER', async () => {
         const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
         const icons = await readFile(join(ROOT, 'src/icons.js'), 'utf-8');
         const app = await readFile(join(ROOT, 'src/app.js'), 'utf-8');
 
-        assert.ok(html.includes('class="brand-sql"'), 'SQL debe tener estilo propio de logotipo');
-        assert.ok(html.includes('class="brand-shelter"'), 'Shelter debe tener estilo propio de logotipo');
+        assert.ok(html.includes('<title>CODE SHELTER</title>'), 'El título debe ser CODE SHELTER');
+        assert.equal(html.includes('SQL Shelter'), false, 'No debe quedar la marca SQL Shelter');
+        assert.ok(html.includes('class="brand-code"'), 'CODE debe tener estilo propio de logotipo');
+        assert.ok(html.includes('class="brand-shelter"'), 'SHELTER debe tener estilo propio de logotipo');
+        assert.equal(html.includes('brand-sql'), false, 'La marca antigua SQL no debe usarse');
         assert.equal(html.includes('id="folder-btn"'), false, 'La cabecera no debe tener el botón de cuaderno (ya está el fichero en escena)');
         assert.ok(icons.includes("case 'shelter-logo'"), 'Falta el icono shelter-logo');
-        assert.ok(icons.includes('base de datos con forma de gato'), 'El logo debe describirse como base de datos con forma de gato');
-        assert.ok(app.includes("getIconDataURL('shelter-logo'"), 'La cabecera debe usar el logo de base de datos con gato');
+        assert.ok(icons.includes('ojos grandes'), 'El logo debe describirse con ojos grandes');
+        assert.ok(icons.includes('cola'), 'El logo debe incluir una cola claramente visible');
+        assert.ok(app.includes("getIconDataURL('shelter-logo'"), 'La cabecera debe usar el logo de base de datos con ojos y cola');
+        assert.ok(app.includes('CODE SHELTER'), 'La app debe usar la marca CODE SHELTER');
+    });
+
+    it('la pantalla de inicio muestra el refugio exterior con Jugar, Opciones y fundido por pasos', async () => {
+        const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
+        const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
+        const start = await readFile(join(ROOT, 'src/start-screen.js'), 'utf-8');
+        const app = await readFile(join(ROOT, 'src/app.js'), 'utf-8');
+
+        assert.ok(html.includes('id="start-screen"'));
+        assert.ok(html.includes('id="start-canvas"'));
+        assert.ok(html.includes('id="start-play-btn"'));
+        assert.ok(html.includes('id="start-options-btn"'));
+        assert.ok(start.includes('CODE SHELTER'), 'El cartel del refugio debe mostrar CODE SHELTER');
+        assert.ok(start.includes('startScreen') || start.includes('startStartScreen'), 'Falta el ciclo de animación de la pantalla de inicio');
+        assert.ok(start.includes('drawCatInWindow') && start.includes('drawDogInWindow') && start.includes('drawRabbitInWindow') && start.includes('drawBirdInWindow'), 'Las ventanas deben tener mascotas');
+        assert.ok(css.includes('.start-screen'), 'Falta el estilo de la pantalla de inicio');
+        assert.ok(/\.start-screen\.leaving\s*\{[^}]*animation:[^;]*steps\(/s.test(css), 'El fundido de salida debe usar steps()');
+        assert.ok(app.includes('startGameFromStart'), 'Jugar debe ocultar la pantalla de inicio');
+        assert.ok(app.includes('startOptionsBtn'), 'Opciones de la pantalla de inicio debe abrir el modal');
+    });
+
+    it('el popup de opciones tiene fondo amarillo, botones naranjas, menú lateral y preferencias globales', async () => {
+        const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
+        const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
+        const app = await readFile(join(ROOT, 'src/app.js'), 'utf-8');
+
+        assert.ok(html.includes('id="settings-modal"'));
+        assert.ok(html.includes('id="options-btn"'), 'Debe haber un botón Opciones dentro del juego');
+        assert.ok(html.includes('data-settings-section="dificultad"'));
+        assert.ok(html.includes('data-settings-section="sonido"'));
+        assert.ok(html.includes('data-settings-section="pantalla"'));
+        assert.ok(html.includes('id="settings-difficulty"'));
+        assert.ok(html.includes('id="settings-music-toggle"'));
+        assert.ok(html.includes('id="settings-sfx-toggle"'));
+        assert.ok(html.includes('id="settings-music-volume"'));
+        assert.ok(html.includes('id="settings-sfx-volume"'));
+        assert.ok(html.includes('id="settings-wide-toggle"'));
+
+        const settings = css.match(/\.settings-window\s*\{([^}]*)\}/);
+        assert.ok(settings, 'Falta la regla .settings-window');
+        assert.ok(settings[1].includes('var(--options-yellow)'), 'El fondo del popup debe ser amarillo');
+        assert.ok(settings[1].includes('text-align: center'), 'El texto del popup debe estar centrado');
+        assert.ok(settings[1].includes('font-weight: 700'), 'El texto del popup debe ser más grueso');
+        assert.ok(css.includes('--options-yellow:'), 'Falta la variable de fondo amarillo');
+        assert.ok(css.includes('--options-orange:'), 'Falta la variable de botones naranjas');
+        assert.ok(/\.settings-nav-item\s*\{[^}]*background:\s*var\(--options-orange\)/s.test(css), 'El menú lateral debe usar botones naranjas');
+        assert.ok(app.includes('openSettings') && app.includes('closeSettings'));
+        assert.ok(app.includes('settingsOpenedFromGame'), 'La pantalla de inicio debe quedar visible de fondo al abrir opciones desde el juego');
+        assert.ok(app.includes('setMusicVolume') && app.includes('setSfxVolume'), 'Faltan los volúmenes de música y efectos');
+        assert.ok(app.includes('wideView'), 'Falta la preferencia de vista amplia');
+    });
+
+    it('el monitor del refugio concentra Casos, Libros, Gatos y Progreso y libera el ancho del escenario', async () => {
+        const html = await readFile(join(ROOT, 'index.html'), 'utf-8');
+        const css = await readFile(join(ROOT, 'styles.css'), 'utf-8');
+        const { document } = new JSDOM(html).window;
+        const monitorUi = document.getElementById('monitor-ui');
+        assert.ok(monitorUi, 'Falta #monitor-ui');
+
+        for (const id of ['monitor-info-casos', 'monitor-info-libros', 'monitor-info-gatos', 'monitor-info-progreso']) {
+            const view = document.getElementById(id);
+            assert.ok(view, `Falta la vista ${id}`);
+            assert.equal(monitorUi.contains(view), true, `${id} debe estar dentro del monitor`);
+            assert.ok(view.classList.contains('monitor-view'), `${id} debe ser una vista del monitor`);
+        }
+
+        // La información que antes estaba en la sidebar vive ahora dentro del monitor
+        for (const id of ['level-list', 'schema-content', 'cat-gallery', 'stats-basico', 'stats-intermedio', 'stats-avanzado', 'stats-experto']) {
+            const el = document.getElementById(id);
+            assert.ok(el, `Falta #${id}`);
+            assert.equal(monitorUi.contains(el), true, `#${id} debe estar dentro del monitor`);
+        }
+
+        assert.equal(document.querySelector('.sidebar'), null, 'La sidebar izquierda ya no debe existir');
+        const tabs = [...document.querySelectorAll('#monitor-tabs .monitor-tab')].map(tab => tab.textContent.trim());
+        assert.deepEqual(tabs, ['Editor', 'Casos', 'Libros', 'Gatos', 'Progreso']);
+
+        const main = css.match(/\.main\s*\{([^}]*)\}/);
+        assert.ok(main, 'Falta la regla .main');
+        assert.ok(main[1].includes('grid-template-columns: minmax(0, 1fr)'), 'El juego debe ocupar una sola columna ancha');
+        assert.ok(css.includes('body.wide-view .main'), 'Falta el modo de vista amplia');
     });
 
     it('la escena incluye el editor dentro del escenario y la carpeta de tarjetas', async () => {

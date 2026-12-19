@@ -721,7 +721,7 @@ function drawScreenContent(ctx) {
     // Ventana de terminal
     box(ctx, x + 8, y + 14, 196, 90, C.screenDeep, C.screenLine, 1);
     px(ctx, x + 9, y + 15, 194, 8, C.lilac);
-    text(ctx, 'sql_shelter.exe', x + 13, y + 22, C.ink, 'bold 5px monospace');
+    text(ctx, 'code_shelter.exe', x + 13, y + 22, C.ink, 'bold 5px monospace');
 
     // Renglones de código - paleta armónica (terracota, salvia, ámbar, azul, lila)
     const lines = [

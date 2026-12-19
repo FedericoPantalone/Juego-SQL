@@ -131,6 +131,20 @@ let useVariant = false;
 // INICIALIZACIÓN
 // ============================================
 
+// ============================================
+// VOLÚMENES BASE
+// ============================================
+
+const MUSIC_BASE_GAIN = 0.6;
+const SFX_BASE_GAIN = 0.25;
+const DEFAULT_VOLUME = 0.7;
+
+function clampVolume(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return DEFAULT_VOLUME;
+    return Math.min(1, Math.max(0, number));
+}
+
 /**
  * Inicializa el AudioContext (requiere interacción del usuario).
  * @returns {Promise<void>}
@@ -138,13 +152,15 @@ let useVariant = false;
 export async function initAudio() {
     if (initialized) return;
 
+    const prefs = loadAudioPrefs();
+
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.10; // Volumen master más bajo
     masterGain.connect(audioCtx.destination);
 
     musicGain = audioCtx.createGain();
-    musicGain.gain.value = 0.6;
+    musicGain.gain.value = MUSIC_BASE_GAIN * prefs.musicVolume;
     musicGain.connect(masterGain);
 
     // Eco muy sutil para la música
@@ -157,7 +173,7 @@ export async function initAudio() {
     musicDelay.connect(masterGain);
 
     sfxGain = audioCtx.createGain();
-    sfxGain.gain.value = 0.25;
+    sfxGain.gain.value = SFX_BASE_GAIN * prefs.sfxVolume;
     sfxGain.connect(masterGain);
 
     initialized = true;
@@ -177,7 +193,7 @@ export function onUserInteraction() {
 
 /**
  * Carga preferencias de audio desde localStorage.
- * @returns {{soundEnabled: boolean, musicEnabled: boolean}}
+ * @returns {{soundEnabled: boolean, musicEnabled: boolean, musicVolume: number, sfxVolume: number}}
  */
 function loadAudioPrefs() {
     try {
@@ -186,11 +202,18 @@ function loadAudioPrefs() {
             const p = JSON.parse(raw);
             return {
                 soundEnabled: p.soundEnabled ?? true,
-                musicEnabled: p.musicEnabled ?? true
+                musicEnabled: p.musicEnabled ?? true,
+                musicVolume: clampVolume(p.musicVolume ?? DEFAULT_VOLUME),
+                sfxVolume: clampVolume(p.sfxVolume ?? DEFAULT_VOLUME)
             };
         }
     } catch {}
-    return { soundEnabled: true, musicEnabled: true };
+    return {
+        soundEnabled: true,
+        musicEnabled: true,
+        musicVolume: DEFAULT_VOLUME,
+        sfxVolume: DEFAULT_VOLUME
+    };
 }
 
 /**
@@ -225,8 +248,32 @@ export function setSfxEnabled(enabled) {
 }
 
 /**
+ * Ajusta el volumen de la música (0..1) y lo guarda en las preferencias globales.
+ * @param {number} volume
+ * @returns {number} Volumen aplicado
+ */
+export function setMusicVolume(volume) {
+    const applied = clampVolume(volume);
+    writeAudioPrefs({ musicVolume: applied });
+    if (musicGain) musicGain.gain.value = MUSIC_BASE_GAIN * applied;
+    return applied;
+}
+
+/**
+ * Ajusta el volumen de los efectos (0..1) y lo guarda en las preferencias globales.
+ * @param {number} volume
+ * @returns {number} Volumen aplicado
+ */
+export function setSfxVolume(volume) {
+    const applied = clampVolume(volume);
+    writeAudioPrefs({ sfxVolume: applied });
+    if (sfxGain) sfxGain.gain.value = SFX_BASE_GAIN * applied;
+    return applied;
+}
+
+/**
  * Devuelve estado actual de preferencias.
- * @returns {{soundEnabled: boolean, musicEnabled: boolean}}
+ * @returns {{soundEnabled: boolean, musicEnabled: boolean, musicVolume: number, sfxVolume: number}}
  */
 export function getAudioPrefs() {
     return loadAudioPrefs();

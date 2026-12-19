@@ -1,4 +1,4 @@
-# Mapa de funcionalidades — SQL Quest: El Refugio
+# Mapa de funcionalidades - CODE SHELTER
 
 > Correspondencia: **Feature de usuario ↔ Archivo(s) responsable(s)**
 
@@ -9,7 +9,9 @@
 | Feature | Archivo(s) | Función clave |
 |---------|------------|---------------|
 | Arranque app, binding de eventos, estado global | `src/app.js` | `initApp()`, `bindEvents()` |
-| Selección de dificultad (pestañas) | `src/app.js` | `renderDifficultyTabs()`, click en `.diff-tab` |
+| Pantalla de inicio pixel art animada | `src/start-screen.js` + `src/app.js` + `index.html` | `initStartScreen()`, `startStartScreen()`, `pauseStartScreen()`, `startGameFromStart()` (fundido `steps()`), `#start-screen`, `#start-canvas`, botones Jugar/Opciones |
+| Popup de opciones globales | `index.html` + `styles.css` + `src/app.js` + `src/audio.js` + `src/progress.js` | `#settings-modal`, `openSettings()`, `closeSettings()`, `showSettingsSection()`, `renderSettingsDifficulty()`, `syncSettingsUi()`, `changeDifficulty()`; secciones Dificultad/Sonido/Pantalla; preferencias globales en `localStorage['sql-quest-progress']` |
+| Selección de dificultad (pestañas) | `src/app.js` | `renderDifficultyTabs()`, click en `.diff-tab`, `changeDifficulty()` |
 | Lista de casos por dificultad | `src/app.js` + `src/levels.js` | `renderLevelList()`, `getLevelsByDifficulty()` |
 | Flujo Lección → Práctica | `src/app.js` | `selectLevel()`, `showLearningStep()`, `nextLearningStep()` (botón "A practicar →") |
 | Progreso guardado (localStorage) | `src/progress.js` | `loadProgress()`, `saveProgress()`, `markSolved()` |
@@ -49,13 +51,14 @@
 | Auto-guardado de pista al pedirla | `src/app.js` | `showNextHint()` → `saveCard()` + `showHintCard()` |
 | Apunte al resolver el caso | `src/app.js` | `runUserQuery()` → `buildNoteCard()` + `saveCard()` + toast "Función anotada en Mis apuntes" |
 | Tarjeta de lección sobre la escena | `index.html`, `styles.css`, `src/app.js` | `#lesson-box`, `renderLessonCard()`, ancha y alta, sin scroll interno |
-| Vistas internas del monitor | `index.html`, `styles.css`, `src/app.js` | `#monitor-ui` contiene `#practice-box`, `#hint-card`, `#folder-overlay` y `#db-viewer` (`.monitor-view`); `showMonitorView(view)` y `monitorView` controlan qué vista se ve y el estado `Escape` |
+| Vistas internas del monitor | `index.html`, `styles.css`, `src/app.js` | `#monitor-ui` contiene las pestañas `#monitor-tabs` (Editor, Casos, Libros, Gatos, Progreso) y las `.monitor-view`: `#practice-box`, `#monitor-info-casos`, `#monitor-info-libros`, `#monitor-info-gatos`, `#monitor-info-progreso`, `#hint-card`, `#folder-overlay` y `#db-viewer`; `showMonitorView(view)` y `monitorView` controlan qué vista se ve y el estado `Escape` |
+| Tabs de información del monitor | `index.html`, `styles.css`, `src/app.js` | `#monitor-info-casos` (contiene `#level-list`), `#monitor-info-libros` (`#schema-panel`/`#schema-content`), `#monitor-info-gatos` (`#cat-gallery`) y `#monitor-info-progreso` (`#stats-basico`..`#stats-experto`); vistas `casos`/`libros`/`gatos`/`progreso` |
 | Tarjeta de pista dentro de la pantalla | `index.html`, `styles.css`, `src/app.js` | `#hint-card`, `showHintCard()`, `hideHintCard()` (vista `monitorView = 'hint'`) |
 | Carpeta con pestañas Lecciones/Pistas/Mis apuntes | `index.html`, `styles.css`, `src/app.js` | `openFolder(tab)`, `closeFolder()`, `renderFolder()`, `deleteCard()`, `#folder-tab-note`, `.notes-list` / `.note-item` (vista `monitorView = 'folder'`) |
 | Visor de base de datos en el monitor | `index.html`, `styles.css`, `src/app.js` | `#db-viewer`, `#view-db-btn`, `openDbViewer()`, `closeDbViewer()`, `renderDbViewerTable()` (pestañas `gatos`/`duenos`/`adopciones`, cierre con X o `Esc`, vista `monitorView = 'db'`) |
 | Indicador de tarjetas guardadas | `src/app.js` + `src/help-cards.js` | `updateFolderCounts()` |
 | Aviso breve (toast) | `src/app.js` | `showToast()` |
-| Aviso de audio en el primer clic | `src/app.js` + `src/audio.js` | `onUserInteraction()`, `#sound-btn` |
+| Desbloqueo de audio en el primer clic | `src/app.js` + `src/audio.js` | `onUserInteraction()` |
 
 ---
 
@@ -111,7 +114,7 @@
 | Inicialización | `src/audio.js` | `initAudio()` crea `AudioContext`, `masterGain`, `musicGain`, `sfxGain` |
 | Música generativa | `src/audio.js` | `startMusic()` → `scheduleNextBar()` (~70 BPM, pentatónica) |
 | SFX sintetizados | `src/audio.js` | `playClick`, `playSuccess`, `playError`, `playHint`, `playUnlock`, `playClientEnter`, `playClientExit` |
-| Preferencias de audio | `src/audio.js` + `src/progress.js` | `getAudioPrefs()`, `setMusicEnabled()`, `setSfxEnabled()`; conservan el resto del progreso |
+| Preferencias de audio | `src/audio.js` + `src/progress.js` | `getAudioPrefs()`, `setMusicEnabled()`, `setSfxEnabled()`, `setMusicVolume()`, `setSfxVolume()`; conservan el resto del progreso global en `sql-quest-progress` |
 | Política de autoplay | `src/audio.js` + `src/app.js` | `onUserInteraction()` en el primer clic |
 
 ---
@@ -120,7 +123,10 @@
 
 | Feature | Archivo | Detalle |
 |---------|---------|---------|
-| Layout general | `index.html` + `styles.css` | Cabecera con marca, pestañas, carpeta y audio; sidebar (estadísticas, casos, libros, gatos); columna de juego con escenario y franja del caso |
+| Layout general | `index.html` + `styles.css` | Cabecera con marca CODE SHELTER, logo BD con ojos y cola, pestañas de dificultad y botón Opciones; columna única de juego (sin sidebar) con escenario y franja del caso; Casos/Libros/Gatos/Progreso viven en pestañas dentro del monitor |
+| Pantalla de inicio | `index.html` + `styles.css` + `src/start-screen.js` | `#start-screen` a pantalla completa con `#start-canvas` (fachada del refugio, nubes, mascotas en ventanas, cartel CODE SHELTER), botones Jugar/Opciones y fundido de salida con `steps()` |
+| Popup de opciones | `index.html` + `styles.css` + `src/app.js` | `#settings-modal` con ventana amarilla, botones naranjas, texto grueso centrado y menú lateral; la pantalla de inicio queda visible de fondo aunque se abra desde el juego |
+| Vista amplia | `styles.css` + `src/app.js` | `body.wide-view` amplía `.main` sin `max-width`; preferencia global `wideView` |
 | Paleta y estilo | `styles.css` | Fondo `#2E2B3A`, panel `#3B374D`, papel `#FFF6E9`, rosa `#F7B7C9`, azul `#A8D8EA`, lila `#C9B6E4`, menta `#B8E6D2`, oro `#FFD9A0`; sin `border-radius`; animaciones `steps()`; `image-rendering: pixelated` |
 | Escenario 16:9 | `index.html` + `styles.css` | `#stage` con `#scene-canvas`, tarjetas, `#monitor-ui` (vistas internas), hotspot de carpeta y toast |
 | Pantalla del monitor | `index.html` + `styles.css` + `src/app.js` | `#monitor-ui` (`left:24.4%; top:6.7%; width:68.8%; height:62.2%`) contiene las `.monitor-view` (`#practice-box`, `#hint-card`, `#folder-overlay`, `#db-viewer`); en lección solo se muestra si hay una vista abierta |
@@ -129,7 +135,7 @@
 | Tarjeta de lección | `index.html` + `styles.css` + `src/app.js` | `#lesson-box` (cabecera azul), botón "A practicar →", más grande y sin scroll |
 | Panel de esquema | `src/app.js` | `renderSchema()`, `renderSchemaTable()`, `renderDataPreview()` |
 | Modal ficha de gato | `src/app.js` + `styles.css` | `#cat-modal`, sprite 256px |
-| Responsive | `styles.css` | ≤980px apila sidebar; ≤720px editor a ancho completo, canvas 16:9 (oculto en práctica) y pista/carpeta/visor BD dentro de `#monitor-ui` (sin `position: fixed`) |
+| Responsive | `styles.css` | ≤1180px una sola columna; ≤980px ajustes de escena y pestañas; ≤720px editor a ancho completo, canvas 16:9 (oculto en práctica), pista/carpeta/visor BD dentro de `#monitor-ui` (sin `position: fixed`), modal de opciones apilado y pestañas del monitor compactas |
 | Accesibilidad | `index.html` + `styles.css` | `aria-label`, `aria-selected`, `role`, `:focus-visible`, `sr-only` |
 
 ---

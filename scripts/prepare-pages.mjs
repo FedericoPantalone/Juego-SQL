@@ -32,6 +32,7 @@ async function main() {
         'src/sprites.js',
         'src/audio.js',
         'src/scene.js',
+        'src/start-screen.js',
         'src/icons.js',
         'vendor/sql-wasm.js',
         'vendor/sql-wasm.wasm',

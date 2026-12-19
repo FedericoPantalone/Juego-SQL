@@ -1,8 +1,9 @@
 /**
- * SQL Shelter - Aplicación principal.
+ * CODE SHELTER - Aplicación principal.
  *
  * Conecta el motor SQL, los niveles, el progreso, la escena pixel art,
- * el editor dentro del monitor y la carpeta persistente de tarjetas.
+ * el editor dentro del monitor, la pantalla de inicio, las opciones globales
+ * y la carpeta persistente de tarjetas.
  *
  * @module app
  */
@@ -16,6 +17,8 @@ import {
     onUserInteraction,
     setMusicEnabled,
     setSfxEnabled,
+    setMusicVolume,
+    setSfxVolume,
     getAudioPrefs,
     playClick,
     playSuccess,
@@ -31,6 +34,11 @@ import {
     startClientReaction,
     pulseFolder
 } from './scene.js';
+import {
+    initStartScreen,
+    startStartScreen,
+    pauseStartScreen
+} from './start-screen.js';
 import {
     saveCard,
     removeCard,
@@ -61,7 +69,7 @@ let usedHelp = false;
 /** @type {'lesson'|'practice'} */
 let learningStep = 'lesson';
 
-/** @type {'editor'|'db'|'hint'|'folder'} */
+/** @type {'editor'|'db'|'hint'|'casos'|'libros'|'gatos'|'progreso'} */
 let monitorView = 'editor';
 
 /** @type {'lesson'|'hint'|'note'} */
@@ -73,8 +81,17 @@ let currentDbTable = 'gatos';
 /** @type {readonly string[]} */
 const DB_TABLES = ['gatos', 'duenos', 'adopciones'];
 
+/** @type {readonly string[]} */
+const INFO_VIEWS = ['casos', 'libros', 'gatos', 'progreso'];
+
 /** @type {number} */
 let toastTimer = 0;
+
+/** @type {boolean} */
+let startScreenActive = true;
+
+/** @type {boolean} */
+let settingsOpenedFromGame = false;
 
 // ============================================
 // ELEMENTOS DEL DOM
@@ -101,11 +118,37 @@ function cacheDom() {
     $.statsAvanzado = document.getElementById('stats-avanzado');
     $.statsExperto = document.getElementById('stats-experto');
 
-    $.musicToggle = document.getElementById('music-toggle');
-    $.sfxToggle = document.getElementById('sfx-toggle');
-    $.soundBtn = document.getElementById('sound-btn');
-    $.musicIcon = document.getElementById('music-icon');
-    $.sfxIcon = document.getElementById('sfx-icon');
+    $.optionsBtn = document.getElementById('options-btn');
+    $.optionsIcon = document.getElementById('options-icon');
+
+    $.startScreen = document.getElementById('start-screen');
+    $.startCanvas = document.getElementById('start-canvas');
+    $.startPlayBtn = document.getElementById('start-play-btn');
+    $.startOptionsBtn = document.getElementById('start-options-btn');
+    $.startPlayIcon = document.getElementById('start-play-icon');
+    $.startOptionsIcon = document.getElementById('start-options-icon');
+
+    $.settingsModal = document.getElementById('settings-modal');
+    $.settingsCloseBtn = document.getElementById('settings-close-btn');
+    $.settingsNavItems = document.querySelectorAll('.settings-nav-item');
+    $.settingsSections = document.querySelectorAll('.settings-section');
+    $.settingsDifficulty = document.getElementById('settings-difficulty');
+    $.settingsMusicToggle = document.getElementById('settings-music-toggle');
+    $.settingsSfxToggle = document.getElementById('settings-sfx-toggle');
+    $.settingsMusicVolume = document.getElementById('settings-music-volume');
+    $.settingsSfxVolume = document.getElementById('settings-sfx-volume');
+    $.settingsMusicVolumeValue = document.getElementById('settings-music-volume-value');
+    $.settingsSfxVolumeValue = document.getElementById('settings-sfx-volume-value');
+    $.settingsWideToggle = document.getElementById('settings-wide-toggle');
+    $.settingsIconDiff = document.getElementById('settings-icon-diff');
+    $.settingsIconSound = document.getElementById('settings-icon-sound');
+    $.settingsIconScreen = document.getElementById('settings-icon-screen');
+
+    $.monitorTabs = document.getElementById('monitor-tabs');
+    $.monitorInfoCasos = document.getElementById('monitor-info-casos');
+    $.monitorInfoLibros = document.getElementById('monitor-info-libros');
+    $.monitorInfoGatos = document.getElementById('monitor-info-gatos');
+    $.monitorInfoProgreso = document.getElementById('monitor-info-progreso');
 
     $.folderHotspot = document.getElementById('folder-hotspot');
     $.folderOverlay = document.getElementById('folder-overlay');
@@ -188,12 +231,13 @@ export async function initApp() {
     const progress = loadProgress();
     currentDifficulty = progress.currentDifficulty || 'basico';
 
-    const audioPrefs = getAudioPrefs();
-    $.musicToggle.checked = audioPrefs.musicEnabled;
-    $.sfxToggle.checked = audioPrefs.soundEnabled;
-    $.sfxIcon.src = getIconDataURL(audioPrefs.soundEnabled ? 'speaker-on' : 'speaker-off', 18);
+    applyWideView(Boolean(progress.wideView));
 
     if ($.sceneCanvas) initScene($.sceneCanvas);
+    if ($.startCanvas) {
+        initStartScreen($.startCanvas);
+        startStartScreen();
+    }
 
     const cats = await fetchCats();
     warmupSpriteCache(cats);
@@ -202,6 +246,8 @@ export async function initApp() {
     renderLevelList();
     renderStats();
     renderCatGallery(cats);
+    renderSettingsDifficulty();
+    syncSettingsUi();
     updateFolderCounts();
 
     const firstLevel = getNextUnsolved(getLevelsByDifficulty(currentDifficulty))
@@ -210,29 +256,170 @@ export async function initApp() {
 
     bindEvents();
 
-    // El primer clic en cualquier parte desbloquea el audio y oculta el aviso.
+    // El primer clic en cualquier parte desbloquea el audio.
     document.body.addEventListener('click', () => {
         onUserInteraction();
-        $.soundBtn?.classList.add('hidden');
     }, { once: true });
 }
 
 function setButtonIcons() {
-    $.brandIcon.src = getIconDataURL('shelter-logo', 24);
-    $.musicIcon.src = getIconDataURL('note', 18);
-    $.sfxIcon.src = getIconDataURL('speaker-on', 18);
-    $.runIcon.src = getIconDataURL('play', 16);
-    $.clearIcon.src = getIconDataURL('trash', 16);
-    $.hintIcon.src = getIconDataURL('bulb', 16);
-    $.solutionIcon.src = getIconDataURL('eye', 16);
-    $.viewDbIcon.src = getIconDataURL('database', 16);
-    $.nextIcon.src = getIconDataURL('arrow-right', 16);
+    if ($.brandIcon) $.brandIcon.src = getIconDataURL('shelter-logo', 24);
+    if ($.optionsIcon) $.optionsIcon.src = getIconDataURL('settings', 18);
+    if ($.startPlayIcon) $.startPlayIcon.src = getIconDataURL('play', 18);
+    if ($.startOptionsIcon) $.startOptionsIcon.src = getIconDataURL('settings', 18);
+    if ($.settingsIconDiff) $.settingsIconDiff.src = getIconDataURL('cat', 18);
+    if ($.settingsIconSound) $.settingsIconSound.src = getIconDataURL('note', 18);
+    if ($.settingsIconScreen) $.settingsIconScreen.src = getIconDataURL('database', 18);
+    if ($.runIcon) $.runIcon.src = getIconDataURL('play', 16);
+    if ($.clearIcon) $.clearIcon.src = getIconDataURL('trash', 16);
+    if ($.hintIcon) $.hintIcon.src = getIconDataURL('bulb', 16);
+    if ($.solutionIcon) $.solutionIcon.src = getIconDataURL('eye', 16);
+    if ($.viewDbIcon) $.viewDbIcon.src = getIconDataURL('database', 16);
+    if ($.nextIcon) $.nextIcon.src = getIconDataURL('arrow-right', 16);
 }
 
 /** Obtiene la lista de gatos de la base de datos. */
 async function fetchCats() {
     const res = await runQuery('SELECT id, nombre, color, adoptado FROM gatos ORDER BY id');
     return res.values.map(([id, nombre, color, adoptado]) => ({ id, nombre, color, adoptado }));
+}
+
+// ============================================
+// PANTALLA DE INICIO Y OPCIONES
+// ============================================
+
+/**
+ * Aplica la preferencia global de vista amplia al layout.
+ * @param {boolean} enabled
+ */
+function applyWideView(enabled) {
+    document.body.classList.toggle('wide-view', Boolean(enabled));
+}
+
+/** Oculta la pantalla de inicio con un fundido pixel art y empieza el juego. */
+function startGameFromStart() {
+    if (!startScreenActive || !$.startScreen) return;
+    startScreenActive = false;
+    onUserInteraction();
+    playClick();
+
+    const screen = $.startScreen;
+    screen.classList.add('leaving');
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.setTimeout(() => {
+        screen.classList.add('hidden');
+        screen.classList.remove('leaving');
+        if (!settingsOpenedFromGame) pauseStartScreen();
+    }, reduced ? 20 : 440);
+}
+
+/** Abre el popup de opciones (con la pantalla de inicio visible de fondo). */
+function openSettings() {
+    if (!$.settingsModal) return;
+    settingsOpenedFromGame = !startScreenActive;
+    if (settingsOpenedFromGame && $.startScreen) {
+        $.startScreen.classList.remove('hidden', 'leaving');
+        startStartScreen();
+    }
+    syncSettingsUi();
+    $.settingsModal.classList.remove('hidden');
+    playClick();
+    $.settingsCloseBtn?.focus({ preventScroll: true });
+}
+
+/** Cierra el popup de opciones y devuelve la pantalla de inicio a su estado. */
+function closeSettings() {
+    if (!$.settingsModal || $.settingsModal.classList.contains('hidden')) return;
+    $.settingsModal.classList.add('hidden');
+    if (settingsOpenedFromGame && $.startScreen) {
+        $.startScreen.classList.add('hidden');
+        $.startScreen.classList.remove('leaving');
+        pauseStartScreen();
+    }
+    settingsOpenedFromGame = false;
+    playClick();
+}
+
+/**
+ * Cambia la sección visible del menú lateral de opciones.
+ * @param {'dificultad'|'sonido'|'pantalla'} section
+ */
+function showSettingsSection(section) {
+    $.settingsNavItems.forEach(item => {
+        const active = item.dataset.settingsSection === section;
+        item.classList.toggle('active', active);
+        item.setAttribute('aria-pressed', String(active));
+    });
+    $.settingsSections.forEach(panel => {
+        panel.classList.toggle('hidden', panel.dataset.settingsPanel !== section);
+    });
+}
+
+/** Pinta los botones de dificultad dentro del popup de opciones. */
+function renderSettingsDifficulty() {
+    if (!$.settingsDifficulty) return;
+    const difficulties = [
+        { id: 'basico', label: 'Básico', icon: 'cat', desc: 'Primeros pasos' },
+        { id: 'intermedio', label: 'Intermedio', icon: 'book', desc: 'Filtros y orden' },
+        { id: 'avanzado', label: 'Avanzado', icon: 'paw', desc: 'JOIN y grupos' },
+        { id: 'experto', label: 'Experto', icon: 'trophy', desc: 'Retos completos' }
+    ];
+
+    $.settingsDifficulty.innerHTML = difficulties.map(diff => {
+        const active = diff.id === currentDifficulty;
+        return `
+            <button class="settings-diff-btn ${active ? 'active' : ''}" data-diff="${diff.id}"
+                    type="button" aria-pressed="${active}">
+                <img src="${getIconDataURL(diff.icon, 20)}" alt="" aria-hidden="true">
+                <span class="settings-diff-label">${diff.label}</span>
+                <span class="settings-diff-desc">${diff.desc}</span>
+            </button>
+        `;
+    }).join('');
+}
+
+/** Sincroniza los controles del popup de opciones con las preferencias globales. */
+function syncSettingsUi() {
+    if (!$.settingsModal) return;
+    const progress = loadProgress();
+    const audio = getAudioPrefs();
+    const musicPct = Math.round(audio.musicVolume * 100);
+    const sfxPct = Math.round(audio.sfxVolume * 100);
+
+    if ($.settingsMusicToggle) {
+        $.settingsMusicToggle.textContent = audio.musicEnabled ? 'Activada' : 'Silenciada';
+        $.settingsMusicToggle.setAttribute('aria-pressed', String(audio.musicEnabled));
+    }
+    if ($.settingsSfxToggle) {
+        $.settingsSfxToggle.textContent = audio.soundEnabled ? 'Activados' : 'Silenciados';
+        $.settingsSfxToggle.setAttribute('aria-pressed', String(audio.soundEnabled));
+    }
+    if ($.settingsMusicVolume) $.settingsMusicVolume.value = String(musicPct);
+    if ($.settingsSfxVolume) $.settingsSfxVolume.value = String(sfxPct);
+    if ($.settingsMusicVolumeValue) $.settingsMusicVolumeValue.textContent = `${musicPct}%`;
+    if ($.settingsSfxVolumeValue) $.settingsSfxVolumeValue.textContent = `${sfxPct}%`;
+    if ($.settingsWideToggle) {
+        $.settingsWideToggle.textContent = `Vista amplia: ${progress.wideView ? 'Sí' : 'No'}`;
+        $.settingsWideToggle.setAttribute('aria-pressed', String(Boolean(progress.wideView)));
+    }
+    renderSettingsDifficulty();
+}
+
+/**
+ * Cambia la dificultad activa y guarda la preferencia global.
+ * @param {'basico'|'intermedio'|'avanzado'|'experto'} difficulty
+ */
+function changeDifficulty(difficulty) {
+    if (!['basico', 'intermedio', 'avanzado', 'experto'].includes(difficulty)) return;
+    currentDifficulty = difficulty;
+    saveProgress({ currentDifficulty });
+    renderDifficultyTabs();
+    renderLevelList();
+    renderSettingsDifficulty();
+
+    const levels = getLevelsByDifficulty(currentDifficulty);
+    const next = getNextUnsolved(levels);
+    selectLevel(next?.id || levels[0].id);
 }
 
 // ============================================
@@ -272,23 +459,37 @@ function selectLevel(levelId) {
  * Muestra una vista dentro de la pantalla del monitor.
  * En el paso de lección solo se abre el monitor si hay una vista interna
  * (BD o pista); al volver al editor se oculta.
- * @param {'editor'|'db'|'hint'} view
+ * @param {'editor'|'db'|'hint'|'casos'|'libros'|'gatos'|'progreso'} view
  */
 function showMonitorView(view) {
     const views = {
         editor: $.practiceBox,
         db: $.dbViewer,
-        hint: $.hintCard
+        hint: $.hintCard,
+        casos: $.monitorInfoCasos,
+        libros: $.monitorInfoLibros,
+        gatos: $.monitorInfoGatos,
+        progreso: $.monitorInfoProgreso
     };
     const next = Object.prototype.hasOwnProperty.call(views, view) ? view : 'editor';
     monitorView = next;
 
+    const isInfo = INFO_VIEWS.includes(next);
     const showMonitor = next !== 'editor' || learningStep === 'practice';
     for (const [name, element] of Object.entries(views)) {
         if (!element) continue;
         element.classList.toggle('hidden', !(showMonitor && name === next));
     }
     $.monitorUi?.classList.toggle('hidden', !showMonitor);
+
+    const tabsVisible = showMonitor && (next === 'editor' || isInfo);
+    $.monitorTabs?.classList.toggle('hidden', !tabsVisible);
+    $.monitorTabs?.querySelectorAll('.monitor-tab').forEach(tab => {
+        const active = tab.dataset.monitorView === next;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+    });
+
     $.lessonBox?.classList.toggle('hidden', learningStep !== 'lesson' || showMonitor);
 }
 
@@ -496,7 +697,7 @@ function renderCaseHeader() {
         return `<span class="progress-pip ${state}" title="Caso ${lvl.id}"></span>`;
     }).join('');
 
-    document.title = `Caso ${currentLevel.id}: ${currentLevel.title} · SQL Shelter`;
+    document.title = `Caso ${currentLevel.id}: ${currentLevel.title} · CODE SHELTER`;
 }
 
 function getColorSwatch(color) {
@@ -1057,14 +1258,7 @@ function bindEvents() {
     $.difficultyTabs.addEventListener('click', event => {
         const button = event.target.closest('.diff-tab');
         if (!button) return;
-
-        currentDifficulty = button.dataset.diff;
-        saveProgress({ currentDifficulty });
-        renderDifficultyTabs();
-        renderLevelList();
-
-        const next = getNextUnsolved(getLevelsByDifficulty(currentDifficulty));
-        selectLevel(next?.id || getLevelsByDifficulty(currentDifficulty)[0].id);
+        changeDifficulty(button.dataset.diff);
         playClick();
     });
 
@@ -1072,6 +1266,72 @@ function bindEvents() {
         const button = event.target.closest('.level-item:not(.locked)');
         if (!button) return;
         selectLevel(Number.parseInt(button.dataset.level, 10));
+        playClick();
+    });
+
+    $.monitorTabs?.addEventListener('click', event => {
+        const tab = event.target.closest('.monitor-tab');
+        if (!tab) return;
+        const view = tab.dataset.monitorView;
+        if (view === 'editor') {
+            showMonitorView('editor');
+        } else if (INFO_VIEWS.includes(view)) {
+            if (view === 'casos') renderLevelList();
+            else if (view === 'progreso') renderStats();
+            showMonitorView(view);
+        } else {
+            return;
+        }
+        playClick();
+    });
+
+    $.optionsBtn?.addEventListener('click', openSettings);
+    $.startPlayBtn?.addEventListener('click', startGameFromStart);
+    $.startOptionsBtn?.addEventListener('click', openSettings);
+    $.settingsCloseBtn?.addEventListener('click', closeSettings);
+    $.settingsModal?.addEventListener('click', event => {
+        if (event.target === $.settingsModal) closeSettings();
+    });
+    $.settingsNavItems?.forEach(item => {
+        item.addEventListener('click', () => {
+            showSettingsSection(item.dataset.settingsSection);
+            playClick();
+        });
+    });
+    $.settingsDifficulty?.addEventListener('click', event => {
+        const button = event.target.closest('.settings-diff-btn');
+        if (!button) return;
+        changeDifficulty(button.dataset.diff);
+        syncSettingsUi();
+        playClick();
+    });
+    $.settingsMusicToggle?.addEventListener('click', () => {
+        const next = !getAudioPrefs().musicEnabled;
+        setMusicEnabled(next);
+        syncSettingsUi();
+        playClick();
+    });
+    $.settingsSfxToggle?.addEventListener('click', () => {
+        const next = !getAudioPrefs().soundEnabled;
+        playClick();
+        setSfxEnabled(next);
+        syncSettingsUi();
+    });
+    $.settingsMusicVolume?.addEventListener('input', () => {
+        const pct = Number($.settingsMusicVolume.value);
+        setMusicVolume(pct / 100);
+        if ($.settingsMusicVolumeValue) $.settingsMusicVolumeValue.textContent = `${pct}%`;
+    });
+    $.settingsSfxVolume?.addEventListener('input', () => {
+        const pct = Number($.settingsSfxVolume.value);
+        setSfxVolume(pct / 100);
+        if ($.settingsSfxVolumeValue) $.settingsSfxVolumeValue.textContent = `${pct}%`;
+    });
+    $.settingsWideToggle?.addEventListener('click', () => {
+        const next = !loadProgress().wideView;
+        saveProgress({ wideView: next });
+        applyWideView(next);
+        syncSettingsUi();
         playClick();
     });
 
@@ -1152,26 +1412,12 @@ function bindEvents() {
         }
     });
 
-    $.musicToggle.addEventListener('change', () => {
-        setMusicEnabled($.musicToggle.checked);
-        $.musicIcon.src = getIconDataURL('note', 18);
-        playClick();
-    });
-
-    $.sfxToggle.addEventListener('change', () => {
-        setSfxEnabled($.sfxToggle.checked);
-        $.sfxIcon.src = getIconDataURL($.sfxToggle.checked ? 'speaker-on' : 'speaker-off', 18);
-        playClick();
-    });
-
-    $.soundBtn.addEventListener('click', () => {
-        onUserInteraction();
-        $.soundBtn.classList.add('hidden');
-        playClick();
-    });
-
     document.addEventListener('keydown', event => {
         if (event.key !== 'Escape') return;
+        if ($.settingsModal && !$.settingsModal.classList.contains('hidden')) {
+            closeSettings();
+            return;
+        }
         if (!$.folderOverlay?.classList.contains('hidden')) {
             closeFolder(false);
             return;
@@ -1182,6 +1428,10 @@ function bindEvents() {
         }
         if (monitorView === 'db') {
             closeDbViewer(false);
+            return;
+        }
+        if (INFO_VIEWS.includes(monitorView)) {
+            showMonitorView('editor');
             return;
         }
         if (!$.catModal.classList.contains('hidden')) closeCatModal();

@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#231F20">
-    <title>SQL Shelter</title>
+    <title>CODE SHELTER</title>
     <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23231F20'/><rect x='6' y='6' width='88' height='88' fill='%23E3A84B'/><rect x='16' y='14' width='16' height='10' fill='%23231F20'/><rect x='20' y='18' width='8' height='6' fill='%23D96B43'/><rect x='68' y='14' width='16' height='10' fill='%23231F20'/><rect x='72' y='18' width='8' height='6' fill='%23D96B43'/><rect x='16' y='22' width='68' height='26' fill='%23231F20'/><rect x='20' y='24' width='60' height='20' fill='%233A2E2B'/><rect x='32' y='30' width='10' height='10' fill='%23F4EBD9'/><rect x='58' y='30' width='10' height='10' fill='%23F4EBD9'/><rect x='45' y='40' width='10' height='5' fill='%23D96B43'/><rect x='10' y='50' width='80' height='14' fill='%23231F20'/><rect x='14' y='52' width='72' height='10' fill='%23F4EBD9'/><rect x='10' y='64' width='80' height='14' fill='%23231F20'/><rect x='14' y='66' width='72' height='10' fill='%23DFD0B8'/><rect x='10' y='78' width='80' height='12' fill='%23231F20'/><rect x='14' y='80' width='72' height='10' fill='%23D96B43'/></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23231F20'/><rect x='5' y='5' width='90' height='90' fill='%23E3A84B'/><rect x='9' y='9' width='82' height='82' fill='%233A2E2B'/><rect x='72' y='58' width='12' height='8' fill='%23D96B43'/><rect x='78' y='42' width='10' height='18' fill='%23D96B43'/><rect x='76' y='28' width='10' height='16' fill='%23EE9A6C'/><rect x='10' y='14' width='64' height='70' fill='%23231F20'/><rect x='14' y='17' width='56' height='17' fill='%23F4EBD9'/><rect x='14' y='38' width='56' height='18' fill='%23DFD0B8'/><rect x='14' y='60' width='56' height='20' fill='%23D96B43'/><rect x='20' y='36' width='16' height='18' fill='%23FFF9EE'/><rect x='48' y='36' width='16' height='18' fill='%23FFF9EE'/><rect x='26' y='42' width='8' height='8' fill='%23231F20'/><rect x='54' y='42' width='8' height='8' fill='%23231F20'/><rect x='26' y='42' width='4' height='4' fill='%23FFF9EE'/><rect x='54' y='42' width='4' height='4' fill='%23FFF9EE'/><rect x='20' y='56' width='6' height='3' fill='%23E8A08A'/><rect x='58' y='56' width='6' height='3' fill='%23E8A08A'/><rect x='40' y='66' width='6' height='4' fill='%23231F20'/><rect x='34' y='72' width='4' height='4' fill='%23231F20'/><rect x='48' y='72' width='4' height='4' fill='%23231F20'/><rect x='38' y='74' width='16' height='4' fill='%23231F20'/></svg>">
 </head>
 <body>
     <div class="app">
@@ -15,67 +15,22 @@
             <div class="brand">
                 <img id="brand-icon" class="brand-icon" src="" alt="" aria-hidden="true">
                 <div class="brand-copy">
-                    <h1 class="brand-title"><span class="brand-sql">SQL</span><span class="brand-shelter">Shelter</span></h1>
-                    <p class="brand-subtitle"></p>
+                    <h1 class="brand-title"><span class="brand-code">CODE</span><span class="brand-shelter">SHELTER</span></h1>
+                    <p class="brand-subtitle">Aprende SQL jugando</p>
                 </div>
             </div>
 
             <nav class="difficulty-tabs" id="difficulty-tabs" role="tablist" aria-label="Dificultades"></nav>
 
             <div class="topbar-actions">
-                <div class="audio-controls">
-                    <label class="toggle" title="Música">
-                        <input type="checkbox" id="music-toggle" checked aria-label="Música">
-                        <span class="toggle-slider" aria-hidden="true"></span>
-                        <span class="toggle-icon" aria-hidden="true"><img id="music-icon" src="" alt="Música"></span>
-                    </label>
-                    <label class="toggle" title="Sonido">
-                        <input type="checkbox" id="sfx-toggle" checked aria-label="Sonido">
-                        <span class="toggle-slider" aria-hidden="true"></span>
-                        <span class="toggle-icon" aria-hidden="true"><img id="sfx-icon" src="" alt="Sonido"></span>
-                    </label>
-                    <button class="btn small sound-btn" id="sound-btn" type="button" title="Activar sonido">Activar audio</button>
-                </div>
+                <button class="btn small options-btn" id="options-btn" type="button" title="Opciones">
+                    <img id="options-icon" src="" alt="" aria-hidden="true"> Opciones
+                </button>
             </div>
         </header>
 
-        <!-- CUERPO PRINCIPAL -->
+        <!-- CUERPO PRINCIPAL: una sola columna para que el escenario ocupe casi todo el ancho -->
         <main class="main">
-            <!-- PANEL IZQUIERDO -->
-            <aside class="sidebar" role="complementary" aria-label="Niveles, esquema y gatos">
-                <nav class="stats-bar" aria-label="Progreso por dificultad">
-                    <div class="stat stat-basico" id="stat-basico" title="Básico"><span class="stat-label">Básico</span><span class="stat-value" id="stats-basico">0/5</span></div>
-                    <div class="stat stat-intermedio" id="stat-intermedio" title="Intermedio"><span class="stat-label">Intermedio</span><span class="stat-value" id="stats-intermedio">0/5</span></div>
-                    <div class="stat stat-avanzado" id="stat-avanzado" title="Avanzado"><span class="stat-label">Avanzado</span><span class="stat-value" id="stats-avanzado">0/5</span></div>
-                    <div class="stat stat-experto" id="stat-experto" title="Experto"><span class="stat-label">Experto</span><span class="stat-value" id="stats-experto">0/5</span></div>
-                </nav>
-
-                <section class="panel levels-panel" aria-labelledby="levels-title">
-                    <div class="panel-heading">
-                        <h2 id="levels-title">Casos</h2>
-                        <span class="panel-mark" aria-hidden="true">01</span>
-                    </div>
-                    <div class="level-list" id="level-list" role="list"></div>
-                </section>
-
-                <section class="panel schema-panel" id="schema-panel" aria-labelledby="schema-title">
-                    <div class="panel-heading">
-                        <h2 id="schema-title">Los libros del refugio</h2>
-                        <span class="panel-mark" aria-hidden="true">02</span>
-                    </div>
-                    <div class="schema-content" id="schema-content"></div>
-                </section>
-
-                <section class="panel cats-panel" aria-labelledby="cats-title">
-                    <div class="panel-heading">
-                        <h2 id="cats-title">Gatos del refugio</h2>
-                        <span class="panel-mark" aria-hidden="true">03</span>
-                    </div>
-                    <div class="cat-gallery" id="cat-gallery" role="list"></div>
-                </section>
-            </aside>
-
-            <!-- COLUMNA DEL JUEGO -->
             <section class="game-column" aria-labelledby="case-title">
                 <div class="stage" id="stage">
                     <canvas id="scene-canvas" class="scene-canvas" aria-label="Escena pixel art del mostrador del refugio"></canvas>
@@ -99,6 +54,15 @@
 
                     <!-- PANTALLA DEL MONITOR: VISTAS INTERNAS -->
                     <div class="monitor-ui hidden" id="monitor-ui">
+                        <!-- PESTAÑAS DE LA COMPUTADORA DEL REFUGIO -->
+                        <nav class="monitor-tabs" id="monitor-tabs" role="tablist" aria-label="Secciones de la computadora del refugio">
+                            <button class="monitor-tab active" data-monitor-view="editor" type="button" role="tab" aria-selected="true">Editor</button>
+                            <button class="monitor-tab" data-monitor-view="casos" type="button" role="tab" aria-selected="false">Casos</button>
+                            <button class="monitor-tab" data-monitor-view="libros" type="button" role="tab" aria-selected="false">Libros</button>
+                            <button class="monitor-tab" data-monitor-view="gatos" type="button" role="tab" aria-selected="false">Gatos</button>
+                            <button class="monitor-tab" data-monitor-view="progreso" type="button" role="tab" aria-selected="false">Progreso</button>
+                        </nav>
+
                         <!-- EDITOR DENTRO DEL MONITOR -->
                         <div class="monitor-view practice-view hidden" id="practice-box" aria-labelledby="practice-title">
                             <h2 id="practice-title" class="sr-only">A practicar</h2>
@@ -131,6 +95,56 @@
                             <div class="explanation-box hidden" id="explanation-box"></div>
 
                             <button id="next-level-btn" class="btn mini primary next-level-btn hidden" type="button"><img id="next-icon" src="" alt="" aria-hidden="true"> Siguiente caso</button>
+                        </div>
+
+                        <!-- VISTA CASOS: lista de casos de la dificultad activa -->
+                        <div class="monitor-view monitor-info info-casos hidden" id="monitor-info-casos">
+                            <section class="panel levels-panel" aria-labelledby="levels-title">
+                                <div class="panel-heading">
+                                    <h2 id="levels-title">Casos</h2>
+                                    <span class="panel-mark" aria-hidden="true">01</span>
+                                </div>
+                                <div class="level-list" id="level-list" role="list"></div>
+                            </section>
+                        </div>
+
+                        <!-- VISTA LIBROS: esquema de la base de datos -->
+                        <div class="monitor-view monitor-info info-libros hidden" id="monitor-info-libros">
+                            <section class="panel schema-panel" id="schema-panel" aria-labelledby="schema-title">
+                                <div class="panel-heading">
+                                    <h2 id="schema-title">Los libros del refugio</h2>
+                                    <span class="panel-mark" aria-hidden="true">02</span>
+                                </div>
+                                <div class="schema-content" id="schema-content"></div>
+                            </section>
+                        </div>
+
+                        <!-- VISTA GATOS: galería de gatos del refugio -->
+                        <div class="monitor-view monitor-info info-gatos hidden" id="monitor-info-gatos">
+                            <section class="panel cats-panel" aria-labelledby="cats-title">
+                                <div class="panel-heading">
+                                    <h2 id="cats-title">Gatos del refugio</h2>
+                                    <span class="panel-mark" aria-hidden="true">03</span>
+                                </div>
+                                <div class="cat-gallery" id="cat-gallery" role="list"></div>
+                            </section>
+                        </div>
+
+                        <!-- VISTA PROGRESO: estadísticas por dificultad -->
+                        <div class="monitor-view monitor-info info-progreso hidden" id="monitor-info-progreso">
+                            <section class="panel progress-panel" aria-labelledby="progress-title">
+                                <div class="panel-heading">
+                                    <h2 id="progress-title">Progreso por dificultad</h2>
+                                    <span class="panel-mark" aria-hidden="true">04</span>
+                                </div>
+                                <nav class="stats-bar" aria-label="Progreso por dificultad">
+                                    <div class="stat stat-basico" id="stat-basico" title="Básico"><span class="stat-label">Básico</span><span class="stat-value" id="stats-basico">0/5</span></div>
+                                    <div class="stat stat-intermedio" id="stat-intermedio" title="Intermedio"><span class="stat-label">Intermedio</span><span class="stat-value" id="stats-intermedio">0/5</span></div>
+                                    <div class="stat stat-avanzado" id="stat-avanzado" title="Avanzado"><span class="stat-label">Avanzado</span><span class="stat-value" id="stats-avanzado">0/5</span></div>
+                                    <div class="stat stat-experto" id="stat-experto" title="Experto"><span class="stat-label">Experto</span><span class="stat-value" id="stats-experto">0/5</span></div>
+                                </nav>
+                                <p class="progress-note">Cambia de dificultad en las pestañas de arriba o desde Opciones.</p>
+                            </section>
                         </div>
 
                         <!-- TARJETA DE PISTA (vista dentro de la pantalla) -->
@@ -213,6 +227,90 @@
                 </div>
             </section>
         </main>
+    </div>
+
+    <!-- PANTALLA DE INICIO: fachada pixel art del refugio de mascotas -->
+    <div class="start-screen" id="start-screen">
+        <canvas id="start-canvas" class="start-canvas" aria-hidden="true"></canvas>
+        <div class="start-overlay">
+            <h1 class="sr-only">CODE SHELTER</h1>
+            <p class="start-tagline">Aprende SQL cuidando del refugio</p>
+            <div class="start-actions">
+                <button class="btn start-btn start-play" id="start-play-btn" type="button">
+                    <img id="start-play-icon" src="" alt="" aria-hidden="true"> Jugar
+                </button>
+                <button class="btn start-btn start-options" id="start-options-btn" type="button">
+                    <img id="start-options-icon" src="" alt="" aria-hidden="true"> Opciones
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE OPCIONES: fondo amarillo, botones naranjas y menú lateral -->
+    <div class="modal settings-modal hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="settings-window">
+            <nav class="settings-nav" aria-label="Secciones de opciones">
+                <h2 class="settings-title" id="settings-title">Opciones</h2>
+                <button class="settings-nav-item active" data-settings-section="dificultad" type="button" aria-pressed="true">
+                    <img id="settings-icon-diff" src="" alt="" aria-hidden="true">
+                    <span>Dificultad</span>
+                    <span class="settings-nav-arrow" aria-hidden="true">&gt;</span>
+                </button>
+                <button class="settings-nav-item" data-settings-section="sonido" type="button" aria-pressed="false">
+                    <img id="settings-icon-sound" src="" alt="" aria-hidden="true">
+                    <span>Sonido</span>
+                    <span class="settings-nav-arrow" aria-hidden="true">&gt;</span>
+                </button>
+                <button class="settings-nav-item" data-settings-section="pantalla" type="button" aria-pressed="false">
+                    <img id="settings-icon-screen" src="" alt="" aria-hidden="true">
+                    <span>Pantalla</span>
+                    <span class="settings-nav-arrow" aria-hidden="true">&gt;</span>
+                </button>
+                <button class="btn settings-close" id="settings-close-btn" type="button">Cerrar</button>
+            </nav>
+            <div class="settings-panel">
+                <section class="settings-section" data-settings-panel="dificultad">
+                    <h3>Dificultad</h3>
+                    <p class="settings-desc">Elige el nivel de los casos del refugio.</p>
+                    <div class="settings-diff-grid" id="settings-difficulty"></div>
+                </section>
+                <section class="settings-section hidden" data-settings-panel="sonido">
+                    <h3>Sonido</h3>
+                    <p class="settings-desc">Ajusta la música y los efectos del refugio.</p>
+                    <div class="settings-sound-block">
+                        <div class="settings-sound-head">
+                            <span>Música</span>
+                            <button class="btn settings-mute-btn" id="settings-music-toggle" type="button" aria-pressed="true">Activada</button>
+                        </div>
+                        <div class="settings-sound-row">
+                            <label for="settings-music-volume">Volumen</label>
+                            <input type="range" id="settings-music-volume" min="0" max="100" step="5" value="70">
+                            <output id="settings-music-volume-value" for="settings-music-volume">70%</output>
+                        </div>
+                    </div>
+                    <div class="settings-sound-block">
+                        <div class="settings-sound-head">
+                            <span>Efectos</span>
+                            <button class="btn settings-mute-btn" id="settings-sfx-toggle" type="button" aria-pressed="true">Activados</button>
+                        </div>
+                        <div class="settings-sound-row">
+                            <label for="settings-sfx-volume">Volumen</label>
+                            <input type="range" id="settings-sfx-volume" min="0" max="100" step="5" value="70">
+                            <output id="settings-sfx-volume-value" for="settings-sfx-volume">70%</output>
+                        </div>
+                    </div>
+                </section>
+                <section class="settings-section hidden" data-settings-panel="pantalla">
+                    <h3>Pantalla</h3>
+                    <p class="settings-desc">La vista amplia aprovecha todo el ancho para el escenario.</p>
+                    <button class="btn settings-wide-btn" id="settings-wide-toggle" type="button" aria-pressed="false">Vista amplia: No</button>
+                    <div class="settings-screen-preview" aria-hidden="true">
+                        <div class="screen-preview-side"></div>
+                        <div class="screen-preview-stage"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
     </div>
 
     <!-- MODAL FICHA GATO -->

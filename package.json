@@ -1,7 +1,7 @@
 {
-  "name": "sql-quest-el-refugio",
+  "name": "code-shelter",
   "version": "1.0.0",
-  "description": "Juego para aprender SQL ambientado en un refugio de gatos. Sin dependencias de terceros en runtime, solo sql.js (MIT) servido localmente.",
+  "description": "Juego para aprender SQL ambientado en un refugio de mascotas. Sin dependencias de terceros en runtime, solo sql.js (MIT) servido localmente.",
   "type": "module",
   "scripts": {
     "test": "node --test tests/**/*.test.mjs",

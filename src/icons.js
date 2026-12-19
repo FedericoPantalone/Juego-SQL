@@ -177,47 +177,111 @@ export function generateIcon(name, size = 24) {
             break;
         }
         case 'shelter-logo': {
-            // Logo: base de datos con forma de gato
-            // (gato sentado sobre discos apilados de base de datos)
-            const logoPalette = {
+            // Logo CODE SHELTER: símbolo de base de datos con ojos grandes y cola de mascota
+            const lc = {
                 k: '#231F20', // contorno tinta
-                p: '#3A2E2B', // panel oscuro (cabeza del gato)
-                c: '#F4EBD9', // crema (ojos y disco superior)
-                d: '#DFD0B8', // crema oscuro (disco medio)
-                t: '#D96B43'  // terracota (orejas, hocico y disco inferior)
+                c: '#F4EBD9', // crema (disco superior)
+                d: '#DFD0B8', // crema oscuro (disco medio / cara)
+                t: '#D96B43', // terracota (disco inferior y cola)
+                T: '#EE9A6C', // terracota clara (brillo de la cola)
+                w: '#FFF9EE', // blanco cálido de los ojos
+                i: '#3A2E2B', // pupila/iris
+                p: '#E8A08A'  // mejillas rosadas
             };
-            const logoRows = [
-                '........................',
-                '.....kk..........kk.....',
-                '....kttk........kttk....',
-                '....ktttkkkkkkkktttk....',
-                '....kppppppppppppppk....',
-                '....kppppccppccppppk....',
-                '....kppppccppccppppk....',
-                '....kppppppttppppppk....',
-                '.....kppppppppppppk.....',
-                '......kppppppppppk......',
-                '.....kkkkkkkkkkkkkk.....',
-                '...kcccccccccccccccck...',
-                '...kcccccccccccccccck...',
-                '....kcccccccccccccck....',
-                '.....kkkkkkkkkkkkkk.....',
-                '...kddddddddddddddddk...',
-                '...kddddddddddddddddk...',
-                '....kddddddddddddddk....',
-                '.....kkkkkkkkkkkkkk.....',
-                '...kttttttttttttttttk...',
-                '....kttttttttttttttk....',
-                '.......kkkkkkkkkk.......',
-                '........................',
-                '........................'
+            const logo = Array.from({ length: 24 }, () => Array(24).fill(''));
+            const solid = Array.from({ length: 24 }, () => Array(24).fill(false));
+            const markSolid = (x, y) => {
+                if (x >= 0 && x < 24 && y >= 0 && y < 24) solid[y][x] = true;
+            };
+
+            // Cuerpo cilíndrico de base de datos (3 discos apilados)
+            const bodyRows = [
+                [2, 6, 13], [3, 4, 15], [4, 3, 16],
+                [17, 4, 15], [18, 5, 14], [19, 6, 13]
             ];
-            for (let y = 0; y < logoRows.length; y++) {
-                const row = logoRows[y];
-                for (let x = 0; x < row.length; x++) {
-                    const col = logoPalette[row[x]];
+            for (let y = 5; y <= 16; y++) bodyRows.push([y, 3, 16]);
+
+            // Cola curva de mascota saliendo del lado derecho del cuerpo
+            const tailRows = [
+                [15, 17, 19], [16, 17, 20], [14, 18, 20],
+                [13, 19, 21], [12, 19, 22], [11, 20, 22],
+                [10, 20, 22], [9, 19, 21], [8, 19, 20]
+            ];
+            const tailCells = [];
+            for (const [y, x1, x2] of tailRows) {
+                for (let x = x1; x <= x2; x++) {
+                    markSolid(x, y);
+                    tailCells.push([x, y]);
+                }
+            }
+            for (const [y, x1, x2] of bodyRows) {
+                for (let x = x1; x <= x2; x++) markSolid(x, y);
+            }
+
+            // Contorno automático de 1px alrededor de toda la silueta
+            for (let y = 0; y < 24; y++) {
+                for (let x = 0; x < 24; x++) {
+                    if (solid[y][x]) continue;
+                    const near = (x > 0 && solid[y][x - 1]) || (x < 23 && solid[y][x + 1]) ||
+                        (y > 0 && solid[y - 1][x]) || (y < 23 && solid[y + 1][x]);
+                    if (near) logo[y][x] = 'k';
+                }
+            }
+
+            // Cola de dos tonos (terracota y terracota clara en la punta)
+            for (const [x, y] of tailCells) {
+                logo[y][x] = y <= 10 ? 'T' : 't';
+            }
+
+            // Bandas del símbolo de base de datos
+            for (const [y, x1, x2] of bodyRows) {
+                for (let x = x1; x <= x2; x++) {
+                    if (y <= 7) logo[y][x] = 'c';
+                    else if (y === 8 || y === 14) logo[y][x] = 'k';
+                    else if (y <= 13) logo[y][x] = 'd';
+                    else logo[y][x] = 't';
+                }
+            }
+
+            // Ojos grandes y lindos con brillo, mejillas, nariz y sonrisa
+            const fillRect = (x1, y1, w, h, ch) => {
+                for (let y = y1; y < y1 + h; y++) {
+                    for (let x = x1; x < x1 + w; x++) {
+                        if (x >= 0 && x < 24 && y >= 0 && y < 24) logo[y][x] = ch;
+                    }
+                }
+            };
+            fillRect(5, 9, 4, 4, 'w');   // ojo izquierdo
+            fillRect(11, 9, 4, 4, 'w');  // ojo derecho
+            fillRect(6, 10, 2, 2, 'i');  // iris izquierdo
+            fillRect(12, 10, 2, 2, 'i'); // iris derecho
+            logo[10][6] = 'w';           // brillo del ojo izquierdo
+            logo[10][12] = 'w';          // brillo del ojo derecho
+            fillRect(4, 13, 2, 1, 'p');  // mejilla izquierda
+            fillRect(14, 13, 2, 1, 'p'); // mejilla derecha
+            fillRect(9, 12, 2, 1, 'k');  // naricita
+            logo[16][9] = 'k';           // sonrisa
+            logo[16][12] = 'k';
+            logo[17][10] = 'k';
+            logo[17][11] = 'k';
+
+            for (let y = 0; y < 24; y++) {
+                for (let x = 0; x < 24; x++) {
+                    const col = lc[logo[y][x]];
                     if (col) px(ctx, x, y, 1, 1, col, scale);
                 }
+            }
+            break;
+        }
+        case 'settings': {
+            // Controles deslizantes (opciones)
+            for (const y of [5, 12, 19]) {
+                px(ctx, 3, y, 18, 2, mid, scale);
+            }
+            const knobs = [[6, 4], [13, 11], [4, 18]];
+            for (const [kx, ky] of knobs) {
+                px(ctx, kx, ky, 4, 4, dark, scale);
+                px(ctx, kx + 1, ky + 1, 2, 2, highlight, scale);
             }
             break;
         }
@@ -477,7 +541,7 @@ export function injectIcons() {
         'cat', 'cat-filled', 'shelter-logo', 'book', 'lock', 'bulb', 'eye',
         'check', 'cross', 'speaker-on', 'speaker-off', 'note',
         'play', 'trash', 'home', 'trophy', 'close', 'arrow-right',
-        'database', 'paw', 'folder', 'card', 'save', 'sparkle'
+        'database', 'paw', 'folder', 'card', 'save', 'sparkle', 'settings'
     ];
     for (const name of iconNames) {
         // Pre-generar a 24px para cache
